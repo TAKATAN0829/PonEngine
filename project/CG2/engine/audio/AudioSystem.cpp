@@ -1,9 +1,26 @@
 #include "AudioSystem.h"
 
+#include "StringUtility.h"
+
+// Media Foundation
+#include <mfapi.h>
+#include <mfidl.h>
+#include <mferror.h>
+#pragma comment(lib,"mfplat.lib")
+#include <mfreadwrite.h>
+#pragma comment(lib,"MfreadWrite.lib")
+#pragma comment(lib,"mfuuid.lib")
+#pragma comment(lib,"xaudio2.lib")
+
+using Microsoft::WRL::ComPtr;
+
 //=================================================================================================//
 // 初期化処理
 
-void AudioSystem::Initialize () {
+void AudioSystem::Initialize() {
+
+	masterVoice_ = nullptr;
+	sourceVoices_.clear();
 
 	HRESULT result;
 
@@ -11,23 +28,38 @@ void AudioSystem::Initialize () {
 	// XAudio2生成
 	//===========================================//
 
-	result = XAudio2Create (&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
+	result = XAudio2Create(&xAudio2_, 0, XAUDIO2_DEFAULT_PROCESSOR);
 
-	assert (SUCCEEDED (result));
+	assert(SUCCEEDED(result));
 
 	//===========================================//
 	// MasterVoice生成
 	//===========================================//
 
-	result = xAudio2_->CreateMasteringVoice (&masterVoice_);
+	result = xAudio2_->CreateMasteringVoice(&masterVoice_);
 
-	assert (SUCCEEDED (result));
+	assert(SUCCEEDED(result));
+
+	//===========================================//
+	// MF初期化
+	//===========================================//
+
+	result = MFStartup(MF_VERSION, MFSTARTUP_NOSOCKET);
+
+	assert(SUCCEEDED(result));
+
 }
 
 //=================================================================================================//
 // 終了処理
 
-void AudioSystem::Finalize () {
+void AudioSystem::Finalize() {
+
+	// 再生用Voiceを先に破棄し、波形データへの参照を終了する。
+	for (IXAudio2SourceVoice* voice : sourceVoices_) {
+		voice->DestroyVoice();
+	}
+	sourceVoices_.clear();
 
 	//===========================================//
 	// MasterVoice解放
@@ -35,7 +67,7 @@ void AudioSystem::Finalize () {
 
 	if (masterVoice_ != nullptr) {
 
-		masterVoice_->DestroyVoice ();
+		masterVoice_->DestroyVoice();
 
 		masterVoice_ = nullptr;
 	}
@@ -44,131 +76,130 @@ void AudioSystem::Finalize () {
 	// XAudio2解放
 	//===========================================//
 
-	xAudio2_.Reset ();
+	xAudio2_.Reset();
+
+	//===========================================//
+	// MF終了
+	//===========================================//
+
+	HRESULT result;
+
+	result = MFShutdown();
+
+	assert(SUCCEEDED(result));
 }
 
 //=================================================================================================//
 // 音声読み込み
 
-SoundData AudioSystem::LoadWave (const char* filename) {
+SoundData AudioSystem::SoundLoadFile(const char* filename) {
 
 	//===========================================//
-	// ファイルを開く
+	// 読み込み元の準備
 	//===========================================//
 
-	std::ifstream file;
-
-	file.open (filename, std::ios_base::binary);
-
-	assert (file.is_open ());
-
-	//===========================================//
-	// RIFFヘッダー読み込み
-	//===========================================//
-
-	RiffHeader riff{};
-
-	file.read (reinterpret_cast<char*>(&riff), sizeof (riff));
-
-	//===========================================//
-	// RIFFチェック
-	//===========================================//
-
-	if (strncmp (
-		riff.chunk.id,
-		"RIFF",
-		4) != 0) {
-
-		assert (0);
+	assert(filename != nullptr);
+	std::wstring filePathW = StringUtility::ConvertString(std::string(filename));
+	ComPtr<IMFSourceReader> reader;
+	HRESULT result = MFCreateSourceReaderFromURL(filePathW.c_str(), nullptr, &reader);
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		return {};
 	}
 
 	//===========================================//
-	// WAVEチェック
+	// PCM形式への変換設定
 	//===========================================//
 
-	if (strncmp (
-		riff.type,
-		"WAVE",
-		4) != 0) {
-
-		assert (0);
+	ComPtr<IMFMediaType> pcmType;
+	result = MFCreateMediaType(&pcmType);
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		return {};
+	}
+	result = pcmType->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		return {};
+	}
+	result = pcmType->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		return {};
+	}
+	result = reader->SetCurrentMediaType(MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, pcmType.Get());
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		return {};
 	}
 
-	//===========================================//
-	// Formatチャンク読み込み
-	//===========================================//
-
-	FormatChunk format{};
-
-	file.read (reinterpret_cast<char*>(&format), sizeof (ChunkHeader));
-
-	if (strncmp (
-		format.chunk.id,
-		"fmt ",
-		4) != 0) {
-
-		assert (0);
+	ComPtr<IMFMediaType> outputType;
+	result = reader->GetCurrentMediaType(MF_SOURCE_READER_FIRST_AUDIO_STREAM, &outputType);
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		return {};
 	}
 
-	assert (format.chunk.size <= sizeof (format.fmt));
-
-	file.read (reinterpret_cast<char*>(&format.fmt), format.chunk.size);
-
-	//===========================================//
-	// Dataチャンク読み込み
-	//===========================================//
-
-	ChunkHeader data{};
-
-	file.read (reinterpret_cast<char*>(&data), sizeof (data));
-
-	//===========================================//
-	// JUNKチャンク
-	//===========================================//
-
-	if (strncmp (
-		data.id,
-		"JUNK",
-		4) == 0) {
-
-		file.seekg (data.size, std::ios_base::cur);
-
-		file.read (reinterpret_cast<char*>(&data), sizeof (data));
+	WAVEFORMATEX* waveFormat = nullptr;
+	result = MFCreateWaveFormatExFromMFMediaType(outputType.Get(), &waveFormat, nullptr);
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		return {};
 	}
 
-	//===========================================//
-	// dataチェック
-	//===========================================//
-
-	if (strncmp (
-		data.id,
-		"data",
-		4) != 0) {
-
-		assert (0);
+	SoundData soundData{};
+	// このSoundDataが保持するのは、拡張情報を持たないPCM形式。
+	if (waveFormat->wFormatTag != WAVE_FORMAT_PCM || waveFormat->cbSize != 0) {
+		CoTaskMemFree(waveFormat);
+		assert(false);
+		return {};
 	}
+	soundData.wfex = *waveFormat;
+	CoTaskMemFree(waveFormat);
 
 	//===========================================//
 	// 波形データ読み込み
 	//===========================================//
 
-	char* pBuffer = new char[data.size];
+	while (true) {
+		ComPtr<IMFSample> sample;
+		DWORD flags = 0;
+		result = reader->ReadSample(MF_SOURCE_READER_FIRST_AUDIO_STREAM, 0, nullptr, &flags, nullptr, &sample);
+		assert(SUCCEEDED(result));
+		if (FAILED(result) || (flags & MF_SOURCE_READERF_ERROR) != 0 ||
+			(flags & MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED) != 0) {
+			return {};
+		}
 
-	file.read (pBuffer, data.size);
+		if (sample != nullptr) {
+			ComPtr<IMFMediaBuffer> mediaBuffer;
+			result = sample->ConvertToContiguousBuffer(&mediaBuffer);
+			assert(SUCCEEDED(result));
+			if (FAILED(result)) {
+				return {};
+			}
 
-	file.close ();
+			BYTE* data = nullptr; // データ読み取り用ポインタ
+			DWORD currentLength = 0;
+			// バッファ読み込み用にロック
+			result = mediaBuffer->Lock(&data, nullptr, &currentLength);
+			assert(SUCCEEDED(result));
+			if (FAILED(result)) {
+				return {};
+			}
+			// バッファの末尾にデータを追加
+			soundData.buffer.insert(soundData.buffer.end(), data, data + currentLength);
+			result = mediaBuffer->Unlock();
+			assert(SUCCEEDED(result));
+			if (FAILED(result)) {
+				return {};
+			}
+		}
 
-	//===========================================//
-	// SoundData作成
-	//===========================================//
-
-	SoundData soundData{};
-
-	soundData.wfex = format.fmt;
-
-	soundData.pBuffer = reinterpret_cast<BYTE*>(pBuffer);
-
-	soundData.bufferSize = data.size;
+		if ((flags & MF_SOURCE_READERF_ENDOFSTREAM) != 0) {
+			break;
+		}
+	}
 
 	return soundData;
 }
@@ -176,21 +207,32 @@ SoundData AudioSystem::LoadWave (const char* filename) {
 //=================================================================================================//
 // 音声解放
 
-void AudioSystem::UnloadWave (SoundData* soundData) {
+void AudioSystem::SoundUnload(SoundData* soundData) {
 
-	delete[] soundData->pBuffer;
-
-	soundData->pBuffer = nullptr;
-
-	soundData->bufferSize = 0;
-
+	soundData->buffer.clear();
 	soundData->wfex = {};
 }
 
 //=================================================================================================//
 // 音声再生
 
-void AudioSystem::PlayWave (const SoundData& soundData) {
+void AudioSystem::PlayWave(const SoundData& soundData) {
+
+	if (soundData.buffer.empty() || soundData.buffer.size() > XAUDIO2_MAX_BUFFER_BYTES) {
+		return;
+	}
+
+	// 再生が終わったVoiceを解放する。
+	for (auto it = sourceVoices_.begin(); it != sourceVoices_.end();) {
+		XAUDIO2_VOICE_STATE state{};
+		(*it)->GetState(&state, XAUDIO2_VOICE_NOSAMPLESPLAYED);
+		if (state.BuffersQueued == 0) {
+			(*it)->DestroyVoice();
+			it = sourceVoices_.erase(it);
+		} else {
+			++it;
+		}
+	}
 
 	HRESULT result;
 
@@ -200,9 +242,12 @@ void AudioSystem::PlayWave (const SoundData& soundData) {
 
 	IXAudio2SourceVoice* sourceVoice = nullptr;
 
-	result = xAudio2_->CreateSourceVoice (&sourceVoice, &soundData.wfex);
+	result = xAudio2_->CreateSourceVoice(&sourceVoice, &soundData.wfex);
 
-	assert (SUCCEEDED (result));
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		return;
+	}
 
 	//===========================================//
 	// Buffer設定
@@ -210,9 +255,9 @@ void AudioSystem::PlayWave (const SoundData& soundData) {
 
 	XAUDIO2_BUFFER buffer{};
 
-	buffer.pAudioData = soundData.pBuffer;
+	buffer.pAudioData = soundData.buffer.data();
 
-	buffer.AudioBytes = soundData.bufferSize;
+	buffer.AudioBytes = static_cast<UINT32>(soundData.buffer.size());
 
 	buffer.Flags = XAUDIO2_END_OF_STREAM;
 
@@ -220,15 +265,22 @@ void AudioSystem::PlayWave (const SoundData& soundData) {
 	// Buffer送信
 	//===========================================//
 
-	result = sourceVoice->SubmitSourceBuffer (&buffer);
-
-	assert (SUCCEEDED (result));
+	result = sourceVoice->SubmitSourceBuffer(&buffer);
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		sourceVoice->DestroyVoice();
+		return;
+	}
 
 	//===========================================//
 	// 再生
 	//===========================================//
 
-	result = sourceVoice->Start ();
-
-	assert (SUCCEEDED (result));
+	result = sourceVoice->Start();
+	assert(SUCCEEDED(result));
+	if (FAILED(result)) {
+		sourceVoice->DestroyVoice();
+		return;
+	}
+	sourceVoices_.push_back(sourceVoice);
 }

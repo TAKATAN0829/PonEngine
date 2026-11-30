@@ -4,7 +4,8 @@
 #include <Windows.h>
 
 // C++
-#include <fstream>
+#include <cstdint>
+#include <vector>
 #include <cassert>
 
 // XAudio2
@@ -42,8 +43,7 @@ struct FormatChunk {
 
 struct SoundData {
 	WAVEFORMATEX wfex;
-	BYTE* pBuffer;
-	unsigned int bufferSize;
+	std::vector<BYTE> buffer;
 };
 
 class AudioSystem {
@@ -65,18 +65,20 @@ public:
 	// 音声読み込み
 	//===========================================//
 
-	SoundData LoadWave (const char* filename);
+	SoundData SoundLoadFile (const char* filename);
 
 	//===========================================//
 	// 音声解放
 	//===========================================//
 
-	void UnloadWave (SoundData* soundData);
+	// 再生が終了してから解放する。
+	void SoundUnload (SoundData* soundData);
 
 	//===========================================//
 	// 音声再生
 	//===========================================//
 
+	// 再生が終了するまでsoundDataを保持し、bufferを変更しない。
 	void PlayWave (const SoundData& soundData);
 
 private:
@@ -85,11 +87,14 @@ private:
 	// XAudio2
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IXAudio2> xAudio2_ = nullptr;
+	Microsoft::WRL::ComPtr<IXAudio2> xAudio2_;
 
 	//===========================================//
 	// MasterVoice
 	//===========================================//
 
-	IXAudio2MasteringVoice* masterVoice_ = nullptr;
+	IXAudio2MasteringVoice* masterVoice_;
+
+	// 再生用Voiceは終了処理で解放する。
+	std::vector<IXAudio2SourceVoice*> sourceVoices_;
 };
