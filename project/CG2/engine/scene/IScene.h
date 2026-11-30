@@ -5,7 +5,6 @@
 #include "EngineStructs.h"
 
 class ModelCollection;
-class ModelRenderer;
 class Object3dPipeline;
 class SpriteCommon;
 class ParticleRenderer;

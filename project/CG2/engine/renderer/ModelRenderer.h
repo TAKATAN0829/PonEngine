@@ -1,15 +1,13 @@
 #pragma once
 
-#include <memory>
-#include <string>
-#include <unordered_map>
+#include <vector>
+#include "EngineStructs.h"
 
-#include "ModelCollection.h"
-#include "Object3d.h"
+class Object3dPipeline;
+struct ModelInstance;
 
 class ModelRenderer {
 public:
-
 	//===========================================//
 	// 初期化処理
 	//===========================================//
@@ -17,16 +15,17 @@ public:
 	void Initialize(Object3dPipeline* object3dPipeline);
 
 	//===========================================//
-	// 更新処理
+	// モデルの描画準備
 	//===========================================//
 
-	void Update(const ModelCollection& models, const Matrix4x4& viewProjectionMatrix);
+	void CreateObject(ModelInstance& model);
 
 	//===========================================//
-	// 描画処理
+	// 更新・描画処理
 	//===========================================//
 
-	void Draw(const ModelCollection& models);
+	void Update(const std::vector<ModelInstance>& models, const Matrix4x4& viewProjectionMatrix);
+	void Draw(const std::vector<ModelInstance>& models);
 
 	//===========================================//
 	// 終了処理
@@ -34,44 +33,6 @@ public:
 
 	void Finalize();
 
-	//===========================================//
-	// モデル追加
-	//===========================================//
-
-	void AddModel(const SceneModel& model);
-
-	//===========================================//
-	// モデル検索
-	//===========================================//
-
-	Object3d* FindObject(ModelId id);
-
-	//===========================================//
-	// モデル一覧に合わせた描画物の更新
-	//===========================================//
-
-	void Refresh(const ModelCollection& models);
-
 private:
-	//===========================================//
-	// 描画するオブジェクトの情報
-	//===========================================//
-
-	struct RenderObject {
-		std::string modelFile;
-		std::string textureFile;
-		std::unique_ptr<Object3d> object;
-	};
-
-	//===========================================//
-	// 描画機能
-	//===========================================//
-
 	Object3dPipeline* object3dPipeline_;
-
-	//===========================================//
-	// 描画用Object3d
-	//===========================================//
-
-	std::unordered_map<ModelId, RenderObject> objects_;
 };

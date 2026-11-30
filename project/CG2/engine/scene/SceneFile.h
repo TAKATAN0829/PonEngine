@@ -17,5 +17,5 @@ public:
 
 private:
 	// モデルを書き込む処理
-	void WriteModel(std::ostream& file, const SceneModel& model);
+	void WriteModel(std::ostream& file, const ModelData& model);
 };

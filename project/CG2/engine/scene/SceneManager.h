@@ -3,7 +3,6 @@
 // 自作
 #include "IScene.h"
 #include "ModelCollection.h"
-#include "ModelRenderer.h"
 #include "Input.h"
 
 class SceneManager {

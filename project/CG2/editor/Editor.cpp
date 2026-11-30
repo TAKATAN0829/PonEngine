@@ -146,7 +146,7 @@ void Editor::Draw(ModelCollection* models) {
 	//===========================================//
 
 	// 選択対象の取得
-	SceneModel* selected = nullptr;
+	ModelInstance* selected = nullptr;
 	if (models != nullptr) {
 		selected = models->FindModel(selection_.Get());
 	}

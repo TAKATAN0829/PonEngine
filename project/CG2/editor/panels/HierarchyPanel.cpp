@@ -44,7 +44,7 @@ void HierarchyPanel::Draw(ModelCollection* models, EditorSelection& selection) {
 
 			// 選択モデル削除
 			const ModelId selectedId = selection.Get();
-			SceneModel* selectedModel = models->FindModel(selectedId);
+			ModelInstance* selectedModel = models->FindModel(selectedId);
 
 			ImGui::BeginDisabled(selectedModel == nullptr);
 			if (ImGui::Button("Delete Selected")) {
@@ -56,16 +56,16 @@ void HierarchyPanel::Draw(ModelCollection* models, EditorSelection& selection) {
 			ImGui::Separator();
 
 			// モデル一覧
-			for (const SceneModel& model : models->GetModels()) {
-				if (model.id == 0) {
+			for (const ModelInstance& model : models->GetModels()) {
+				if (model.data.id == 0) {
 					continue;
 				}
 
 				// 64ビットのIDを切り詰めずに扱うため、文字列として渡す。
-				const std::string id = std::to_string(model.id);
+				const std::string id = std::to_string(model.data.id);
 				ImGui::PushID(id.c_str());
-				if (ImGui::Selectable(model.name.c_str(), selection.Get() == model.id)) {
-					selection.Select(model.id);
+				if (ImGui::Selectable(model.data.name.c_str(), selection.Get() == model.data.id)) {
+					selection.Select(model.data.id);
 				}
 				ImGui::PopID();
 			}

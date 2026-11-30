@@ -97,7 +97,8 @@ void SceneFile::Save(const std::string& fileName, const std::string& sceneName, 
 		error = "シーン名に改行は使えないよ";
 		return;
 	}
-	for (const SceneModel& model : models.GetModels()) {
+	for (const ModelInstance& instance : models.GetModels()) {
+		const ModelData& model = instance.data;
 		if (model.name.find_first_of("\r\n") != std::string::npos ||
 			model.modelFile.find_first_of("\r\n") != std::string::npos ||
 			model.textureFile.find_first_of("\r\n") != std::string::npos) {
@@ -121,9 +122,9 @@ void SceneFile::Save(const std::string& fileName, const std::string& sceneName, 
 	file << std::setprecision(std::numeric_limits<float>::max_digits10);
 
 	// モデル一覧を順番に書く。
-	for (const SceneModel& model : models.GetModels()) {
+	for (const ModelInstance& model : models.GetModels()) {
 		file << '\n';
-		WriteModel(file, model);
+		WriteModel(file, model.data);
 	}
 
 	file.close();
@@ -180,13 +181,13 @@ void SceneFile::Load(const std::string& fileName, const std::string& sceneName, 
 	//===========================================//
 
 	// すべて読み終わるまで、現在のCollectionは変更しない。
-	std::vector<SceneModel> loadedModels;
+	std::vector<ModelData> loadedModels;
 	std::vector<ModelId> loadedIds;
 	loadedModels.reserve(modelCount);
 	loadedIds.reserve(modelCount);
 
 	for (size_t i = 0; i < modelCount; ++i) {
-		SceneModel model{};
+		ModelData model{};
 
 		//==============//
 		// IDと使用ファイル
@@ -320,7 +321,7 @@ void SceneFile::Load(const std::string& fileName, const std::string& sceneName, 
 //=================================================================================================//
 // モデル書き込み
 
-void SceneFile::WriteModel(std::ostream& file, const SceneModel& model) {
+void SceneFile::WriteModel(std::ostream& file, const ModelData& model) {
 	// ID、名前、モデルファイル、テクスチャファイルを書く。
 	file << "モデルID：" << model.id << '\n';
 	file << "モデル名：" << model.name << '\n';

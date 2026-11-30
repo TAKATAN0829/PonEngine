@@ -1,17 +1,20 @@
 #pragma once
 
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
 #include "EngineStructs.h"
+#include "Object3d.h"
+#include "ModelRenderer.h"
 
 // ModelIdはuint64_t型として扱う
 using ModelId = uint64_t;
 
 // 一つのModelが持つ情報
 // モデル1個のデータを持つ。
-struct SceneModel {
+struct ModelData {
 	ModelId id;
 	std::string name;
 
@@ -26,6 +29,12 @@ struct SceneModel {
 	bool useRootNodeMatrix;
 };
 
+// 配置したモデル1個。設定データと描画用オブジェクトを一緒に所有する。
+struct ModelInstance {
+	ModelData data;
+	std::unique_ptr<Object3d> object;
+};
+
 /// <summary>
 /// シーンに存在するModel一覧
 /// </summary>
@@ -36,7 +45,14 @@ public:
 	// 初期化処理
 	//===========================================//
 
-	void Initialize();
+	void Initialize(Object3dPipeline* object3dPipeline);
+
+	//===========================================//
+	// 更新・描画処理
+	//===========================================//
+
+	void Update(const Matrix4x4& viewProjectionMatrix);
+	void Draw();
 
 	//===========================================//
 	// 終了処理
@@ -51,34 +67,38 @@ public:
 	ModelId AddModel(const std::string& name, const std::string& modelFile, const std::string& textureFile);
 
 	//===========================================//
+	// モデルを削除
+	//===========================================//
+
+	void RemoveModel(ModelId id);
+
+	//===========================================//
 	// モデル検索
 	//===========================================//
 
-	SceneModel* FindModel(ModelId id);
+	ModelInstance* FindModel(ModelId id);
 
 	//===========================================//
 	// モデル一覧の取得
 	//===========================================//
 
-	const std::vector<SceneModel>& GetModels() const;
+	const std::vector<ModelInstance>& GetModels() const;
 
 	//===========================================//
 	// モデル一覧の置き換え
 	//===========================================//
 
-	void ReplaceModels(std::vector<SceneModel>models);
+	void ReplaceModels(std::vector<ModelData> models);
 
-	//===========================================//
-	// モデルを削除
-	//===========================================//
-
-	void RemoveModel(ModelId id);
+	// 使用ファイルの変更をデータと描画へ反映する。
+	void SetModelFiles(ModelId id, const std::string& modelFile, const std::string& textureFile);
 private:
 
 	//===========================================//
 	// モデル一覧
 	//===========================================//
 
-	std::vector<SceneModel> models_;
+	ModelRenderer renderer_;
+	std::vector<ModelInstance> models_;
 	ModelId nextId_;
 };

@@ -3,7 +3,6 @@
 // 自作
 #include "IScene.h"
 #include "ModelCollection.h"
-#include "ModelRenderer.h"
 #include "EngineStructs.h"
 #include "Camera.h"
 #include "Particle.h"
@@ -64,12 +63,6 @@ private:
 	//===========================================//
 
 	ModelCollection modelCollection_;
-
-	//===========================================//
-	// モデル描画
-	//===========================================//
-
-	ModelRenderer modelRenderer_;
 
 	//===========================================//
 	// Camera

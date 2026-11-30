@@ -16,14 +16,8 @@ void GameScene::Initialize(const SceneContext& context) {
 	// ModelCollection初期化
 	//===========================================//
 
-	modelCollection_.Initialize();
+	modelCollection_.Initialize(context.object3dPipeline);
 	
-	//===========================================//
-	// ModelRenderer初期化
-	//===========================================//
-
-	modelRenderer_.Initialize(context.object3dPipeline);
-
 	//===========================================//
 	// Camera初期化
 	//===========================================//
@@ -53,9 +47,9 @@ void GameScene::Initialize(const SceneContext& context) {
 	playerId_ = modelCollection_.AddModel("Player", "plane.gltf", "resources/uvChecker.png");
 
 	// 設定
-	SceneModel* player = modelCollection_.FindModel(playerId_);
+	ModelInstance* player = modelCollection_.FindModel(playerId_);
 	if (player != nullptr) {
-		player->transform.scale = {5.0f, 5.0f, 5.0f};
+		player->data.transform.scale = {5.0f, 5.0f, 5.0f};
 	}
 
 	//==================//
@@ -65,16 +59,9 @@ void GameScene::Initialize(const SceneContext& context) {
 	subModelId_ = modelCollection_.AddModel("Axis", "axis.obj", "");
 
 	// 設定
-	SceneModel* subModel = modelCollection_.FindModel(subModelId_);
+	ModelInstance* subModel = modelCollection_.FindModel(subModelId_);
 	if (subModel != nullptr) {
-		subModel->transform.translate = {3.0f, 0.0f, 0.0f};
-	}
-
-	//==================//
-	// 描画用Object3dの登録
-
-	for (const SceneModel& model : modelCollection_.GetModels()) {
-		modelRenderer_.AddModel(model);
+		subModel->data.transform.translate = {3.0f, 0.0f, 0.0f};
 	}
 
 	//===========================================//
@@ -189,7 +176,7 @@ void GameScene::Draw() {
 	// モデル描画
 	//===========================================//
 
-	modelRenderer_.Draw(modelCollection_);
+	modelCollection_.Draw();
 
 	//===========================================//
 	// Particle描画
@@ -211,13 +198,7 @@ void GameScene::Draw() {
 void GameScene::Finalize() {
 
 	//===========================================//
-	// モデル描画解放
-	//===========================================//
-
-	modelRenderer_.Finalize();
-
-	//===========================================//
-	// モデル一覧解放
+	// モデル一覧と描画用Object3dの解放
 	//===========================================//
 
 	modelCollection_.Finalize();
@@ -271,21 +252,20 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	// モデル更新
 	//===========================================//
 
-	// ModelCollectionに合わせて描画物を更新する
-	modelRenderer_.Refresh(modelCollection_);
+	// 各モデルが描画用Object3dを所有する。
 
 	// ライト設定
-	SceneModel* player = modelCollection_.FindModel(playerId_);
-	Object3d* playerObject = modelRenderer_.FindObject(playerId_);
+	ModelInstance* player = modelCollection_.FindModel(playerId_);
+	Object3d* playerObject = nullptr;
+	if (player != nullptr) {
+		playerObject = player->object.get();
+	}
 	if (playerObject != nullptr) {
 		playerObject->SetDirectionalLight(lightColor_, lightDirection_, lightIntensity_);
 		playerObject->SetPointLight(pointLight_);
 		spotLight_.direction = MathUtility::Normalize(spotLight_.direction);
 		playerObject->SetSpotLight(spotLight_);
 	}
-
-	// 全モデルのデータ反映と行列更新
-	modelRenderer_.Update(modelCollection_, viewProjectionMatrix);
 
 	//===========================================//
 	// Particle更新
@@ -351,12 +331,12 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	static const char* kModelNames[] = { "plane.gltf", "axis.obj" };
 	if (ImGui::Combo("ModelData", &modelIndex_, kModelNames, IM_ARRAYSIZE(kModelNames))) {
 		if (player != nullptr && playerObject != nullptr) {
-			player->modelFile = kModelNames[modelIndex_];
-			playerObject->SetModel(ModelManager::GetInstance()->FindModel(player->modelFile));
+			modelCollection_.SetModelFiles(playerId_, kModelNames[modelIndex_], player->data.textureFile);
+			playerObject = player->object.get();
 		}
 	}
 	if (player != nullptr) {
-		ImGui::Checkbox("UseRootNodeMatrix", &player->useRootNodeMatrix);
+		ImGui::Checkbox("UseRootNodeMatrix", &player->data.useRootNodeMatrix);
 	}
 	ImGui::End();
 
@@ -408,4 +388,7 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	ImGui::End();
 
 #endif
+
+	// 全モデルのデータ反映と行列更新。UIで変更した設定も反映する。
+	modelCollection_.Update(viewProjectionMatrix);
 }

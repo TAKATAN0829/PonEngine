@@ -1,6 +1,6 @@
 #pragma once
 
-struct SceneModel;
+struct ModelInstance;
 
 class InspectorPanel {
 public:
@@ -9,5 +9,5 @@ public:
 	// 描画処理
 	//===========================================//
 
-	static void Draw(SceneModel* model);
+	static void Draw(ModelInstance* model);
 };
