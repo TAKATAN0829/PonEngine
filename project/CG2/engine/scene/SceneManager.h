@@ -19,7 +19,7 @@ public:
 	// 更新処理
 	//===========================================//
 
-	void Update(Input* input);
+	void Update(Input* input, bool isPlaying, const Matrix4x4* viewProjectionMatrix, const Matrix4x4* cameraMatrix);
 
 	//===========================================//
 	// 描画処理
@@ -42,20 +42,8 @@ public:
 private:
 
 	//===========================================//
-	// 現在のModelCollection
+	// 現在のシーン
 	//===========================================//
 
 	IScene* currentScene_;
-
-	//===========================================//
-	// モデル一覧
-	//===========================================//
-
-	ModelCollection modelCollection_;
-
-	//===========================================//
-	// モデル描画
-	//===========================================//
-
-	ModelRenderer modelRenderer_;
 };

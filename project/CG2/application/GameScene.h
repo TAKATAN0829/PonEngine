@@ -7,7 +7,6 @@
 #include "EngineStructs.h"
 #include "Camera.h"
 #include "Particle.h"
-#include "DebugCamera.h"
 #include "Object3dPipeline.h"
 #include "Sprite.h"
 #include "SpriteCommon.h"
@@ -20,51 +19,57 @@ public:
 	// 初期化処理
 	//===========================================//
 
-	void Initialize (const SceneContext& context) override;
+	void Initialize(const SceneContext& context) override;
 
 	//===========================================//
 	// 更新処理
 	//===========================================//
 
-	void Update (Input* input) override;
+	void Update(Input* input, bool isPlaying, const Matrix4x4* viewProjectionMatrix, const Matrix4x4* cameraMatrix) override;
 
 	//===========================================//
 	// 描画処理
 	//===========================================//
 
-	void Draw () override;
+	void Draw() override;
 
 	//===========================================//
 	// 終了処理
 	//===========================================//
 
-	void Finalize () override;
+	void Finalize() override;
 
 	//===========================================//
 	// Camera更新
 	//===========================================//
 
-	void UpdateCamera (Input* input);
+	void UpdateCamera();
 
 	//===========================================//
 	// Object更新
 	//===========================================//
 
-	void UpdateObject ();
+	void UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix4x4& cameraMatrix);
+
+	//===========================================//
+	// モデル一覧の取得
+	//===========================================//
+
+	ModelCollection* GetModelCollection()override { return &modelCollection_; }
 
 private:
 
 	//===========================================//
-	// ModelCollection
+	// モデル一覧
 	//===========================================//
 
-	ModelCollection* modelCollection_;
+	ModelCollection modelCollection_;
 
 	//===========================================//
-	// ModelRenderer
+	// モデル描画
 	//===========================================//
 
-	ModelRenderer* modelRenderer_;
+	ModelRenderer modelRenderer_;
 
 	//===========================================//
 	// Camera
@@ -72,12 +77,6 @@ private:
 
 	Camera* camera_;
 	TransformData cameraTransform_;
-
-	//===========================================//
-	// DebugCamera
-	//===========================================//
-
-	DebugCamera* debugCamera_;
 
 	//===========================================//
 	// Object3dPipeline

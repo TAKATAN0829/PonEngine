@@ -70,9 +70,13 @@ void Particle::Initialize(ParticleRenderer* renderer) {
 }
 
 //=================================================================================================//
-// 更新処理
+// 時間経過による更新
 
-void Particle::Update(const Matrix4x4& viewProjectionMatrix, const Matrix4x4& cameraMatrix) {
+void Particle::Simulate() {
+
+	//===========================================//
+	// 粒の発生
+	//===========================================//
 
 	// 頻度による発生
 	emitter_.frequencyTime += kDeltaTime;
@@ -82,20 +86,11 @@ void Particle::Update(const Matrix4x4& viewProjectionMatrix, const Matrix4x4& ca
 		emitter_.frequencyTime -= emitter_.frequency;
 	}
 
+	//===========================================//
+	// 移動と寿命の更新
+	//===========================================//
 
-	// ビルボード行列
-	Matrix4x4 billboardMatrix = MathUtility::MakeIdentity4x4();
-
-	if (useBillboard_) {
-		billboardMatrix = cameraMatrix;
-		billboardMatrix.m[3][0] = 0.f;
-		billboardMatrix.m[3][1] = 0.f;
-		billboardMatrix.m[3][2] = 0.f;
-	}
-
-	numInstance_ = 0;
-
-	for (std::list<ParticleData>::iterator particleIterator = particles_.begin(); particleIterator != particles_.end();) {
+	for (auto particleIterator = particles_.begin(); particleIterator != particles_.end();) {
 
 		if (particleIterator->lifeTime <= particleIterator->currentTime) {
 
@@ -112,6 +107,29 @@ void Particle::Update(const Matrix4x4& viewProjectionMatrix, const Matrix4x4& ca
 		particleIterator->transform.translate = MathUtility::Add(particleIterator->transform.translate, MathUtility::Multiply(kDeltaTime, particleIterator->velocity));
 
 		particleIterator->currentTime += kDeltaTime;
+
+		++particleIterator;
+	}
+}
+
+//=================================================================================================//
+// 更新処理
+
+void Particle::Update(const Matrix4x4& viewProjectionMatrix, const Matrix4x4& cameraMatrix) {
+
+	// ビルボード行列
+	Matrix4x4 billboardMatrix = MathUtility::MakeIdentity4x4();
+
+	if (useBillboard_) {
+		billboardMatrix = cameraMatrix;
+		billboardMatrix.m[3][0] = 0.f;
+		billboardMatrix.m[3][1] = 0.f;
+		billboardMatrix.m[3][2] = 0.f;
+	}
+
+	numInstance_ = 0;
+
+	for (std::list<ParticleData>::iterator particleIterator = particles_.begin(); particleIterator != particles_.end();) {
 
 		if (numInstance_ < kNumMaxInstance) {
 

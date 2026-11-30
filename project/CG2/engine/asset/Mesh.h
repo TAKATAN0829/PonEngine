@@ -10,6 +10,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include <numbers>
 
 // 自作
 #include "EngineStructs.h"
@@ -22,6 +23,8 @@ enum class MeshType {
 	kPlane,
 	kSprite,
 	kTriangle,
+	kRing,
+	kCylinder,
 };
 
 class Mesh {
@@ -42,7 +45,7 @@ public:
 	// 初期化
 	//===========================================//
 
-	void Initialize (DirectXCommon* dxCommon, MeshType meshType);
+	void Initialize(DirectXCommon* dxCommon, MeshType meshType);
 
 	//===========================================//
 	// 初期化(頂点データ)
@@ -54,77 +57,112 @@ public:
 	// 描画処理
 	//===========================================//
 
-	void Draw (uint32_t instanceCount = 1);
+	void Draw(uint32_t instanceCount = 1);
 
 private:
 
 	//===========================================//
-	// Sphere初期化
+	// Sphere
 	//===========================================//
 
-	void InitializeSphere ();
+	// 初期化
+	void InitializeSphere();
+	// 生成
+	void CreateSphere();
 
 	//===========================================//
-	// Plane初期化
+	// Plane
 	//===========================================//
 
-	void InitializePlane ();
+	// 初期化
+	void InitializePlane();
+	// 生成
+	void CreatePlane();
 
 	//===========================================//
-	// Sprite初期化
+	// Sprite
 	//===========================================//
 
-	void InitializeSprite ();
+	// 初期化
+	void InitializeSprite();
+	// 生成
+	void CreateSprite();
 
 	//===========================================//
-	// Triangle初期化
+	// Triangle
 	//===========================================//
 
-	void InitializeTriangle ();
+	// 初期化
+	void InitializeTriangle();
+	// 生成
+	void CreateTriangle();
+
+	//===========================================//
+	// Ring
+	//===========================================//
+
+	// 初期化
+	void InitializeRing();
+	// 生成
+	void CreateRing();
+
+	//===========================================//
+	// Cylinder
+	//===========================================//
+
+	// 初期化
+	void InitializeCylinder();
+	// 生成
+	void CreateCylinder();
 
 	//===========================================//
 	// 頂点Resource生成
 	//===========================================//
 
-	void CreateVertexResource ();
+	void CreateVertexResource();
 
 	//===========================================//
 	// IndexResource生成
 	//===========================================//
 
-	void CreateIndexResource ();
-
-	//===========================================//
-	// Sphere生成
-	//===========================================//
-
-	void CreateSphere ();
-
-	//===========================================//
-	// Plane生成
-	//===========================================//
-
-	void CreatePlane ();
-
-	//===========================================//
-	// Sprite生成
-	//===========================================//
-
-	void CreateSprite ();
-
-	//===========================================//
-	// Triangle生成
-	//===========================================//
-
-	void CreateTriangle ();
+	void CreateIndexResource();
 
 private:
 
 	//===========================================//
-	// Sphere分割数
+	// Sphere設定
 	//===========================================//
 
-	static const uint32_t kSubdivision = 16;
+	// 分割数
+	static const uint32_t kSphereDivide = 16;
+
+	//===========================================//
+	// Ring設定
+	//===========================================//
+
+	// 分割数
+	static const uint32_t kRingDivide = 32;
+	// 外円の半径
+	const float kOuterRadius = 1.f;
+	// 内円の半径
+	const float kInnerRadius = 0.2f;
+	// radian/分割数
+	const float kRingRadianPerDivide = 2.f * std::numbers::pi_v<float> / float(kRingDivide);
+
+	//===========================================//
+	// Cylinder設定
+	//===========================================//
+
+	// 分割数
+	static const uint32_t kCylinderDivide = 32;
+	// 上の円の半径
+	const float kTopRadius = 1.f;
+	// 下の円の半径
+	const float kBottomRadius = 1.f;
+	// 高さ
+	const float kHeight = 3.f;
+	// radian/分割数
+	const float kCylinderRadianPerDivide = 2.f * std::numbers::pi_v<float> / float(kCylinderDivide);
 
 	//===========================================//
 	// DirectXCommon
@@ -179,5 +217,5 @@ private:
 	//===========================================//
 
 	uint32_t* indexData_ = nullptr;
-	
+
 };

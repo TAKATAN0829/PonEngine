@@ -170,15 +170,29 @@ void Engine::Run() {
 		imGuiSystem_->Begin();
 
 #ifdef USE_IMGUI
-		// シーンが描画用データを更新する前に編集結果を反映する。
+		//=======================================//
+		// Editor更新
+		//=======================================//
+
+		editor_.Update(input_);
+
+		//=======================================//
+		// Editor描画
+		//=======================================//
+
 		editor_.Draw(sceneManager_->GetModelCollection());
+
 #endif
 
 		//=======================================//
 		// シーン更新
 		//=======================================//
 
-		sceneManager_->Update(input_);
+#ifdef USE_IMGUI
+		sceneManager_->Update(input_, editor_.IsPlaying(), &editor_.GetViewProjectionMatrix(), &editor_.GetCameraMatrix());
+#else
+		sceneManager_->Update(input_, true, nullptr, nullptr);
+#endif
 
 		//=======================================//
 		// ImGui受付終了

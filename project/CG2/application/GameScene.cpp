@@ -13,16 +13,16 @@
 void GameScene::Initialize(const SceneContext& context) {
 
 	//===========================================//
-	// ModelCollection取得
+	// ModelCollection初期化
 	//===========================================//
 
-	modelCollection_ = context.modelCollection;
-
+	modelCollection_.Initialize();
+	
 	//===========================================//
-	// ModelRenderer取得
+	// ModelRenderer初期化
 	//===========================================//
 
-	modelRenderer_ = context.modelRenderer;
+	modelRenderer_.Initialize(context.object3dPipeline);
 
 	//===========================================//
 	// Camera初期化
@@ -32,13 +32,6 @@ void GameScene::Initialize(const SceneContext& context) {
 	camera_->Initialize(WinApp::kClientWidth, WinApp::kClientHeight);
 	cameraTransform_ = camera_->GetTransform();
 	cameraTransform_.translate = { 0.f,0.f,-30.f };
-
-	//===========================================//
-	// DebugCamera初期化
-	//===========================================//
-
-	debugCamera_ = new DebugCamera();
-	debugCamera_->Initialize(WinApp::kClientWidth, WinApp::kClientHeight);
 
 	//===========================================//
 	// Object3dPipeline取得
@@ -57,10 +50,10 @@ void GameScene::Initialize(const SceneContext& context) {
 	modelIndex_ = 0;
 
 	// 生成
-	playerId_ = modelCollection_->AddModel("Player", "plane.gltf", "resources/uvChecker.png");
+	playerId_ = modelCollection_.AddModel("Player", "plane.gltf", "resources/uvChecker.png");
 
 	// 設定
-	SceneModel* player = modelCollection_->FindModel(playerId_);
+	SceneModel* player = modelCollection_.FindModel(playerId_);
 	if (player != nullptr) {
 		player->transform.scale = {5.0f, 5.0f, 5.0f};
 	}
@@ -69,10 +62,10 @@ void GameScene::Initialize(const SceneContext& context) {
 	// サブモデル
 
 	// 生成
-	subModelId_ = modelCollection_->AddModel("Axis", "axis.obj", "");
+	subModelId_ = modelCollection_.AddModel("Axis", "axis.obj", "");
 
 	// 設定
-	SceneModel* subModel = modelCollection_->FindModel(subModelId_);
+	SceneModel* subModel = modelCollection_.FindModel(subModelId_);
 	if (subModel != nullptr) {
 		subModel->transform.translate = {3.0f, 0.0f, 0.0f};
 	}
@@ -80,8 +73,8 @@ void GameScene::Initialize(const SceneContext& context) {
 	//==================//
 	// 描画用Object3dの登録
 
-	for (const SceneModel& model : modelCollection_->GetModels()) {
-		modelRenderer_->AddModel(model);
+	for (const SceneModel& model : modelCollection_.GetModels()) {
+		modelRenderer_.AddModel(model);
 	}
 
 	//===========================================//
@@ -154,13 +147,37 @@ void GameScene::Initialize(const SceneContext& context) {
 //=================================================================================================//
 // 更新処理
 
-void GameScene::Update(Input* input) {
+void GameScene::Update(Input* input, bool isPlaying, const Matrix4x4* viewProjectionMatrix, const Matrix4x4* cameraMatrix) {
 
-	// Camera更新
-	UpdateCamera(input);
+	//===========================================//
+	// ゲーム用カメラ更新
+	//===========================================//
 
-	// Object更新
-	UpdateObject();
+	if (isPlaying) {
+		UpdateCamera();
+	}
+
+	//===========================================//
+	// 再生中だけ時間を進める
+	//===========================================//
+
+	if (isPlaying) {
+		// 加速度の設定を、このフレームのシミュレーションへ反映する。
+		particle_->SetUseAccelerationField(useAccelerationField_);
+		particle_->Simulate();
+	}
+
+	//===========================================//
+	// 描画に使用するカメラの選択
+	//===========================================//
+
+	if (viewProjectionMatrix != nullptr && cameraMatrix != nullptr) {
+		UpdateObject(*viewProjectionMatrix, *cameraMatrix);
+	} else {
+		const Matrix4x4 gameCameraMatrix = MathUtility::Inverse(camera_->GetViewMatrix());
+
+		UpdateObject(camera_->GetViewProjectionMatrix(), gameCameraMatrix);
+	}
 }
 
 //=================================================================================================//
@@ -172,7 +189,7 @@ void GameScene::Draw() {
 	// モデル描画
 	//===========================================//
 
-	modelRenderer_->Draw(*modelCollection_);
+	modelRenderer_.Draw(modelCollection_);
 
 	//===========================================//
 	// Particle描画
@@ -194,6 +211,18 @@ void GameScene::Draw() {
 void GameScene::Finalize() {
 
 	//===========================================//
+	// モデル描画解放
+	//===========================================//
+
+	modelRenderer_.Finalize();
+
+	//===========================================//
+	// モデル一覧解放
+	//===========================================//
+
+	modelCollection_.Finalize();
+
+	//===========================================//
 	// Particle解放
 	//===========================================//
 
@@ -212,18 +241,12 @@ void GameScene::Finalize() {
 	//===========================================//
 
 	delete camera_;
-
-	//===========================================//
-	// DebugCamera解放
-	//===========================================//
-
-	delete debugCamera_;
 }
 
 //=================================================================================================//
 // Camera更新
 
-void GameScene::UpdateCamera(Input* input) {
+void GameScene::UpdateCamera() {
 
 	//===========================================//
 	// Camera更新
@@ -231,24 +254,17 @@ void GameScene::UpdateCamera(Input* input) {
 
 	camera_->SetTransform(cameraTransform_);
 	camera_->Update();
-
-	//===========================================//
-	// DebugCamera更新
-	//===========================================//
-
-	debugCamera_->Update(input);
 }
 
 //=================================================================================================//
 // Object更新
 
-void GameScene::UpdateObject() {
+void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix4x4& cameraMatrix) {
 
 	//===========================================//
 	// カメラ位置をObject3dPipelineへ送る
 	//===========================================//
 
-	const Matrix4x4& cameraMatrix = debugCamera_->GetCameraMatrix();
 	object3dPipeline_->SetCameraPosition({ cameraMatrix.m[3][0],cameraMatrix.m[3][1],cameraMatrix.m[3][2] });
 
 	//===========================================//
@@ -256,11 +272,11 @@ void GameScene::UpdateObject() {
 	//===========================================//
 
 	// ModelCollectionに合わせて描画物を更新する
-	modelRenderer_->Refresh(*modelCollection_);
+	modelRenderer_.Refresh(modelCollection_);
 
 	// ライト設定
-	SceneModel* player = modelCollection_->FindModel(playerId_);
-	Object3d* playerObject = modelRenderer_->FindObject(playerId_);
+	SceneModel* player = modelCollection_.FindModel(playerId_);
+	Object3d* playerObject = modelRenderer_.FindObject(playerId_);
 	if (playerObject != nullptr) {
 		playerObject->SetDirectionalLight(lightColor_, lightDirection_, lightIntensity_);
 		playerObject->SetPointLight(pointLight_);
@@ -269,7 +285,7 @@ void GameScene::UpdateObject() {
 	}
 
 	// 全モデルのデータ反映と行列更新
-	modelRenderer_->Update(*modelCollection_, debugCamera_->GetViewProjectionMatrix());
+	modelRenderer_.Update(modelCollection_, viewProjectionMatrix);
 
 	//===========================================//
 	// Particle更新
@@ -279,7 +295,7 @@ void GameScene::UpdateObject() {
 	particle_->SetBlendMode(particleBlendMode_);
 	particle_->SetUseBillboard(useBillboard_);
 	particle_->SetUseAccelerationField(useAccelerationField_);
-	particle_->Update(debugCamera_->GetViewProjectionMatrix(), debugCamera_->GetCameraMatrix());
+	particle_->Update(viewProjectionMatrix,cameraMatrix);
 
 	//===========================================//
 	// Sprite更新

@@ -5,6 +5,7 @@
 #include "Vector4.h"
 #include "Matrix4x4.h"
 #include "AABB.h"
+#include "Geometry.h"
 
 #include <cmath>
 
@@ -357,4 +358,45 @@ public:
 			   aabb.min.y <= point.y && point.y <= aabb.max.y &&
 			   aabb.min.z <= point.z && point.z <= aabb.max.z;
 	}
+
+	//===========================================//
+	// MT4から追加した計算処理
+	//===========================================//
+
+	static Vector2 Normalize(const Vector2& v);
+	static Vector3 Cross(const Vector3& v1, const Vector3& v2);
+	static Vector3 Project(const Vector3& v1, const Vector3& v2);
+	static Vector3 Reflect(const Vector3& input, const Vector3& normal);
+	static Vector3 ClosestPoint(const Vector3& point, const Segment& segment);
+	static Vector3 Perpendicular(const Vector3& vector);
+	static Vector3 Lerp(const Vector3& v1, const Vector3& v2, float t);
+	static Vector3 ToCartesian(const Spherical& s);
+	static bool IsCollision(const Sphere& sphere, const Plane& plane);
+	static bool IsCollision(const Sphere& sphere1, const Sphere& sphere2);
+	static bool IsCollision(const Segment& segment, const Plane& plane);
+	static bool IsCollision(const Triangle& triangle, const Segment& segment);
+	static bool IsCollision(const AABB& aabb1, const AABB& aabb2);
+	static bool IsCollision(const AABB& aabb, const Sphere& sphere);
+	static bool IsCollision(const AABB& aabb, const Segment& segment);
+	static bool IsCollision(const AABB& aabb, const Ray& ray);
+	static bool IsCollision(const AABB& aabb, const Line& line);
+	static Matrix4x4 MakeOBBWorldMatrix(const OBB& obb);
+	static bool IsCollision(const OBB& obb, const Sphere& sphere);
+	static bool IsCollision(const Segment& segment, const OBB& obb);
+	static bool IsCollision(const Ray& ray, const OBB& obb);
+	static bool IsCollision(const Line& line, const OBB& obb);
+	static bool IsCollision(const OBB& obb1, const OBB& obb2);
+	static Quaternion Multiply(const Quaternion& lhs, const Quaternion& rhs);
+	static Quaternion IdentityQuaternion();
+	static Quaternion Conjugate(const Quaternion& quaternion);
+	static float Norm(const Quaternion& quaternion);
+	static Quaternion Normalize(const Quaternion& quaternion);
+	static Quaternion Inverse(const Quaternion& quaternion);
+	static Quaternion MakeRotateAxisAngleQuaternion(const Vector3& axis, float angle);
+	static Vector3 RotateVector(const Vector3& vector, const Quaternion& quaternion);
+	static Matrix4x4 MakeRotateMatrix(const Quaternion& quaternion);
+	static Quaternion DirectionToDirection(const Vector3& from, const Vector3& to);
+	static Quaternion Slerp(const Quaternion& q0, const Quaternion& q1, float t);
+	static Vector2 Bezier(const Vector2& p0, const Vector2& p1, const Vector2& p2, float t);
+	static Vector2 BezierDerivative(const Vector2& p0, const Vector2& p1, const Vector2& p2, float t);
 };

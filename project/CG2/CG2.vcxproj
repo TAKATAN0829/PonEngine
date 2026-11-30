@@ -207,6 +207,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClCompile Include="engine\renderer\SpriteCommon.cpp" />
     <ClCompile Include="engine\renderer\ParticleRenderer.cpp" />
     <ClCompile Include="engine\math\Random.cpp" />
+    <ClCompile Include="engine\math\MathUtility.cpp" />
     <ClCompile Include="engine\dx12\SrvManager.cpp" />
     <ClCompile Include="engine\asset\Model.cpp" />
     <ClCompile Include="engine\asset\ModelCommon.cpp" />
@@ -302,6 +303,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClInclude Include="engine\renderer\SpriteCommon.h" />
     <ClInclude Include="engine\renderer\ParticleRenderer.h" />
     <ClInclude Include="engine\math\Random.h" />
+    <ClInclude Include="engine\math\Geometry.h" />
     <ClInclude Include="engine\dx12\SrvManager.h" />
     <ClInclude Include="engine\asset\Model.h" />
     <ClInclude Include="engine\asset\ModelCommon.h" />

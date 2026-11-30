@@ -5,6 +5,7 @@
 #include "SceneFile.h"
 
 #include <cstring>
+#include <WinApp.h>
 
 #ifdef USE_IMGUI
 #include "imgui/imgui.h"
@@ -18,7 +19,32 @@ void Editor::Initialize() {
 	selection_.Clear();
 	fileStatus_.clear();
 	strcpy_s(fileName_, sizeof(fileName_), "scene.txt");
+
+	//===========================================//
+	// Editor用カメラ初期化
+	//===========================================//
+
+	debugCamera_.Initialize(WinApp::kClientWidth, WinApp::kClientHeight);
+
+	//===========================================//
+	// 再生状態初期化
+	//===========================================//
+
+	isPlaying_ = false;
 }
+
+//=================================================================================================//
+// 更新処理
+
+void Editor::Update(Input* input) {
+	
+	//===========================================//
+	// Editor用カメラ更新
+	//===========================================//
+
+	debugCamera_.Update(input);
+}
+
 
 //=================================================================================================//
 // 描画処理
@@ -36,6 +62,24 @@ void Editor::Draw(ModelCollection* models) {
 	}
 
 #ifdef USE_IMGUI
+
+	//===========================================//
+	// 再生・停止
+	//===========================================//
+
+	if (ImGui::Begin("Playback")) {
+		if (isPlaying_) {
+			if (ImGui::Button("Stop")) {
+				isPlaying_ = false;
+			}
+		} else {
+			if (ImGui::Button("Play")) {
+				isPlaying_ = true;
+			}
+		}
+	}
+
+	ImGui::End();
 
 	//===========================================//
 	// 保存・読み込み

@@ -2,6 +2,7 @@
 
 // 自作
 #include "Input.h"
+#include "EngineStructs.h"
 
 class ModelCollection;
 class ModelRenderer;
@@ -13,9 +14,6 @@ class ParticleRenderer;
 // シーンに渡す描画機能
 
 struct SceneContext {
-
-	ModelCollection* modelCollection;
-	ModelRenderer* modelRenderer;
 
 	Object3dPipeline* object3dPipeline = nullptr;
 
@@ -42,7 +40,7 @@ public:
 	// 更新処理
 	//===========================================//
 
-	virtual void Update(Input* input) = 0;
+	virtual void Update(Input* input, bool isPlaying, const Matrix4x4* viewProjectionMatrix, const Matrix4x4* cameraMatrix) = 0;
 
 	//===========================================//
 	// 描画処理
@@ -55,4 +53,10 @@ public:
 	//===========================================//
 
 	virtual void Finalize() = 0;
+
+	//===========================================//
+	// モデル一覧の取得
+	//===========================================//
+
+	virtual ModelCollection* GetModelCollection() = 0;
 };

@@ -42,6 +42,18 @@ void Mesh::Initialize(DirectXCommon* dxCommon, MeshType meshType) {
 		InitializeTriangle();
 
 		break;
+
+	case MeshType::kRing:
+
+		InitializeRing();
+
+		break;
+
+	case MeshType::kCylinder:
+
+		InitializeCylinder();
+
+		break;
 	}
 }
 
@@ -92,12 +104,7 @@ void Mesh::Draw(uint32_t instanceCount) {
 	// 描画
 	//===========================================//
 
-	commandList->DrawIndexedInstanced(
-		indexCount_,
-		instanceCount,
-		0,
-		0,
-		0);
+	commandList->DrawIndexedInstanced(indexCount_, instanceCount, 0, 0, 0);
 }
 
 //=================================================================================================//
@@ -109,13 +116,13 @@ void Mesh::InitializeSphere() {
 	// Vertex数設定
 	//===========================================//
 
-	vertexCount_ = (kSubdivision + 1) * (kSubdivision + 1);
+	vertexCount_ = (kSphereDivide + 1) * (kSphereDivide + 1);
 
 	//===========================================//
 	// Index数設定
 	//===========================================//
 
-	indexCount_ = kSubdivision * kSubdivision * 6;
+	indexCount_ = kSphereDivide * kSphereDivide * 6;
 
 	//===========================================//
 	// VertexResource生成
@@ -245,6 +252,78 @@ void Mesh::InitializeTriangle() {
 }
 
 //=================================================================================================//
+// Ring初期化
+
+void Mesh::InitializeRing() {
+
+	//===========================================//
+	// Vertex数設定
+	//===========================================//
+
+	vertexCount_ = kRingDivide * 4;
+
+	//===========================================//
+	// Index数設定
+	//===========================================//
+
+	indexCount_ = kRingDivide * 6;
+
+	//===========================================//
+	// VertexResource生成
+	//===========================================//
+
+	CreateVertexResource();
+
+	//===========================================//
+	// IndexResource生成
+	//===========================================//
+
+	CreateIndexResource();
+
+	//===========================================//
+	// Ring生成
+	//===========================================//
+
+	CreateRing();
+}
+
+//=================================================================================================//
+// Cylinder初期化
+
+void Mesh::InitializeCylinder() {
+
+	//===========================================//
+	// Vertex数設定
+	//===========================================//
+
+	vertexCount_ = kCylinderDivide * 4;
+
+	//===========================================//
+	// Index数設定
+	//===========================================//
+
+	indexCount_ = kCylinderDivide * 6;
+
+	//===========================================//
+	// VertexResource生成
+	//===========================================//
+
+	CreateVertexResource();
+
+	//===========================================//
+	// IndexResource生成
+	//===========================================//
+
+	CreateIndexResource();
+
+	//===========================================//
+	// Cylinder生成
+	//===========================================//
+
+	CreateCylinder();
+}
+
+//=================================================================================================//
 // 頂点Resource生成
 
 void Mesh::CreateVertexResource() {
@@ -309,25 +388,25 @@ void Mesh::CreateSphere() {
 	// 経度分割1つ分の角度
 	//===========================================//
 
-	const float kLonEvery = std::numbers::pi_v<float> *2.0f / float(kSubdivision);
+	const float kLonEvery = std::numbers::pi_v<float> *2.0f / float(kSphereDivide);
 
 	//===========================================//
 	// 緯度分割1つ分の角度
 	//===========================================//
 
-	const float kLatEvery = std::numbers::pi_v<float> / float(kSubdivision);
+	const float kLatEvery = std::numbers::pi_v<float> / float(kSphereDivide);
 
 	//===========================================//
 	// 頂点生成
 	//===========================================//
 
-	for (uint32_t latIndex = 0; latIndex <= kSubdivision; ++latIndex) {
+	for (uint32_t latIndex = 0; latIndex <= kSphereDivide; ++latIndex) {
 
 		float lat = -std::numbers::pi_v<float> / 2.0f + kLatEvery * latIndex;
 
-		for (uint32_t lonIndex = 0; lonIndex <= kSubdivision; ++lonIndex) {
+		for (uint32_t lonIndex = 0; lonIndex <= kSphereDivide; ++lonIndex) {
 
-			uint32_t index = latIndex * (kSubdivision + 1) + lonIndex;
+			uint32_t index = latIndex * (kSphereDivide + 1) + lonIndex;
 
 			float lon = lonIndex * kLonEvery;
 
@@ -340,8 +419,8 @@ void Mesh::CreateSphere() {
 			vertexData_[index].position.w = 1.0f;
 
 			vertexData_[index].texcoord = {
-				float(lonIndex) / float(kSubdivision),
-				1.0f - float(latIndex) / float(kSubdivision)
+				float(lonIndex) / float(kSphereDivide),
+				1.0f - float(latIndex) / float(kSphereDivide)
 			};
 
 			vertexData_[index].normal.x = vertexData_[index].position.x;
@@ -356,20 +435,20 @@ void Mesh::CreateSphere() {
 	// Index生成
 	//===========================================//
 
-	for (uint32_t latIndex = 0; latIndex < kSubdivision; ++latIndex) {
+	for (uint32_t latIndex = 0; latIndex < kSphereDivide; ++latIndex) {
 
-		for (uint32_t lonIndex = 0; lonIndex < kSubdivision; ++lonIndex) {
+		for (uint32_t lonIndex = 0; lonIndex < kSphereDivide; ++lonIndex) {
 
-			uint32_t start = latIndex * (kSubdivision + 1) + lonIndex;
+			uint32_t start = latIndex * (kSphereDivide + 1) + lonIndex;
 
-			uint32_t index = (latIndex * kSubdivision + lonIndex) * 6;
+			uint32_t index = (latIndex * kSphereDivide + lonIndex) * 6;
 
 			indexData_[index + 0] = start;
-			indexData_[index + 1] = start + kSubdivision + 1;
+			indexData_[index + 1] = start + kSphereDivide + 1;
 			indexData_[index + 2] = start + 1;
 			indexData_[index + 3] = start + 1;
-			indexData_[index + 4] = start + kSubdivision + 1;
-			indexData_[index + 5] = start + kSubdivision + 2;
+			indexData_[index + 4] = start + kSphereDivide + 1;
+			indexData_[index + 5] = start + kSphereDivide + 2;
 		}
 	}
 }
@@ -518,3 +597,134 @@ void Mesh::CreateTriangle() {
 	indexData_[5] = 1;
 }
 
+//=================================================================================================//
+// Ring生成
+
+void Mesh::CreateRing() {
+
+	//===========================================//
+	// 頂点・インデックス生成
+	//===========================================//
+
+	for (uint32_t index = 0; index < kRingDivide; ++index) {
+
+		//==============//
+		// 区間の計算
+
+		// 角度とUV
+		const float sin = std::sin(index * kRingRadianPerDivide);
+		const float cos = std::cos(index * kRingRadianPerDivide);
+		const float sinNext = std::sin((index + 1) * kRingRadianPerDivide);
+		const float cosNext = std::cos((index + 1) * kRingRadianPerDivide);
+		const float u = float(index) / float(kRingDivide);
+		const float uNext = float(index + 1) / float(kRingDivide);
+
+		// 書き込み位置
+		const uint32_t vertexStart = index * 4;
+		const uint32_t indexStart = index * 6;
+
+		//==============//
+		// 頂点生成
+
+		// 外側
+		vertexData_[vertexStart + 0] = {
+			{-sin * kOuterRadius, cos * kOuterRadius, 0.0f, 1.0f},
+			{u, 0.0f},
+			{0.0f, 0.0f, -1.0f}
+		};
+		vertexData_[vertexStart + 1] = {
+			{-sinNext * kOuterRadius, cosNext * kOuterRadius, 0.0f, 1.0f},
+			{uNext, 0.0f},
+			{0.0f, 0.0f, -1.0f}
+		};
+
+		// 内側
+		vertexData_[vertexStart + 2] = {
+			{-sin * kInnerRadius, cos * kInnerRadius, 0.0f, 1.0f},
+			{u, 1.0f},
+			{0.0f, 0.0f, -1.0f}
+		};
+		vertexData_[vertexStart + 3] = {
+			{-sinNext * kInnerRadius, cosNext * kInnerRadius, 0.0f, 1.0f},
+			{uNext, 1.0f},
+			{0.0f, 0.0f, -1.0f}
+		};
+
+		//==============//
+		// インデックス生成
+
+		// 法線と同じ-Z側を向く三角形2枚
+		indexData_[indexStart + 0] = vertexStart + 0;
+		indexData_[indexStart + 1] = vertexStart + 2;
+		indexData_[indexStart + 2] = vertexStart + 1;
+		indexData_[indexStart + 3] = vertexStart + 1;
+		indexData_[indexStart + 4] = vertexStart + 2;
+		indexData_[indexStart + 5] = vertexStart + 3;
+	}
+}
+
+//=================================================================================================//
+// Cylinder生成
+
+void Mesh::CreateCylinder() {
+
+	//===========================================//
+	// 頂点・インデックス生成
+	//===========================================//
+
+	for (uint32_t index = 0; index < kCylinderDivide; ++index) {
+
+		//==============//
+		// 区間の計算
+
+		// 角度とUV
+		const float sin = std::sin(index * kCylinderRadianPerDivide);
+		const float cos = std::cos(index * kCylinderRadianPerDivide);
+		const float sinNext = std::sin((index + 1) * kCylinderRadianPerDivide);
+		const float cosNext = std::cos((index + 1) * kCylinderRadianPerDivide);
+		const float u = float(index) / float(kCylinderDivide);
+		const float uNext = float(index + 1) / float(kCylinderDivide);
+
+		// 書き込み位置
+		const uint32_t vertexStart = index * 4;
+		const uint32_t indexStart = index * 6;
+
+		//==============//
+		// 頂点生成
+
+		// 上側
+		vertexData_[vertexStart + 0] = {
+			{-sin * kTopRadius, kHeight, cos * kTopRadius, 1.0f},
+			{u, 0.0f},
+			{-sin, 0.0f, cos}
+		};
+		vertexData_[vertexStart + 1] = {
+			{-sinNext * kTopRadius, kHeight, cosNext * kTopRadius, 1.0f},
+			{uNext, 0.0f},
+			{-sinNext, 0.0f, cosNext}
+		};
+
+		// 下側
+		vertexData_[vertexStart + 2] = {
+			{-sin * kBottomRadius, 0.0f, cos * kBottomRadius, 1.0f},
+			{u, 1.0f},
+			{-sin, 0.0f, cos}
+		};
+		vertexData_[vertexStart + 3] = {
+			{-sinNext * kBottomRadius, 0.0f, cosNext * kBottomRadius, 1.0f},
+			{uNext, 1.0f},
+			{-sinNext, 0.0f, cosNext}
+		};
+
+		//==============//
+		// インデックス生成
+
+		// 円柱の外側を向く三角形2枚
+		indexData_[indexStart + 0] = vertexStart + 0;
+		indexData_[indexStart + 1] = vertexStart + 1;
+		indexData_[indexStart + 2] = vertexStart + 2;
+		indexData_[indexStart + 3] = vertexStart + 1;
+		indexData_[indexStart + 4] = vertexStart + 3;
+		indexData_[indexStart + 5] = vertexStart + 2;
+	}
+}

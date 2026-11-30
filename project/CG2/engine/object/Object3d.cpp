@@ -107,7 +107,7 @@ void Object3d::CreateSpotLightData () {
 
 	spotLightData_->distance = 7.0f;
 
-	spotLightData_->direction = MathUtility::Normalize ({ -1.0f,-1.0f,0.0f });
+	spotLightData_->direction = MathUtility::Normalize(Vector3{ -1.0f,-1.0f,0.0f });
 
 	spotLightData_->intensity = 4.0f;
 

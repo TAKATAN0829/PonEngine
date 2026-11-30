@@ -128,6 +128,7 @@
       <Filter>engine\renderer</Filter>
     </ClCompile>
     <ClCompile Include="engine\math\Random.cpp" />
+    <ClCompile Include="engine\math\MathUtility.cpp" />
     <ClCompile Include="engine\dx12\SrvManager.cpp">
       <Filter>engine\dx12</Filter>
     </ClCompile>
@@ -253,6 +254,7 @@
       <Filter>engine\renderer</Filter>
     </ClInclude>
     <ClInclude Include="engine\math\Random.h" />
+    <ClInclude Include="engine\math\Geometry.h" />
     <ClInclude Include="engine\dx12\SrvManager.h">
       <Filter>engine\dx12</Filter>
     </ClInclude>

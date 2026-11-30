@@ -10,38 +10,21 @@ void SceneManager::Initialize(const SceneContext& context, IScene* firstScene) {
 
 	assert(firstScene);
 
-	//===========================================//
-	// モデル一覧初期化
-	//===========================================//
-
-	modelCollection_.Initialize();
-
-	//===========================================//
-	// モデル描画初期化
-	//===========================================//
-
-	modelRenderer_.Initialize(context.object3dPipeline);
-
-	// ModelCollection本体はコピーせず、同じ実物の場所を渡す。
-	SceneContext sceneContext = context;
-	sceneContext.modelCollection = &modelCollection_;
-	sceneContext.modelRenderer = &modelRenderer_;
-
 	// 最初のシーン設定
 	currentScene_ = firstScene;
-	currentScene_->Initialize(sceneContext);
+	currentScene_->Initialize(context);
 }
 
 //=================================================================================================//
 // 更新処理
 
-void SceneManager::Update(Input* input) {
+void SceneManager::Update(Input* input, bool isPlaying, const Matrix4x4* viewProjectionMatrix, const Matrix4x4* cameraMatrix) {
 
 	//===========================================//
 	// CurrentScene更新
 	//===========================================//
 
-	currentScene_->Update(input);
+	currentScene_->Update(input, isPlaying, viewProjectionMatrix, cameraMatrix);
 }
 
 //=================================================================================================//
@@ -54,13 +37,6 @@ void SceneManager::Draw() {
 	//===========================================//
 
 	currentScene_->Draw();
-}
-
-//=================================================================================================//
-// モデル一覧の取得
-
-ModelCollection* SceneManager::GetModelCollection() {
-	return &modelCollection_;
 }
 
 //=================================================================================================//
@@ -81,15 +57,16 @@ void SceneManager::Finalize() {
 		currentScene_ = nullptr;
 	}
 
-	//===========================================//
-	// モデル描画解放
-	//===========================================//
+}
 
-	modelRenderer_.Finalize();
+//=================================================================================================//
+// モデル一覧の取得
 
-	//===========================================//
-	// モデル一覧解放
-	//===========================================//
+ModelCollection* SceneManager::GetModelCollection() {
 
-	modelCollection_.Finalize();
+	if (currentScene_ != nullptr) {
+		return currentScene_->GetModelCollection();
+	}
+
+	return nullptr;
 }
