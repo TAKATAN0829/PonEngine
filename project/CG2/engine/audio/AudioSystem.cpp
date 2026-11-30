@@ -117,16 +117,19 @@ SoundData AudioSystem::SoundLoadFile(const char* filename) {
 	if (FAILED(result)) {
 		return {};
 	}
+
 	result = pcmType->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
 	assert(SUCCEEDED(result));
 	if (FAILED(result)) {
 		return {};
 	}
+
 	result = pcmType->SetGUID(MF_MT_SUBTYPE, MFAudioFormat_PCM);
 	assert(SUCCEEDED(result));
 	if (FAILED(result)) {
 		return {};
 	}
+
 	result = reader->SetCurrentMediaType(MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, pcmType.Get());
 	assert(SUCCEEDED(result));
 	if (FAILED(result)) {
@@ -166,6 +169,7 @@ SoundData AudioSystem::SoundLoadFile(const char* filename) {
 		DWORD flags = 0;
 		result = reader->ReadSample(MF_SOURCE_READER_FIRST_AUDIO_STREAM, 0, nullptr, &flags, nullptr, &sample);
 		assert(SUCCEEDED(result));
+		
 		if (FAILED(result) || (flags & MF_SOURCE_READERF_ERROR) != 0 ||
 			(flags & MF_SOURCE_READERF_CURRENTMEDIATYPECHANGED) != 0) {
 			return {};
