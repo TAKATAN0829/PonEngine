@@ -2,7 +2,7 @@
 #include "Framework.h"
 
 // ゲーム全体。共通処理はFrameworkへ任せ、ゲーム固有の設定を追加する。
-class Game : public Framework {
+class MyGame : public Framework {
 public:
 	//===========================================//
 	// 初期化

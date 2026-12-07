@@ -145,7 +145,9 @@
     <ClCompile Include="engine\scene\ModelCollection.cpp" />
     <ClCompile Include="engine\renderer\ModelRenderer.cpp" />
     <ClCompile Include="engine\renderer\RendererTexture.cpp" />
-    <ClCompile Include="application\Game.cpp" />
+    <ClCompile Include="application\MyGame.cpp" />
+    <ClCompile Include="application\SceneFactory.cpp" />
+    <ClCompile Include="application\TitleScene.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\audio\AudioSystem.h">
@@ -274,7 +276,10 @@
     <ClInclude Include="engine\scene\ModelCollection.h" />
     <ClInclude Include="engine\renderer\ModelRenderer.h" />
     <ClInclude Include="engine\renderer\RendererTexture.h" />
-    <ClInclude Include="application\Game.h" />
+    <ClInclude Include="application\MyGame.h" />
+    <ClInclude Include="engine\scene\AbstractSceneFactory.h" />
+    <ClInclude Include="application\SceneFactory.h" />
+    <ClInclude Include="application\TitleScene.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">

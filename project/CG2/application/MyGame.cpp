@@ -1,32 +1,34 @@
-#include "Game.h"
-#include "GameScene.h"
+#include "MyGame.h"
+#include "SceneFactory.h"
 
 //=================================================================================================//
 // 初期化処理
 
-void Game::Initialize() {
+void MyGame::Initialize() {
 	// 共通機能を準備してから、このゲームの最初のシーンを登録する。
 	Framework::Initialize();
-	sceneManager_.Initialize(engine_.GetSceneContext(), new GameScene());
+	sceneFactory_ = new SceneFactory();
+	sceneManager_.SetSceneFactory(sceneFactory_);
+	sceneManager_.ChangeScene("TITLE");
 }
 
 //=================================================================================================//
 // 更新処理
 
-void Game::Update() {
+void MyGame::Update() {
 	Framework::Update();
 }
 
 //=================================================================================================//
 // 描画処理
 
-void Game::Draw() {
+void MyGame::Draw() {
 	Framework::Draw();
 }
 
 //=================================================================================================//
 // 終了処理
 
-void Game::Finalize() {
+void MyGame::Finalize() {
 	Framework::Finalize();
 }

@@ -3,6 +3,7 @@
 #include "Engine.h"
 #include "SceneManager.h"
 #include "ImGuiSystem.h"
+#include "AbstractSceneFactory.h"
 #ifdef USE_IMGUI
 #include "../../editor/Editor.h"
 #endif
@@ -54,9 +55,13 @@ protected:
 	// シーン
 	SceneManager sceneManager_;
 
+	// MyGameで生成し、Frameworkが所有・解放する。
+	AbstractSceneFactory* sceneFactory_;
+
 private:
 	ImGuiSystem imGuiSystem_;
 #ifdef USE_IMGUI
 	Editor editor_;
 #endif
+
 };

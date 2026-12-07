@@ -4,6 +4,7 @@
 #include "IScene.h"
 #include "ModelCollection.h"
 #include "Input.h"
+#include "AbstractSceneFactory.h"
 
 class SceneManager {
 public:
@@ -12,7 +13,7 @@ public:
 	// 初期化処理
 	//===========================================//
 
-	void Initialize(const SceneContext& context, IScene* firstScene);
+	void Initialize(const SceneContext& context);
 
 	//===========================================//
 	// 更新処理
@@ -38,6 +39,19 @@ public:
 
 	void Finalize();
 
+	//===========================================//
+	// シーンファクトリー
+	//===========================================//
+
+	// Frameworkが所有するファクトリーを借りる。ここでは解放しない。
+	void SetSceneFactory(AbstractSceneFactory* sceneFactory) { sceneFactory_ = sceneFactory; }
+
+	//===========================================//
+	// 次シーンの予約
+	//===========================================//
+
+	void ChangeScene(const std::string& sceneName);
+
 private:
 
 	//===========================================//
@@ -45,4 +59,12 @@ private:
 	//===========================================//
 
 	IScene* currentScene_;
+	IScene* nextScene_;
+	SceneContext context_;
+
+	//===========================================//
+	// シーンファクトリー
+	//===========================================//
+
+	AbstractSceneFactory* sceneFactory_;
 };

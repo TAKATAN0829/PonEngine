@@ -5,6 +5,7 @@
 #include "EngineStructs.h"
 
 class ModelCollection;
+class SceneManager;
 class Object3dPipeline;
 class SpriteCommon;
 class ParticleRenderer;
@@ -13,6 +14,9 @@ class ParticleRenderer;
 // シーンに渡す描画機能
 
 struct SceneContext {
+
+	// 遷移要求を渡す先。各シーンは所有しない。
+	SceneManager* sceneManager;
 
 	Object3dPipeline* object3dPipeline = nullptr;
 
