@@ -3,11 +3,29 @@
 // 自作
 #include "TextureManager.h"
 #include "ModelManager.h"
+#include "LogSystem.h"
+#include <cassert>
 
 //=================================================================================================//
 // 初期化処理
 
-void Engine::Initialize(IScene* firstScene) {
+void Engine::Initialize() {
+
+	//===========================================//
+	// COM初期化
+	//===========================================//
+
+	HRESULT result = CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+	assert(SUCCEEDED(result));
+
+	//===========================================//
+	// LogSystem初期化
+	//===========================================//
+
+	LogSystem::Initialize();
+
+	// 終了要求を初期化
+	endRequest_ = false;
 
 	//===========================================//
 	// Window初期化
@@ -91,155 +109,74 @@ void Engine::Initialize(IScene* firstScene) {
 
 	spriteCommon_->Initialize(dxCommon_, srvManager_, shaderCompiler_);
 
-	//===========================================//
-	// ImGuiSystem初期化
-	//===========================================//
-
-	imGuiSystem_ = new ImGuiSystem();
-
-	imGuiSystem_->Initialize(winApp_, dxCommon_, srvManager_);
-
-#ifdef USE_IMGUI
-	//===========================================//
-	// Editor初期化
-	//===========================================//
-
-	editor_.Initialize();
-#endif
-
-	//===========================================//
-	// SceneManager初期化
-	//===========================================//
-
-	SceneContext sceneContext{};
-
-	sceneContext.object3dPipeline = object3dPipeline_;
-
-	sceneContext.spriteCommon = spriteCommon_;
-
-	sceneContext.particleRenderer = particleRenderer_;
-
-	sceneManager_ = new SceneManager();
-
-	sceneManager_->Initialize(sceneContext, firstScene);
 }
 
 //=================================================================================================//
-// 実行処理
+// 更新処理
 
-void Engine::Run() {
+void Engine::Update() {
 
-	while (true) {
+	//===========================================//
+	// Windowsのメッセージ処理
+	//===========================================//
 
-		//=======================================//
-		// Windowsのメッセージ処理
-		//=======================================//
-
-		if (winApp_->ProcessMessage()) {
-			break;
-		}
-
-		//=======================================//
-		// Window更新
-		//=======================================//
-
-		winApp_->Update();
-
-		//=======================================//
-		// Input更新
-		//=======================================//
-
-		input_->Update();
-
-		//=======================================//
-		// 描画前処理
-		//=======================================//
-
-		dxCommon_->PreDraw();
-
-		//=======================================//
-		// SRV描画前処理
-		//=======================================//
-
-		srvManager_->PreDraw();
-
-		//=======================================//
-		// ImGui開始
-		//=======================================//
-
-		imGuiSystem_->Begin();
-
-#ifdef USE_IMGUI
-		//=======================================//
-		// Editor更新
-		//=======================================//
-
-		editor_.Update(input_);
-
-		//=======================================//
-		// Editor描画
-		//=======================================//
-
-		editor_.Draw(sceneManager_->GetModelCollection());
-
-#endif
-
-		//=======================================//
-		// シーン更新
-		//=======================================//
-
-#ifdef USE_IMGUI
-		sceneManager_->Update(input_, editor_.IsPlaying(), &editor_.GetViewProjectionMatrix(), &editor_.GetCameraMatrix());
-#else
-		sceneManager_->Update(input_, true, nullptr, nullptr);
-#endif
-
-		//=======================================//
-		// ImGui受付終了
-		//=======================================//
-
-		imGuiSystem_->End();
-
-		//=======================================//
-		// シーン描画
-		//=======================================//
-
-		sceneManager_->Draw();
-
-		//=======================================//
-		// ImGui描画
-		//=======================================//
-
-		imGuiSystem_->Draw();
-
-		//=======================================//
-		// 描画後処理
-		//=======================================//
-
-		dxCommon_->PostDraw();
+	if (winApp_->ProcessMessage()) {
+		endRequest_ = true;
 	}
+
+	if (IsEndRequest()) {
+		return;
+	}
+
+	//===========================================//
+	// Window更新
+	//===========================================//
+
+	winApp_->Update();
+
+	//===========================================//
+	// Input更新
+	//===========================================//
+
+	input_->Update();
+
+}
+
+//=================================================================================================//
+// 描画処理
+
+void Engine::PreDraw() {
+
+	//===========================================//
+	// 描画前処理
+	//===========================================//
+
+	dxCommon_->PreDraw();
+
+	//===========================================//
+	// SRVのDescriptorHeapを設定
+	//===========================================//
+
+	srvManager_->SetDescriptorHeap();
+
+}
+
+//=================================================================================================//
+// 描画後処理
+
+void Engine::PostDraw() {
+
+	//===========================================//
+	// 描画後処理
+	//===========================================//
+
+	dxCommon_->PostDraw();
 }
 
 //=================================================================================================//
 // 終了処理
 
 void Engine::Finalize() {
-
-	//===========================================//
-	// SceneManager終了
-	//===========================================//
-
-	sceneManager_->Finalize();
-
-	delete sceneManager_;
-
-	//===========================================//
-	// ImGuiSystem終了
-	//===========================================//
-
-	imGuiSystem_->Finalize();
-
-	delete imGuiSystem_;
 
 	//===========================================//
 	// SpriteCommon解放
@@ -316,4 +253,21 @@ void Engine::Finalize() {
 	winApp_->Finalize();
 
 	delete winApp_;
+
+	// LogSystem終了
+	LogSystem::Finalize();
+
+	// COM終了
+	CoUninitialize();
+}
+
+//=================================================================================================//
+// シーンに渡す描画機能
+
+SceneContext Engine::GetSceneContext() const {
+	SceneContext context{};
+	context.object3dPipeline = object3dPipeline_;
+	context.spriteCommon = spriteCommon_;
+	context.particleRenderer = particleRenderer_;
+	return context;
 }

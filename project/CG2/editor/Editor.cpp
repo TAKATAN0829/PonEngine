@@ -21,7 +21,7 @@ void Editor::Initialize() {
 	strcpy_s(fileName_, sizeof(fileName_), "scene.txt");
 
 	//===========================================//
-	// Editor用カメラ初期化
+	// Editor用編集カメラ初期化
 	//===========================================//
 
 	debugCamera_.Initialize(WinApp::kClientWidth, WinApp::kClientHeight);
@@ -37,12 +37,15 @@ void Editor::Initialize() {
 // 更新処理
 
 void Editor::Update(Input* input) {
-	
-	//===========================================//
-	// Editor用カメラ更新
-	//===========================================//
 
-	debugCamera_.Update(input);
+	if (!isPlaying_) {
+
+		//===========================================//
+		// Editor用カメラ更新
+		//===========================================//
+
+		debugCamera_.Update(input);
+	}
 }
 
 

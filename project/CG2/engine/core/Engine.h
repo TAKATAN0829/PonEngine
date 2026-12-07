@@ -10,11 +10,7 @@
 #include "Object3dPipeline.h"
 #include "SpriteCommon.h"
 #include "ParticleRenderer.h"
-#include "ImGuiSystem.h"
-#include "SceneManager.h"
-#ifdef USE_IMGUI
-#include "../../editor/Editor.h"
-#endif
+#include "IScene.h"
 
 class Engine {
 public:
@@ -23,13 +19,20 @@ public:
 	// 初期化処理
 	//===========================================//
 
-	void Initialize (IScene* firstScene);
+	void Initialize();
 
 	//===========================================//
-	// 実行処理
+	// 更新処理
 	//===========================================//
 
-	void Run ();
+	void Update();
+
+	//===========================================//
+	// 描画処理
+	//===========================================//
+
+	void PreDraw();
+	void PostDraw();
 
 	//===========================================//
 	// 終了処理
@@ -37,7 +40,26 @@ public:
 
 	void Finalize ();
 
+	//===========================================//
+	// 終了要求の確認
+	//===========================================//
+
+	bool IsEndRequest() const { return endRequest_; }
+
+	// 共通機能を借りる。所有権はEngineに残る。
+	WinApp* GetWindow() const { return winApp_; }
+	DirectXCommon* GetDirectXCommon() const { return dxCommon_; }
+	SrvManager* GetSrvManager() const { return srvManager_; }
+	Input* GetInput() const { return input_; }
+	SceneContext GetSceneContext() const;
+
 private:
+
+	//===========================================//
+	// ゲーム終了フラグ
+	//===========================================//
+
+	bool endRequest_;
 
 	//===========================================//
 	// Window
@@ -89,19 +111,4 @@ private:
 
 	ParticleRenderer* particleRenderer_ = nullptr;
 
-	//===========================================//
-	// ImGuiSystem
-	//===========================================//
-
-	ImGuiSystem* imGuiSystem_ = nullptr;
-
-	//===========================================//
-	// SceneManager
-	//===========================================//
-
-	SceneManager* sceneManager_ = nullptr;
-
-#ifdef USE_IMGUI
-	Editor editor_;
-#endif
 };

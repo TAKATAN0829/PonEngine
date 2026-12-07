@@ -41,9 +41,9 @@ void SrvManager::Initialize(DirectXCommon* dxCommon) {
 }
 
 //=================================================================================================//
-// 描画前処理
+// SRVのDescriptorHeapを設定
 
-void SrvManager::PreDraw() {
+void SrvManager::SetDescriptorHeap() {
 
 	ID3D12DescriptorHeap* descriptorHeaps[] = { descriptorHeap_.Get() };
 

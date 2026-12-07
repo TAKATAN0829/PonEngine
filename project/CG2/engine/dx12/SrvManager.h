@@ -28,10 +28,10 @@ public:
 	void Initialize (DirectXCommon* dxCommon);
 
 	//===========================================//
-	// 描画前処理
+	// SRVのDescriptorHeapを設定
 	//===========================================//
 
-	void PreDraw ();
+	void SetDescriptorHeap ();
 
 	//===========================================//
 	// 空きSRV確保

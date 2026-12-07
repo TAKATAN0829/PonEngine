@@ -78,6 +78,7 @@
     <ClCompile Include="engine\base\WinApp.cpp">
       <Filter>engine\base</Filter>
     </ClCompile>
+    <ClCompile Include="engine\core\Framework.cpp" />
     <ClCompile Include="engine\core\Engine.cpp">
       <Filter>engine\core</Filter>
     </ClCompile>
@@ -143,6 +144,8 @@
     </ClCompile>
     <ClCompile Include="engine\scene\ModelCollection.cpp" />
     <ClCompile Include="engine\renderer\ModelRenderer.cpp" />
+    <ClCompile Include="engine\renderer\RendererTexture.cpp" />
+    <ClCompile Include="application\Game.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\audio\AudioSystem.h">
@@ -175,6 +178,7 @@
     <ClInclude Include="engine\base\WinApp.h">
       <Filter>engine\base</Filter>
     </ClInclude>
+    <ClInclude Include="engine\core\Framework.h" />
     <ClInclude Include="engine\core\Engine.h">
       <Filter>engine\core</Filter>
     </ClInclude>
@@ -269,6 +273,8 @@
     </ClInclude>
     <ClInclude Include="engine\scene\ModelCollection.h" />
     <ClInclude Include="engine\renderer\ModelRenderer.h" />
+    <ClInclude Include="engine\renderer\RendererTexture.h" />
+    <ClInclude Include="application\Game.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
@@ -302,7 +308,9 @@
     <Filter Include="editor\panels" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="editor\EditorSelection.cpp"><Filter>editor</Filter></ClCompile>
+    <ClCompile Include="editor\EditorSelection.cpp">
+      <Filter>editor</Filter>
+    </ClCompile>
     <ClCompile Include="editor\Editor.cpp">
       <Filter>editor</Filter>
     </ClCompile>

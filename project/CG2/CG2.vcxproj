@@ -179,6 +179,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClCompile Include="engine\base\WinApp.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
     </ClCompile>
+    <ClCompile Include="engine\core\Framework.cpp" />
     <ClCompile Include="engine\core\Engine.cpp" />
     <ClCompile Include="engine\asset\Material.cpp" />
     <ClCompile Include="engine\asset\Mesh.cpp" />
@@ -197,6 +198,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClCompile Include="engine\asset\TextureManager.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
     </ClCompile>
+    <ClCompile Include="application\Game.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="application\GameScene.cpp" />
     <ClCompile Include="engine\scene\SceneManager.cpp" />
@@ -214,6 +216,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClCompile Include="engine\asset\ModelManager.cpp" />
     <ClCompile Include="engine\scene\ModelCollection.cpp" />
     <ClCompile Include="engine\renderer\ModelRenderer.cpp" />
+    <ClCompile Include="engine\renderer\RendererTexture.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
@@ -276,6 +279,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClInclude Include="engine\base\LogSystem.h" />
     <ClInclude Include="engine\utility\StringUtility.h" />
     <ClInclude Include="engine\base\WinApp.h" />
+    <ClInclude Include="engine\core\Framework.h" />
     <ClInclude Include="engine\core\Engine.h" />
     <ClInclude Include="engine\base\EngineStructs.h" />
     <ClInclude Include="engine\base\LightStructs.h" />
@@ -310,6 +314,8 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClInclude Include="engine\asset\ModelManager.h" />
     <ClInclude Include="engine\scene\ModelCollection.h" />
     <ClInclude Include="engine\renderer\ModelRenderer.h" />
+    <ClInclude Include="engine\renderer\RendererTexture.h" />
+    <ClInclude Include="application\Game.h" />
   </ItemGroup>
   <ItemGroup>
   </ItemGroup>

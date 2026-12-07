@@ -12,16 +12,15 @@
 // ModelIdはuint64_t型として扱う
 using ModelId = uint64_t;
 
-// 一つのModelが持つ情報
-// モデル1個のデータを持つ。
+// モデル1個の設定データを持つ。
 struct ModelData {
+	// 保存する名前
 	ModelId id;
 	std::string name;
-
 	// 使用するファイル
 	std::string modelFile;
 	std::string textureFile;
-
+	// パラメーター
 	TransformData transform;
 	Vector4 color;
 	bool enableLighting;

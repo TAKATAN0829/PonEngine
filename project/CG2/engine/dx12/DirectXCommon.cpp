@@ -10,6 +10,7 @@
 
 // 自作
 #include "WinApp.h"
+#include "ResourceManager.h"
 
 //=================================================================================================//
 // 初期化処理
@@ -318,18 +319,7 @@ void DirectXCommon::PreDraw() {
 	// Barrier張る
 	commandList_->ResourceBarrier(1, &barrier);
 
-	// Viewport設定
-	commandList_->RSSetViewports(1, &viewport_);
-
-	// ScissorRect設定
-	commandList_->RSSetScissorRects(1, &scissorRect_);
-
-	// RenderTarget設定
-	commandList_->OMSetRenderTargets(
-		1,
-		&rtvHandles_[backBufferIndex_],
-		false,
-		&dsvHandle_);
+	SetBackBufferRenderTarget();
 
 	// ClearColor
 	float clearColor[] = { 0.1f,0.25f,0.5f,1.0f };
@@ -491,39 +481,9 @@ void DirectXCommon::InitializeDepthStencilView() {
 	// DSVHandle取得
 	dsvHandle_ = dsvDescriptorHeap_->GetCPUDescriptorHandleForHeapStart();
 
-	// DepthStencilTexture設定
-	D3D12_RESOURCE_DESC resourceDesc{};
-
-	resourceDesc.Width = WinApp::kClientWidth;
-	resourceDesc.Height = WinApp::kClientHeight;
-	resourceDesc.MipLevels = 1;
-	resourceDesc.DepthOrArraySize = 1;
-	resourceDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-	resourceDesc.SampleDesc.Count = 1;
-	resourceDesc.Dimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
-	resourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
-
-	// Heap設定
-	D3D12_HEAP_PROPERTIES heapProperties{};
-
-	heapProperties.Type = D3D12_HEAP_TYPE_DEFAULT;
-
-	// ClearValue設定
-	D3D12_CLEAR_VALUE depthClearValue{};
-
-	depthClearValue.DepthStencil.Depth = 1.0f;
-	depthClearValue.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
-
 	// DepthStencilResource生成
-	hr = device_->CreateCommittedResource(
-		&heapProperties,
-		D3D12_HEAP_FLAG_NONE,
-		&resourceDesc,
-		D3D12_RESOURCE_STATE_DEPTH_WRITE,
-		&depthClearValue,
-		IID_PPV_ARGS(&depthStencilResource_));
-
-	assert(SUCCEEDED(hr));
+	depthStencilResource_ = ResourceManager::CreateDepthStencilResource(
+		device_.Get(), WinApp::kClientWidth, WinApp::kClientHeight);
 
 	// DSV設定
 	D3D12_DEPTH_STENCIL_VIEW_DESC dsvDesc{};
@@ -533,4 +493,22 @@ void DirectXCommon::InitializeDepthStencilView() {
 
 	// DSV生成
 	device_->CreateDepthStencilView(depthStencilResource_.Get(), &dsvDesc, dsvHandle_);
+}
+//=================================================================================================//
+// バックバッファを描画先に設定
+
+void DirectXCommon::SetBackBufferRenderTarget() {
+	// Viewport設定
+	commandList_->RSSetViewports(1, &viewport_);
+
+	// ScissorRect設定
+	commandList_->RSSetScissorRects(1, &scissorRect_);
+
+	// RenderTarget設定
+	commandList_->OMSetRenderTargets(
+		1,
+		&rtvHandles_[backBufferIndex_],
+		false,
+		&dsvHandle_);
+
 }

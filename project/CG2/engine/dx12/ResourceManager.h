@@ -14,6 +14,7 @@
 
 // C++
 #include <cstddef>
+#include <cstdint>
 
 class ResourceManager {
 public:
@@ -40,4 +41,18 @@ public:
 		const DirectX::ScratchImage& mipImages,
 		ID3D12Device* device,
 		ID3D12GraphicsCommandList* commandList);
+
+	//===========================================//
+	// 描画先テクスチャを作る
+	//===========================================//
+
+	static Microsoft::WRL::ComPtr<ID3D12Resource> CreateRenderTextureResource(
+		ID3D12Device* device, uint32_t width, uint32_t height, const float* clearColor);
+
+	//===========================================//
+	// 深度バッファを作る
+	//===========================================//
+
+	static Microsoft::WRL::ComPtr<ID3D12Resource> CreateDepthStencilResource(
+		ID3D12Device* device, uint32_t width, uint32_t height);
 };

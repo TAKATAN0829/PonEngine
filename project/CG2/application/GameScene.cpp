@@ -17,7 +17,7 @@ void GameScene::Initialize(const SceneContext& context) {
 	//===========================================//
 
 	modelCollection_.Initialize(context.object3dPipeline);
-	
+
 	//===========================================//
 	// Camera初期化
 	//===========================================//
@@ -49,7 +49,7 @@ void GameScene::Initialize(const SceneContext& context) {
 	// 設定
 	ModelInstance* player = modelCollection_.FindModel(playerId_);
 	if (player != nullptr) {
-		player->data.transform.scale = {5.0f, 5.0f, 5.0f};
+		player->data.transform.scale = { 5.0f, 5.0f, 5.0f };
 	}
 
 	//==================//
@@ -61,7 +61,7 @@ void GameScene::Initialize(const SceneContext& context) {
 	// 設定
 	ModelInstance* subModel = modelCollection_.FindModel(subModelId_);
 	if (subModel != nullptr) {
-		subModel->data.transform.translate = {3.0f, 0.0f, 0.0f};
+		subModel->data.transform.translate = { 3.0f, 0.0f, 0.0f };
 	}
 
 	//===========================================//
@@ -158,7 +158,8 @@ void GameScene::Update(Input* input, bool isPlaying, const Matrix4x4* viewProjec
 	// 描画に使用するカメラの選択
 	//===========================================//
 
-	if (viewProjectionMatrix != nullptr && cameraMatrix != nullptr) {
+
+	if (!isPlaying && viewProjectionMatrix != nullptr && cameraMatrix != nullptr) {
 		UpdateObject(*viewProjectionMatrix, *cameraMatrix);
 	} else {
 		const Matrix4x4 gameCameraMatrix = MathUtility::Inverse(camera_->GetViewMatrix());
@@ -275,7 +276,7 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	particle_->SetBlendMode(particleBlendMode_);
 	particle_->SetUseBillboard(useBillboard_);
 	particle_->SetUseAccelerationField(useAccelerationField_);
-	particle_->Update(viewProjectionMatrix,cameraMatrix);
+	particle_->Update(viewProjectionMatrix, cameraMatrix);
 
 	//===========================================//
 	// Sprite更新
