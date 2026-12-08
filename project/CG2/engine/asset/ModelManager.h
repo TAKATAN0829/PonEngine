@@ -64,7 +64,7 @@ private:
 	// ModelCommon
 	//===========================================//
 
-	ModelCommon* modelCommon_ = nullptr;
+	std::unique_ptr<ModelCommon> modelCommon_;
 
 	//===========================================//
 	// モデルデータ

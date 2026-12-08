@@ -7,8 +7,8 @@
 void MyGame::Initialize() {
 	// 共通機能を準備してから、このゲームの最初のシーンを登録する。
 	Framework::Initialize();
-	sceneFactory_ = new SceneFactory();
-	sceneManager_.SetSceneFactory(sceneFactory_);
+	sceneFactory_ = std::make_unique<SceneFactory>();
+	sceneManager_.SetSceneFactory(sceneFactory_.get());
 	sceneManager_.ChangeScene("TITLE");
 }
 

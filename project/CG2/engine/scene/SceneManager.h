@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 // 自作
 #include "IScene.h"
 #include "ModelCollection.h"
@@ -58,8 +60,8 @@ private:
 	// 現在のシーン
 	//===========================================//
 
-	IScene* currentScene_;
-	IScene* nextScene_;
+	std::unique_ptr<IScene> currentScene_;
+	std::unique_ptr<IScene> nextScene_;
 	SceneContext context_;
 
 	//===========================================//

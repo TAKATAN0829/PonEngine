@@ -6,6 +6,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 // C++
 #include <string>
 
@@ -197,7 +199,7 @@ private:
 	// WVPResource
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> wvpResource_ = nullptr;
+	ComPtr<ID3D12Resource> wvpResource_ = nullptr;
 
 	//===========================================//
 	// WVPData
@@ -209,7 +211,7 @@ private:
 	// 平行光源
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> directionalLightResource_ = nullptr;
+	ComPtr<ID3D12Resource> directionalLightResource_ = nullptr;
 
 	DirectionalLight* directionalLightData_ = nullptr;
 
@@ -217,7 +219,7 @@ private:
 	// 点光源
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> pointLightResource_ = nullptr;
+	ComPtr<ID3D12Resource> pointLightResource_ = nullptr;
 
 	PointLight* pointLightData_ = nullptr;
 
@@ -225,7 +227,7 @@ private:
 	// スポットライト
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> spotLightResource_ = nullptr;
+	ComPtr<ID3D12Resource> spotLightResource_ = nullptr;
 
 	SpotLight* spotLightData_ = nullptr;
 

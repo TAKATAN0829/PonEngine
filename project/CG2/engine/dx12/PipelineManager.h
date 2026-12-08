@@ -11,6 +11,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 // C++
 #include <cstdint>
 
@@ -25,7 +27,7 @@ public:
 	// RootSignatureを作る
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12RootSignature>
+	ComPtr<ID3D12RootSignature>
 		CreateRootSignature (ID3D12Device* device, D3D12_ROOT_SIGNATURE_DESC& descriptionRootSignature);
 
 	//===========================================//
@@ -56,7 +58,7 @@ public:
 	// GraphicsPipelineStateを作る
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12PipelineState>
+	ComPtr<ID3D12PipelineState>
 		CreateGraphicsPipelineState (
 			ID3D12Device* device,
 			ID3D12RootSignature* rootSignature,

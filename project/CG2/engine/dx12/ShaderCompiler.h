@@ -9,6 +9,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 // C++
 #include <string>
 
@@ -25,7 +27,7 @@ public:
 	// ShaderCompile
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDxcBlob> CompileShader (const std::wstring& filePath, const wchar_t* profile);
+	ComPtr<IDxcBlob> CompileShader (const std::wstring& filePath, const wchar_t* profile);
 
 	//===========================================//
 	// 終了処理
@@ -39,17 +41,17 @@ private:
 	// DxcUtils
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDxcUtils> dxcUtils_ = nullptr;
+	ComPtr<IDxcUtils> dxcUtils_ = nullptr;
 
 	//===========================================//
 	// DxcCompiler
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDxcCompiler3> dxcCompiler_ = nullptr;
+	ComPtr<IDxcCompiler3> dxcCompiler_ = nullptr;
 
 	//===========================================//
 	// IncludeHandler
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDxcIncludeHandler> includeHandler_ = nullptr;
+	ComPtr<IDxcIncludeHandler> includeHandler_ = nullptr;
 };

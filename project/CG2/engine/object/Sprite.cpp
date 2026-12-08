@@ -26,7 +26,7 @@ void Sprite::Initialize (SpriteCommon* spriteCommon, const std::string& textureF
 	// Material生成
 	//===========================================//
 
-	material_ = new Material ();
+	material_ = std::make_unique<Material>();
 
 	material_->Initialize (dxCommon, spriteCommon_->GetSrvManager ());
 
@@ -110,7 +110,7 @@ void Sprite::Draw () {
 
 void Sprite::Finalize () {
 
-	delete material_;
+	material_.reset();
 }
 
 //=================================================================================================//

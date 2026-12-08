@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 // 自作
 #include "IScene.h"
 #include "ModelCollection.h"
@@ -68,7 +70,7 @@ private:
 	// Camera
 	//===========================================//
 
-	Camera* camera_;
+	std::unique_ptr<Camera> camera_;
 	TransformData cameraTransform_;
 
 	//===========================================//
@@ -96,7 +98,7 @@ private:
 	// Particle
 	//===========================================//
 
-	Particle* particle_;
+	std::unique_ptr<Particle> particle_;
 	Vector4 color_;
 	BlendMode particleBlendMode_;
 	bool useBillboard_;
@@ -105,9 +107,8 @@ private:
 	//===========================================//
 	// Sprite
 	//===========================================//
-
 	SpriteCommon* spriteCommon_;
-	Sprite* sprite_;
+	std::unique_ptr<Sprite> sprite_;
 	Vector2 spritePosition_;
 	float spriteRotation_;
 	Vector2 spriteSize_;

@@ -32,7 +32,7 @@ void Particle::Initialize(ParticleRenderer* renderer) {
 	// Material生成
 	//===========================================//
 
-	material_ = new Material();
+	material_ = std::make_unique<Material>();
 
 	material_->Initialize(dxCommon, srvManager);
 
@@ -192,12 +192,7 @@ void Particle::Draw() {
 
 void Particle::Finalize() {
 
-	if (material_ != nullptr) {
-
-		delete material_;
-
-		material_ = nullptr;
-	}
+	material_.reset();
 }
 
 //=================================================================================================//

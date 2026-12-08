@@ -6,6 +6,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 // C++
 #include <cstdint>
 
@@ -92,7 +94,7 @@ private:
 	// MaterialResource
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> materialResource_ = nullptr;
+	ComPtr<ID3D12Resource> materialResource_ = nullptr;
 
 	//===========================================//
 	// MaterialData

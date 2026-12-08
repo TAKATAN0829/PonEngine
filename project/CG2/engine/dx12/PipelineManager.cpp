@@ -6,18 +6,20 @@
 // C++
 #include <cassert>
 
+using Microsoft::WRL::ComPtr;
+
 //=================================================================================================//
 // RootSignatureを作る
 
-Microsoft::WRL::ComPtr<ID3D12RootSignature>
+ComPtr<ID3D12RootSignature>
 PipelineManager::CreateRootSignature (ID3D12Device* device, D3D12_ROOT_SIGNATURE_DESC& descriptionRootSignature) {
 
 	//===========================================//
 	// RootSignatureSerialize
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob = nullptr;
-	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob = nullptr;
+	ComPtr<ID3DBlob> signatureBlob = nullptr;
+	ComPtr<ID3DBlob> errorBlob = nullptr;
 
 	HRESULT hr = D3D12SerializeRootSignature (
 		&descriptionRootSignature,
@@ -36,7 +38,7 @@ PipelineManager::CreateRootSignature (ID3D12Device* device, D3D12_ROOT_SIGNATURE
 	// RootSignature生成
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12RootSignature>	rootSignature = nullptr;
+	ComPtr<ID3D12RootSignature>	rootSignature = nullptr;
 
 	hr = device->CreateRootSignature (
 		0,
@@ -245,7 +247,7 @@ PipelineManager::CreateDepthStencilState () {
 //=================================================================================================//
 // GraphicsPipelineStateを作る
 
-Microsoft::WRL::ComPtr<ID3D12PipelineState>
+ComPtr<ID3D12PipelineState>
 PipelineManager::CreateGraphicsPipelineState (
 	ID3D12Device* device,
 	ID3D12RootSignature* rootSignature,
@@ -298,7 +300,7 @@ PipelineManager::CreateGraphicsPipelineState (
 	// PSO生成
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12PipelineState>	graphicsPipelineState = nullptr;
+	ComPtr<ID3D12PipelineState>	graphicsPipelineState = nullptr;
 
 	HRESULT hr = device->CreateGraphicsPipelineState (&graphicsPipelineStateDesc, IID_PPV_ARGS (&graphicsPipelineState));
 

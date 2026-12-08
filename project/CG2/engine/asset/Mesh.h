@@ -6,6 +6,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 // C++
 #include <cstdint>
 #include <string>
@@ -186,7 +188,7 @@ private:
 	// VertexResource
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> vertexResource_ = nullptr;
+	ComPtr<ID3D12Resource> vertexResource_ = nullptr;
 
 	//===========================================//
 	// VertexBufferView
@@ -204,7 +206,7 @@ private:
 	// IndexResource
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> indexResource_ = nullptr;
+	ComPtr<ID3D12Resource> indexResource_ = nullptr;
 
 	//===========================================//
 	// IndexBufferView

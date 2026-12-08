@@ -11,6 +11,8 @@
 #include "LogSystem.h"
 #include "StringUtility.h"
 
+using Microsoft::WRL::ComPtr;
+
 //=================================================================================================//
 // 初期化処理
 
@@ -46,7 +48,7 @@ void ShaderCompiler::Initialize () {
 //=================================================================================================//
 // ShaderCompile
 
-Microsoft::WRL::ComPtr<IDxcBlob> ShaderCompiler::CompileShader (const std::wstring& filePath, const wchar_t* profile) {
+ComPtr<IDxcBlob> ShaderCompiler::CompileShader (const std::wstring& filePath, const wchar_t* profile) {
 
 	//===========================================//
 	// Compile開始ログ
@@ -61,7 +63,7 @@ Microsoft::WRL::ComPtr<IDxcBlob> ShaderCompiler::CompileShader (const std::wstri
 	// Shaderファイル読み込み
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDxcBlobEncoding> shaderSource = nullptr;
+	ComPtr<IDxcBlobEncoding> shaderSource = nullptr;
 
 	HRESULT hr = dxcUtils_->LoadFile (filePath.c_str (), nullptr, &shaderSource);
 
@@ -96,7 +98,7 @@ Microsoft::WRL::ComPtr<IDxcBlob> ShaderCompiler::CompileShader (const std::wstri
 	// ShaderCompile
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDxcResult> shaderResult = nullptr;
+	ComPtr<IDxcResult> shaderResult = nullptr;
 
 	hr = dxcCompiler_->Compile (
 		&shaderSourceBuffer,
@@ -111,7 +113,7 @@ Microsoft::WRL::ComPtr<IDxcBlob> ShaderCompiler::CompileShader (const std::wstri
 	// ShaderError確認
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDxcBlobUtf8> shaderError = nullptr;
+	ComPtr<IDxcBlobUtf8> shaderError = nullptr;
 
 	shaderResult->GetOutput (DXC_OUT_ERRORS, IID_PPV_ARGS (&shaderError), nullptr);
 
@@ -127,7 +129,7 @@ Microsoft::WRL::ComPtr<IDxcBlob> ShaderCompiler::CompileShader (const std::wstri
 	// ShaderBlob取得
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDxcBlob> shaderBlob = nullptr;
+	ComPtr<IDxcBlob> shaderBlob = nullptr;
 
 	hr = shaderResult->GetOutput (DXC_OUT_OBJECT, IID_PPV_ARGS (&shaderBlob), nullptr);
 

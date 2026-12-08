@@ -6,6 +6,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 // 自作
 #include "BlendMode.h"
 #include "EngineStructs.h"
@@ -101,19 +103,19 @@ private:
 	// RootSignature
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature_ = nullptr;
+	ComPtr<ID3D12RootSignature> rootSignature_ = nullptr;
 
 	//===========================================//
 	// PipelineState
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12PipelineState> pipelineStates_[kCountOfBlendMode];
+	ComPtr<ID3D12PipelineState> pipelineStates_[kCountOfBlendMode];
 
 	//===========================================//
 	// カメラ
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> cameraResource_ = nullptr;
+	ComPtr<ID3D12Resource> cameraResource_ = nullptr;
 
 	CameraForGPU* cameraData_ = nullptr;
 };

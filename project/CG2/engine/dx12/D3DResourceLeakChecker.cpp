@@ -8,6 +8,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 // Library
 #pragma comment(lib,"dxguid.lib")
 
@@ -17,7 +19,7 @@
 D3DResourceLeakChecker::~D3DResourceLeakChecker() {
 
 	// リソースリークチェック
-	Microsoft::WRL::ComPtr<IDXGIDebug1> debug;
+	ComPtr<IDXGIDebug1> debug;
 
 	if (SUCCEEDED(DXGIGetDebugInterface1(0, IID_PPV_ARGS(&debug)))) {
 

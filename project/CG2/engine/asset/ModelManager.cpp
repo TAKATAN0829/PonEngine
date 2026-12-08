@@ -18,7 +18,7 @@ ModelManager* ModelManager::GetInstance() {
 
 void ModelManager::Initialize(DirectXCommon* dxCommon, SrvManager* srvManager) {
 
-	modelCommon_ = new ModelCommon();
+	modelCommon_ = std::make_unique<ModelCommon>();
 
 	modelCommon_->Initialize(dxCommon, srvManager);
 }
@@ -30,9 +30,7 @@ void ModelManager::Finalize() {
 
 	models_.clear();
 
-	delete modelCommon_;
-
-	modelCommon_ = nullptr;
+	modelCommon_.reset();
 }
 
 //=================================================================================================//
@@ -47,7 +45,7 @@ void ModelManager::LoadModel(const std::string& filePath) {
 
 	std::unique_ptr<Model> model = std::make_unique<Model>();
 
-	model->Initialize(modelCommon_, kDirectoryPath, filePath);
+	model->Initialize(modelCommon_.get(), kDirectoryPath, filePath);
 
 	models_.insert(std::make_pair(filePath, std::move(model)));
 }

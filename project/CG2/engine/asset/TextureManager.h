@@ -3,6 +3,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 // DirectX
 #include <d3d12.h>
 
@@ -70,8 +72,8 @@ private:
 
 	struct TextureData {
 		DirectX::TexMetadata metadata;
-		Microsoft::WRL::ComPtr<ID3D12Resource> resource;
-		Microsoft::WRL::ComPtr<ID3D12Resource> intermediateResource;
+		ComPtr<ID3D12Resource> resource;
+		ComPtr<ID3D12Resource> intermediateResource;
 		uint32_t srvIndex;
 		D3D12_CPU_DESCRIPTOR_HANDLE srvHandleCPU;
 		D3D12_GPU_DESCRIPTOR_HANDLE srvHandleGPU;

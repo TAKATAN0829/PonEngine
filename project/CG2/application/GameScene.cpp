@@ -22,7 +22,7 @@ void GameScene::Initialize(const SceneContext& context) {
 	// Camera初期化
 	//===========================================//
 
-	camera_ = new Camera();
+	camera_ = std::make_unique<Camera>();
 	camera_->Initialize(WinApp::kClientWidth, WinApp::kClientHeight);
 	cameraTransform_ = camera_->GetTransform();
 	cameraTransform_.translate = { 0.f,0.f,-30.f };
@@ -75,7 +75,7 @@ void GameScene::Initialize(const SceneContext& context) {
 	useAccelerationField_ = false;
 
 	// 生成
-	particle_ = new Particle();
+	particle_ = std::make_unique<Particle>();
 	particle_->Initialize(context.particleRenderer);
 	particle_->SetTexture("resources/circle.png");
 
@@ -92,7 +92,7 @@ void GameScene::Initialize(const SceneContext& context) {
 	spriteCommon_ = context.spriteCommon;
 
 	// 生成
-	sprite_ = new Sprite();
+	sprite_ = std::make_unique<Sprite>();
 	sprite_->Initialize(spriteCommon_, "resources/uvChecker.png");
 
 	//===========================================//
@@ -209,20 +209,21 @@ void GameScene::Finalize() {
 	//===========================================//
 
 	particle_->Finalize();
-	delete particle_;
+	particle_.reset();
 
 	//===========================================//
 	// Sprite解放
 	//===========================================//
 
 	sprite_->Finalize();
-	delete sprite_;
+	sprite_.reset();
+	spriteCommon_ = nullptr;
 
 	//===========================================//
 	// Camera解放
 	//===========================================//
 
-	delete camera_;
+	camera_.reset();
 }
 
 //=================================================================================================//

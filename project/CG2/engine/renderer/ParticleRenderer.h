@@ -1,10 +1,14 @@
 #pragma once
 
+#include <memory>
+
 // DirectX
 #include <d3d12.h>
 
 // WRL
 #include <wrl.h>
+
+using Microsoft::WRL::ComPtr;
 
 // 自作
 #include "BlendMode.h"
@@ -12,7 +16,7 @@
 class DirectXCommon;
 class ShaderCompiler;
 class SrvManager;
-class Mesh;
+#include "Mesh.h"
 
 class ParticleRenderer {
 public:
@@ -43,7 +47,7 @@ public:
 
 	SrvManager* GetSrvManager() const { return srvManager_; }
 
-	Mesh* GetMesh() const { return mesh_; }
+	Mesh* GetMesh() const { return mesh_.get(); }
 
 private:
 
@@ -63,17 +67,17 @@ private:
 	// RootSignature
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature_ = nullptr;
+	ComPtr<ID3D12RootSignature> rootSignature_ = nullptr;
 
 	//===========================================//
 	// PipelineState
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12PipelineState> pipelineStates_[kCountOfBlendMode];
+	ComPtr<ID3D12PipelineState> pipelineStates_[kCountOfBlendMode];
 
 	//===========================================//
 	// 全Particle共通の板ポリMesh
 	//===========================================//
 
-	Mesh* mesh_ = nullptr;
+	std::unique_ptr<Mesh> mesh_;
 };

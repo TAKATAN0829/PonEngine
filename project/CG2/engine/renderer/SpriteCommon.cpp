@@ -8,6 +8,8 @@
 #include "ShaderCompiler.h"
 #include "Mesh.h"
 
+using Microsoft::WRL::ComPtr;
+
 //=================================================================================================//
 // 初期化処理
 
@@ -28,7 +30,7 @@ void SpriteCommon::Initialize(DirectXCommon* dxCommon, SrvManager* srvManager, S
 	CreateGraphicsPipeline();
 
 	// 全Sprite共通の単位矩形Mesh生成
-	mesh_ = new Mesh();
+	mesh_ = std::make_unique<Mesh>();
 
 	mesh_->Initialize(dxCommon_, MeshType::kSprite);
 }
@@ -37,8 +39,7 @@ void SpriteCommon::Initialize(DirectXCommon* dxCommon, SrvManager* srvManager, S
 // 終了処理
 
 void SpriteCommon::Finalize() {
-
-	delete mesh_;
+	mesh_.reset();
 }
 
 //=================================================================================================//
@@ -131,9 +132,9 @@ void SpriteCommon::CreateRootSignature() {
 	// RootSignatureシリアライズ
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3DBlob> signatureBlob = nullptr;
+	ComPtr<ID3DBlob> signatureBlob = nullptr;
 
-	Microsoft::WRL::ComPtr<ID3DBlob> errorBlob = nullptr;
+	ComPtr<ID3DBlob> errorBlob = nullptr;
 
 	HRESULT hr = D3D12SerializeRootSignature (
 		&descriptionRootSignature,
@@ -222,9 +223,9 @@ void SpriteCommon::CreateGraphicsPipeline() {
 	// Shaderコンパイル
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDxcBlob> vertexShaderBlob = shaderCompiler_->CompileShader (L"resources/shaders/Sprite.VS.hlsl", L"vs_6_0");
+	ComPtr<IDxcBlob> vertexShaderBlob = shaderCompiler_->CompileShader (L"resources/shaders/Sprite.VS.hlsl", L"vs_6_0");
 
-	Microsoft::WRL::ComPtr<IDxcBlob> pixelShaderBlob = shaderCompiler_->CompileShader (L"resources/shaders/Sprite.PS.hlsl", L"ps_6_0");
+	ComPtr<IDxcBlob> pixelShaderBlob = shaderCompiler_->CompileShader (L"resources/shaders/Sprite.PS.hlsl", L"ps_6_0");
 
 	//===========================================//
 	// PSO作成

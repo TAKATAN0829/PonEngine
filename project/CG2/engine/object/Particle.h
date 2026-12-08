@@ -1,10 +1,14 @@
 #pragma once
 
+#include <memory>
+
 // DirectX
 #include <d3d12.h>
 
 // WRL
 #include <wrl.h>
+
+using Microsoft::WRL::ComPtr;
 
 // C++
 #include <cstdint>
@@ -155,13 +159,13 @@ private:
 	// Material
 	//===========================================//
 
-	Material* material_ = nullptr;
+	std::unique_ptr<Material> material_;
 
 	//===========================================//
 	// Instancing用のTransformationMatrixリソース
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> instancingResource_ = nullptr;
+	ComPtr<ID3D12Resource> instancingResource_ = nullptr;
 
 	//===========================================//
 	// 書き込むためのアドレス

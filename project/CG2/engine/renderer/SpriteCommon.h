@@ -1,15 +1,19 @@
 #pragma once
 
+#include <memory>
+
 // DirectX
 #include <d3d12.h>
 
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 class DirectXCommon;
 class ShaderCompiler;
 class SrvManager;
-class Mesh;
+#include "Mesh.h"
 
 //=================================================================================================//
 // スプライト共通部
@@ -43,7 +47,7 @@ public:
 
 	SrvManager* GetSrvManager() const { return srvManager_; }
 
-	Mesh* GetMesh() const { return mesh_; }
+	Mesh* GetMesh() const { return mesh_.get(); }
 
 private:
 
@@ -83,17 +87,17 @@ private:
 	// RootSignature
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature_ = nullptr;
+	ComPtr<ID3D12RootSignature> rootSignature_ = nullptr;
 
 	//===========================================//
 	// PipelineState
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12PipelineState> pipelineState_ = nullptr;
+	ComPtr<ID3D12PipelineState> pipelineState_ = nullptr;
 
 	//===========================================//
 	// 全Sprite共通の単位矩形Mesh
 	//===========================================//
 
-	Mesh* mesh_ = nullptr;
+	std::unique_ptr<Mesh> mesh_;
 };

@@ -9,6 +9,8 @@
 #include "ShaderCompiler.h"
 #include "Mesh.h"
 
+using Microsoft::WRL::ComPtr;
+
 //=================================================================================================//
 // 初期化処理
 
@@ -24,9 +26,9 @@ void ParticleRenderer::Initialize(DirectXCommon* dxCommon, SrvManager* srvManage
 
 	PipelineManager pipelineManager;
 
-	Microsoft::WRL::ComPtr<IDxcBlob> vertexShaderBlob = shaderCompiler->CompileShader(L"resources/shaders/Particle.VS.hlsl", L"vs_6_0");
+	ComPtr<IDxcBlob> vertexShaderBlob = shaderCompiler->CompileShader(L"resources/shaders/Particle.VS.hlsl", L"vs_6_0");
 
-	Microsoft::WRL::ComPtr<IDxcBlob> pixelShaderBlob = shaderCompiler->CompileShader(L"resources/shaders/Particle.PS.hlsl", L"ps_6_0");
+	ComPtr<IDxcBlob> pixelShaderBlob = shaderCompiler->CompileShader(L"resources/shaders/Particle.PS.hlsl", L"ps_6_0");
 
 	D3D12_ROOT_SIGNATURE_DESC descriptionRootSignature{};
 
@@ -119,7 +121,7 @@ void ParticleRenderer::Initialize(DirectXCommon* dxCommon, SrvManager* srvManage
 	}
 
 	// 全Particle共通の板ポリMesh生成
-	mesh_ = new Mesh();
+	mesh_ = std::make_unique<Mesh>();
 
 	mesh_->Initialize(dxCommon_, MeshType::kPlane);
 }
@@ -128,8 +130,7 @@ void ParticleRenderer::Initialize(DirectXCommon* dxCommon, SrvManager* srvManage
 // 終了処理
 
 void ParticleRenderer::Finalize() {
-
-	delete mesh_;
+	mesh_.reset();
 }
 
 //=================================================================================================//

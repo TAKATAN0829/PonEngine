@@ -1,10 +1,14 @@
 #pragma once
 
+#include <memory>
+
 // DirectX
 #include <d3d12.h>
 
 // WRL
 #include <wrl.h>
+
+using Microsoft::WRL::ComPtr;
 
 // C++
 #include <cstdint>
@@ -155,7 +159,7 @@ private:
 	// Material
 	//===========================================//
 
-	Material* material_ = nullptr;
+	std::unique_ptr<Material> material_;
 
 	//===========================================//
 	// Position
@@ -217,7 +221,7 @@ private:
 	// 座標変換行列
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> transformationMatrixResource_ = nullptr;
+	ComPtr<ID3D12Resource> transformationMatrixResource_ = nullptr;
 
 	TransformationMatrix* transformationMatrixData_ = nullptr;
 };

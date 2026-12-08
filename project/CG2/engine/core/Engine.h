@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 // 自作
 #include "WinApp.h"
 #include "DirectXCommon.h"
@@ -47,10 +49,10 @@ public:
 	bool IsEndRequest() const { return endRequest_; }
 
 	// 共通機能を借りる。所有権はEngineに残る。
-	WinApp* GetWindow() const { return winApp_; }
-	DirectXCommon* GetDirectXCommon() const { return dxCommon_; }
-	SrvManager* GetSrvManager() const { return srvManager_; }
-	Input* GetInput() const { return input_; }
+	WinApp* GetWindow() const { return winApp_.get(); }
+	DirectXCommon* GetDirectXCommon() const { return dxCommon_.get(); }
+	SrvManager* GetSrvManager() const { return srvManager_.get(); }
+	Input* GetInput() const { return input_.get(); }
 	SceneContext GetSceneContext() const;
 
 private:
@@ -65,50 +67,50 @@ private:
 	// Window
 	//===========================================//
 
-	WinApp* winApp_ = nullptr;
+	std::unique_ptr<WinApp> winApp_;
 
 	//===========================================//
 	// DirectXCommon
 	//===========================================//
 
-	DirectXCommon* dxCommon_ = nullptr;
+	std::unique_ptr<DirectXCommon> dxCommon_;
 
 	//===========================================//
 	// SrvManager
 	//===========================================//
 
-	SrvManager* srvManager_ = nullptr;
+	std::unique_ptr<SrvManager> srvManager_;
 
 	//===========================================//
 	// Input
 	//===========================================//
 
-	Input* input_ = nullptr;
+	std::unique_ptr<Input> input_;
 
 	//===========================================//
 	// AudioSystem
 	//===========================================//
 
-	AudioSystem* audioSystem_ = nullptr;
+	std::unique_ptr<AudioSystem> audioSystem_;
 
 	//===========================================//
 	// ShaderCompiler
 	//===========================================//
 
-	ShaderCompiler* shaderCompiler_ = nullptr;
+	std::unique_ptr<ShaderCompiler> shaderCompiler_;
 
 	//===========================================//
 	// Renderer
 	//===========================================//
 
-	Object3dPipeline* object3dPipeline_ = nullptr;
+	std::unique_ptr<Object3dPipeline> object3dPipeline_;
 
 	//===========================================//
 	// SpriteCommon
 	//===========================================//
 
-	SpriteCommon* spriteCommon_ = nullptr;
+	std::unique_ptr<SpriteCommon> spriteCommon_;
 
-	ParticleRenderer* particleRenderer_ = nullptr;
+	std::unique_ptr<ParticleRenderer> particleRenderer_;
 
 };

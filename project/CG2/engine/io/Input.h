@@ -1,6 +1,8 @@
 ﻿#pragma once
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
 
@@ -40,9 +42,6 @@ public:
 	bool IsReleaseTriggerKey(BYTE keyNumber) const;
 
 private:
-
-	// namespace省略
-	template <class Type> using ComPtr = Microsoft::WRL::ComPtr<Type>;
 
 	//===========================================//
 	// WinApp

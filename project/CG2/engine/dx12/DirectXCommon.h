@@ -15,6 +15,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 class WinApp;
 
 class DirectXCommon {
@@ -177,55 +179,55 @@ private:
 	// Factory
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDXGIFactory7> dxgiFactory_;
+	ComPtr<IDXGIFactory7> dxgiFactory_;
 
 	//===========================================//
 	// Adapter
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDXGIAdapter4> useAdapter_;
+	ComPtr<IDXGIAdapter4> useAdapter_;
 
 	//===========================================//
 	// Device
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Device> device_;
+	ComPtr<ID3D12Device> device_;
 
 	//===========================================//
 	// CommandQueue
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12CommandQueue> commandQueue_;
+	ComPtr<ID3D12CommandQueue> commandQueue_;
 
 	//===========================================//
 	// CommandAllocator
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12CommandAllocator> commandAllocator_;
+	ComPtr<ID3D12CommandAllocator> commandAllocator_;
 
 	//===========================================//
 	// CommandList
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12GraphicsCommandList> commandList_;
+	ComPtr<ID3D12GraphicsCommandList> commandList_;
 
 	//===========================================//
 	// SwapChain
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<IDXGISwapChain4> swapChain_;
+	ComPtr<IDXGISwapChain4> swapChain_;
 
 	//===========================================//
 	// BackBuffer
 	//===========================================//
 
-	std::array<Microsoft::WRL::ComPtr<ID3D12Resource>, kBufferCount> swapChainResources_;
+	std::array<ComPtr<ID3D12Resource>, kBufferCount> swapChainResources_;
 
 	//===========================================//
 	// RTVHeap
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> rtvDescriptorHeap_;
+	ComPtr<ID3D12DescriptorHeap> rtvDescriptorHeap_;
 
 	//===========================================//
 	// RTVHandle
@@ -237,13 +239,13 @@ private:
 	// Fence
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Fence> fence_;
+	ComPtr<ID3D12Fence> fence_;
 
 	//===========================================//
 	// DSVHeap
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_;
+	ComPtr<ID3D12DescriptorHeap> dsvDescriptorHeap_;
 
 	//===========================================//
 	// DSVHandle
@@ -255,5 +257,5 @@ private:
 	// DepthStencilResource
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> depthStencilResource_;
+	ComPtr<ID3D12Resource> depthStencilResource_;
 };

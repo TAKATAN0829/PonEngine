@@ -2,6 +2,8 @@
 
 #include <cstdint>
 #include <wrl.h>
+
+using Microsoft::WRL::ComPtr;
 #include <d3d12.h>
 
 class DirectXCommon;
@@ -53,8 +55,8 @@ private:
 	// 描画先
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> texture_;
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> rtvHeap_;
+	ComPtr<ID3D12Resource> texture_;
+	ComPtr<ID3D12DescriptorHeap> rtvHeap_;
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvHandle_;
 
 	//===========================================//
@@ -68,8 +70,8 @@ private:
 	// 深度バッファ
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12Resource> depthResource_;
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> dsvHeap_;
+	ComPtr<ID3D12Resource> depthResource_;
+	ComPtr<ID3D12DescriptorHeap> dsvHeap_;
 	D3D12_CPU_DESCRIPTOR_HANDLE dsvHandle_;
 
 	//===========================================//

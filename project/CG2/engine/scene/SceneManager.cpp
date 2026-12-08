@@ -2,6 +2,7 @@
 
 // C++
 #include <cassert>
+#include <utility>
 
 //=================================================================================================//
 // 初期化処理
@@ -40,12 +41,11 @@ void SceneManager::Update(Input* input, bool isPlaying, const Matrix4x4* viewPro
 	if (nextScene_ != nullptr) {
 		if (currentScene_ != nullptr) {
 			currentScene_->Finalize();
-			delete currentScene_;
 		}
 
 		// 新しいシーンの初期化中にも、次の予約を受け付けられるようにする。
-		currentScene_ = nextScene_;
-		nextScene_ = nullptr;
+		// 所有権を予約先から現在のシーンへ移す。nextScene_は空になる。
+		currentScene_ = std::move(nextScene_);
 		currentScene_->Initialize(context_);
 	}
 
@@ -78,8 +78,7 @@ void SceneManager::Draw() {
 void SceneManager::Finalize() {
 
 	// 予約中のシーンは未初期化なので、Finalizeせずに破棄する。
-	delete nextScene_;
-	nextScene_ = nullptr;
+	nextScene_.reset();
 	sceneFactory_ = nullptr;
 
 	//===========================================//
@@ -90,9 +89,7 @@ void SceneManager::Finalize() {
 
 		currentScene_->Finalize();
 
-		delete currentScene_;
-
-		currentScene_ = nullptr;
+		currentScene_.reset();
 	}
 
 }

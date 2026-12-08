@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 #include "Engine.h"
 #include "SceneManager.h"
 #include "ImGuiSystem.h"
@@ -56,7 +58,7 @@ protected:
 	SceneManager sceneManager_;
 
 	// MyGameで生成し、Frameworkが所有・解放する。
-	AbstractSceneFactory* sceneFactory_;
+	std::unique_ptr<AbstractSceneFactory> sceneFactory_;
 
 private:
 	ImGuiSystem imGuiSystem_;

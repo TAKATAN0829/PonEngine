@@ -31,7 +31,7 @@ void Engine::Initialize() {
 	// Window初期化
 	//===========================================//
 
-	winApp_ = new WinApp();
+	winApp_ = std::make_unique<WinApp>();
 
 	winApp_->Initialize();
 
@@ -39,31 +39,31 @@ void Engine::Initialize() {
 	// DirectXCommon初期化
 	//===========================================//
 
-	dxCommon_ = new DirectXCommon();
+	dxCommon_ = std::make_unique<DirectXCommon>();
 
-	dxCommon_->Initialize(winApp_);
+	dxCommon_->Initialize(winApp_.get());
 
 	//===========================================//
 	// SrvManager初期化
 	//===========================================//
 
-	srvManager_ = new SrvManager();
+	srvManager_ = std::make_unique<SrvManager>();
 
-	srvManager_->Initialize(dxCommon_);
+	srvManager_->Initialize(dxCommon_.get());
 
 	//===========================================//
 	// Input初期化
 	//===========================================//
 
-	input_ = new Input();
+	input_ = std::make_unique<Input>();
 
-	input_->Initialize(winApp_);
+	input_->Initialize(winApp_.get());
 
 	//===========================================//
 	// AudioSystem初期化
 	//===========================================//
 
-	audioSystem_ = new AudioSystem();
+	audioSystem_ = std::make_unique<AudioSystem>();
 
 	audioSystem_->Initialize();
 
@@ -71,7 +71,7 @@ void Engine::Initialize() {
 	// TextureManager初期化
 	//===========================================//
 
-	TextureManager::GetInstance()->Initialize(dxCommon_, srvManager_);
+	TextureManager::GetInstance()->Initialize(dxCommon_.get(), srvManager_.get());
 
 	TextureManager::GetInstance()->Load("resources/white1x1.png");
 
@@ -79,13 +79,13 @@ void Engine::Initialize() {
 	// ModelManager初期化
 	//===========================================//
 
-	ModelManager::GetInstance()->Initialize(dxCommon_, srvManager_);
+	ModelManager::GetInstance()->Initialize(dxCommon_.get(), srvManager_.get());
 
 	//===========================================//
 	// ShaderCompiler初期化
 	//===========================================//
 
-	shaderCompiler_ = new ShaderCompiler();
+	shaderCompiler_ = std::make_unique<ShaderCompiler>();
 
 	shaderCompiler_->Initialize();
 
@@ -93,21 +93,21 @@ void Engine::Initialize() {
 	// Renderer初期化
 	//===========================================//
 
-	object3dPipeline_ = new Object3dPipeline();
+	object3dPipeline_ = std::make_unique<Object3dPipeline>();
 
-	object3dPipeline_->Initialize(dxCommon_, srvManager_, shaderCompiler_);
+	object3dPipeline_->Initialize(dxCommon_.get(), srvManager_.get(), shaderCompiler_.get());
 
-	particleRenderer_ = new ParticleRenderer();
+	particleRenderer_ = std::make_unique<ParticleRenderer>();
 
-	particleRenderer_->Initialize(dxCommon_, srvManager_, shaderCompiler_);
+	particleRenderer_->Initialize(dxCommon_.get(), srvManager_.get(), shaderCompiler_.get());
 
 	//===========================================//
 	// SpriteCommon初期化
 	//===========================================//
 
-	spriteCommon_ = new SpriteCommon();
+	spriteCommon_ = std::make_unique<SpriteCommon>();
 
-	spriteCommon_->Initialize(dxCommon_, srvManager_, shaderCompiler_);
+	spriteCommon_->Initialize(dxCommon_.get(), srvManager_.get(), shaderCompiler_.get());
 
 }
 
@@ -183,26 +183,22 @@ void Engine::Finalize() {
 	//===========================================//
 
 	spriteCommon_->Finalize();
-
-	delete spriteCommon_;
+	spriteCommon_.reset();
 
 	//===========================================//
 	// Renderer解放
 	//===========================================//
 
 	particleRenderer_->Finalize();
-
-	delete particleRenderer_;
-
-	delete object3dPipeline_;
+	particleRenderer_.reset();
+	object3dPipeline_.reset();
 
 	//===========================================//
 	// ShaderCompiler終了
 	//===========================================//
 
 	shaderCompiler_->Finalize();
-
-	delete shaderCompiler_;
+	shaderCompiler_.reset();
 
 	//===========================================//
 	// ModelManager終了
@@ -221,38 +217,34 @@ void Engine::Finalize() {
 	//===========================================//
 
 	audioSystem_->Finalize();
-
-	delete audioSystem_;
+	audioSystem_.reset();
 
 	//===========================================//
 	// Input終了
 	//===========================================//
 
 	input_->Finalize();
-
-	delete input_;
+	input_.reset();
 
 	//===========================================//
 	// SrvManager解放
 	//===========================================//
 
-	delete srvManager_;
+	srvManager_.reset();
 
 	//===========================================//
 	// DirectXCommon終了
 	//===========================================//
 
 	dxCommon_->Finalize();
-
-	delete dxCommon_;
+	dxCommon_.reset();
 
 	//===========================================//
 	// Window終了
 	//===========================================//
 
 	winApp_->Finalize();
-
-	delete winApp_;
+	winApp_.reset();
 
 	// LogSystem終了
 	LogSystem::Finalize();
@@ -266,8 +258,8 @@ void Engine::Finalize() {
 
 SceneContext Engine::GetSceneContext() const {
 	SceneContext context{};
-	context.object3dPipeline = object3dPipeline_;
-	context.spriteCommon = spriteCommon_;
-	context.particleRenderer = particleRenderer_;
+	context.object3dPipeline = object3dPipeline_.get();
+	context.spriteCommon = spriteCommon_.get();
+	context.particleRenderer = particleRenderer_.get();
 	return context;
 }

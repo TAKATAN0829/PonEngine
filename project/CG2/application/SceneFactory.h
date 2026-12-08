@@ -8,5 +8,5 @@ public:
 	// シーン生成
 	//===========================================//
 
-	IScene* CreateScene(const std::string& sceneName) override;
+	std::unique_ptr<IScene> CreateScene(const std::string& sceneName) override;
 };

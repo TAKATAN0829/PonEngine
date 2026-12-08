@@ -12,6 +12,8 @@
 #include "WinApp.h"
 #include "ResourceManager.h"
 
+using Microsoft::WRL::ComPtr;
+
 //=================================================================================================//
 // 初期化処理
 
@@ -85,7 +87,7 @@ void DirectXCommon::InitializeDebugLayer() {
 
 #if defined(_DEBUG) || defined(_DEVELOPMENT)
 
-	Microsoft::WRL::ComPtr<ID3D12Debug1> debugController = nullptr;
+	ComPtr<ID3D12Debug1> debugController = nullptr;
 
 	if (SUCCEEDED(D3D12GetDebugInterface(IID_PPV_ARGS(&debugController)))) {
 
@@ -205,7 +207,7 @@ void DirectXCommon::InitializeSwapChain() {
 	swapChainDesc.BufferCount = kBufferCount;
 	swapChainDesc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
 
-	Microsoft::WRL::ComPtr<IDXGISwapChain1> swapChain1 = nullptr;
+	ComPtr<IDXGISwapChain1> swapChain1 = nullptr;
 
 	// SwapChain生成
 	HRESULT hr = dxgiFactory_->CreateSwapChainForHwnd(

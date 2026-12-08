@@ -9,6 +9,8 @@
 #include "ShaderCompiler.h"
 #include "ResourceManager.h"
 
+using Microsoft::WRL::ComPtr;
+
 //=================================================================================================//
 // 初期化処理
 
@@ -131,9 +133,9 @@ void Object3dPipeline::CreateGraphicsPipeline() {
 
 	CreateRootSignature();
 
-	Microsoft::WRL::ComPtr<IDxcBlob> vertexShaderBlob = shaderCompiler_->CompileShader(L"resources/shaders/Object3d.VS.hlsl", L"vs_6_0");
+	ComPtr<IDxcBlob> vertexShaderBlob = shaderCompiler_->CompileShader(L"resources/shaders/Object3d.VS.hlsl", L"vs_6_0");
 
-	Microsoft::WRL::ComPtr<IDxcBlob> pixelShaderBlob = shaderCompiler_->CompileShader(L"resources/shaders/Object3d.PS.hlsl", L"ps_6_0");
+	ComPtr<IDxcBlob> pixelShaderBlob = shaderCompiler_->CompileShader(L"resources/shaders/Object3d.PS.hlsl", L"ps_6_0");
 
 	PipelineManager pipelineManager;
 

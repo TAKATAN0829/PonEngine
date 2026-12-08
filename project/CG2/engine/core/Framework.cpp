@@ -136,8 +136,7 @@ void Framework::Finalize() {
 	// シーンファクトリー解放
 	//===========================================//
 
-	delete sceneFactory_;
-	sceneFactory_ = nullptr;
+	sceneFactory_.reset();
 
 	//===========================================//
 	// ImGuiSystem終了

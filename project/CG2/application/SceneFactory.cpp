@@ -5,14 +5,14 @@
 //=================================================================================================//
 // シーン生成
 
-IScene* SceneFactory::CreateScene(const std::string& sceneName) {
+std::unique_ptr<IScene> SceneFactory::CreateScene(const std::string& sceneName) {
 	// 次のシーンの生成
-	IScene* newScene = nullptr;
+	std::unique_ptr<IScene> newScene = nullptr;
 
 	if (sceneName == "TITLE") {
-		newScene = new TitleScene();
+		newScene = std::make_unique<TitleScene>();
 	} else if (sceneName == "GAMEPLAY") {
-		newScene = new GameScene();
+		newScene = std::make_unique<GameScene>();
 	}
 
 	return newScene;

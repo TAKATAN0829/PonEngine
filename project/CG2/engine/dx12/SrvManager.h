@@ -6,6 +6,8 @@
 // WRL
 #include <wrl.h>
 
+using Microsoft::WRL::ComPtr;
+
 // C++
 #include <cstdint>
 #include <queue>
@@ -115,7 +117,7 @@ private:
 	// DescriptorHeap
 	//===========================================//
 
-	Microsoft::WRL::ComPtr<ID3D12DescriptorHeap> descriptorHeap_ = nullptr;
+	ComPtr<ID3D12DescriptorHeap> descriptorHeap_ = nullptr;
 
 	//===========================================//
 	// 次に使用するSRV番号
