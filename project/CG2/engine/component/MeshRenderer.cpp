@@ -3,6 +3,9 @@
 
 #include <utility>
 
+//=================================================================================================//
+// モデルの登録情報
+
 MeshRenderer::MeshRenderer(ModelCollection& models, std::string modelFile, std::string textureFile)
 	: models_(models), modelFile_(std::move(modelFile)), textureFile_(std::move(textureFile)) {}
 
@@ -11,11 +14,12 @@ MeshRenderer::MeshRenderer(ModelCollection& models, std::string modelFile, std::
 
 void MeshRenderer::Initialize() {
 	modelId_ = models_.AddModel(gameObject_->GetName(), modelFile_, textureFile_);
+	// モデル一覧の一括描画から外し、所有者の有効状態に合わせて描画する。
 	models_.FindModel(modelId_)->owner = gameObject_;
 }
 
 //=================================================================================================//
-// 描画・終了処理
+// 描画処理
 
 void MeshRenderer::Draw() {
 	// 一覧が読み込みで置き換わった場合、同じIDの別モデルは操作しない。
@@ -24,6 +28,9 @@ void MeshRenderer::Draw() {
 		model->object->Draw();
 	}
 }
+
+//=================================================================================================//
+// 終了処理
 
 void MeshRenderer::Finalize() {
 	ModelInstance* model = models_.FindModel(modelId_);

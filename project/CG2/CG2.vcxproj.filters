@@ -82,6 +82,7 @@
     <ClCompile Include="engine\core\TimeManager.cpp" />
     <ClCompile Include="engine\gameobject\GameObject.cpp" />
     <ClCompile Include="engine\gameobject\GameObjectManager.cpp" />
+    <ClCompile Include="engine\physics\PhysicsWorld.cpp" />
     <ClCompile Include="engine\component\MeshRenderer.cpp" />
     <ClCompile Include="engine\core\Engine.cpp">
       <Filter>engine\core</Filter>
@@ -188,6 +189,9 @@
     <ClInclude Include="engine\core\TimeManager.h" />
     <ClInclude Include="engine\gameobject\GameObject.h" />
     <ClInclude Include="engine\gameobject\GameObjectManager.h" />
+    <ClInclude Include="engine\physics\PhysicsWorld.h" />
+    <ClInclude Include="engine\component\Collider.h" />
+    <ClInclude Include="engine\component\Rigidbody.h" />
     <ClInclude Include="engine\component\MeshRenderer.h" />
     <ClInclude Include="engine\component\Component.h" />
     <ClInclude Include="engine\core\Engine.h">
