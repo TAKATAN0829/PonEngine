@@ -3,16 +3,15 @@
 #include <memory>
 
 #include "Engine.h"
+#include "TimeManager.h"
 #include "SceneManager.h"
 #include "ImGuiSystem.h"
 #include "AbstractSceneFactory.h"
-#ifdef USE_IMGUI
-#include "../../editor/Editor.h"
-#endif
 
 // 共通機能の起動・更新・描画・終了と、ゲーム全体の実行順を管理する。
 class Framework {
 public:
+
 	virtual ~Framework() = default;
 
 	//===========================================//
@@ -52,18 +51,30 @@ public:
 	bool IsEndRequest() const { return engine_.IsEndRequest(); }
 
 protected:
+	//===========================================//
 	// エンジン
+	//===========================================//
+
 	Engine engine_;
+	TimeManager timeManager_;
+
+	//===========================================//
 	// シーン
+	//===========================================//
+
 	SceneManager sceneManager_;
 
-	// MyGameで生成し、Frameworkが所有・解放する。
+	//===========================================//
+	// シーンファクトリー
+	//===========================================//
+
 	std::unique_ptr<AbstractSceneFactory> sceneFactory_;
 
 private:
+	//===========================================//
+	// ImGui
+	//===========================================//
+
 	ImGuiSystem imGuiSystem_;
-#ifdef USE_IMGUI
-	Editor editor_;
-#endif
 
 };

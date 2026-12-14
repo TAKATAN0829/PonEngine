@@ -72,14 +72,17 @@ void Particle::Initialize(ParticleRenderer* renderer) {
 //=================================================================================================//
 // 時間経過による更新
 
-void Particle::Simulate() {
+void Particle::Simulate(float deltaTime) {
+	if (deltaTime <= 0.0f) {
+		return;
+	}
 
 	//===========================================//
 	// 粒の発生
 	//===========================================//
 
 	// 頻度による発生
-	emitter_.frequencyTime += kDeltaTime;
+	emitter_.frequencyTime += deltaTime;
 
 	if (emitter_.frequency <= emitter_.frequencyTime) {
 		particles_.splice(particles_.end(), Emit());
@@ -101,12 +104,12 @@ void Particle::Simulate() {
 
 		if (useAccelerationField_ && MathUtility::IsCollision(accelerationField_.area, particleIterator->transform.translate)) {
 
-			particleIterator->velocity = MathUtility::Add(particleIterator->velocity, MathUtility::Multiply(kDeltaTime, accelerationField_.acceleration));
+			particleIterator->velocity = MathUtility::Add(particleIterator->velocity, MathUtility::Multiply(deltaTime, accelerationField_.acceleration));
 		}
 
-		particleIterator->transform.translate = MathUtility::Add(particleIterator->transform.translate, MathUtility::Multiply(kDeltaTime, particleIterator->velocity));
+		particleIterator->transform.translate = MathUtility::Add(particleIterator->transform.translate, MathUtility::Multiply(deltaTime, particleIterator->velocity));
 
-		particleIterator->currentTime += kDeltaTime;
+		particleIterator->currentTime += deltaTime;
 
 		++particleIterator;
 	}

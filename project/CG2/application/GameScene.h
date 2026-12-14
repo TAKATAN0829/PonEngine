@@ -5,6 +5,7 @@
 // 自作
 #include "IScene.h"
 #include "ModelCollection.h"
+#include "GameObjectManager.h"
 #include "EngineStructs.h"
 #include "Camera.h"
 #include "Particle.h"
@@ -65,6 +66,8 @@ private:
 	//===========================================//
 
 	ModelCollection modelCollection_;
+	// モデル一覧より先にコンポーネントを解放する。
+	GameObjectManager gameObjectManager_;
 
 	//===========================================//
 	// Camera
@@ -77,6 +80,7 @@ private:
 	// Object3dPipeline
 	//===========================================//
 
+	TimeManager* timeManager_ = nullptr;
 	Object3dPipeline* object3dPipeline_;
 
 	//===========================================//
@@ -88,11 +92,6 @@ private:
 
 	ModelId playerId_;
 	int modelIndex_; // モデルを切り替えるための番号
-
-	//==================//
-	// サブモデル
-
-	ModelId subModelId_;
 
 	//===========================================//
 	// Particle

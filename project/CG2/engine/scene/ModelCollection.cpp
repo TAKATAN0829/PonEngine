@@ -1,4 +1,5 @@
 #include "ModelCollection.h"
+#include "GameObject.h"
 
 #include <utility>
 
@@ -128,6 +129,14 @@ void ModelCollection::SetModelFiles(ModelId id, const std::string& modelFile, co
 // 更新処理
 
 void ModelCollection::Update(const Matrix4x4& viewProjectionMatrix) {
+	// LateUpdateまでの移動結果を描画とシーン保存の両方に反映する。
+	for (ModelInstance& model : models_) {
+		if (model.owner) {
+			Transform& transform = model.owner->GetTransform();
+			model.data.transform = transform.GetLocalTransform();
+			model.object->SetParent(transform.GetParent());
+		}
+	}
 	renderer_.Update(models_, viewProjectionMatrix);
 }
 

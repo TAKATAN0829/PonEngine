@@ -4,16 +4,17 @@
 // 実行処理
 
 void Framework::Run() {
-	
+
 	Initialize();
-	
+	timeManager_.Initialize();
+
 	while (true) {
 		Update();
-		
+
 		if (IsEndRequest()) {
 			break;
 		}
-		
+
 		Draw();
 	}
 
@@ -35,7 +36,9 @@ void Framework::Initialize() {
 	// SceneManager初期化
 	//===========================================//
 
-	sceneManager_.Initialize(engine_.GetSceneContext());
+	SceneContext context = engine_.GetSceneContext();
+	context.timeManager = &timeManager_;
+	sceneManager_.Initialize(context);
 
 	//===========================================//
 	// ImGuiSystem初期化
@@ -43,13 +46,6 @@ void Framework::Initialize() {
 
 	imGuiSystem_.Initialize(engine_.GetWindow(), engine_.GetDirectXCommon(), engine_.GetSrvManager());
 
-#ifdef USE_IMGUI
-	//===========================================//
-	// Editor初期化
-	//===========================================//
-
-	editor_.Initialize();
-#endif
 
 }
 
@@ -62,6 +58,7 @@ void Framework::Update() {
 	//===========================================//
 
 	engine_.Update();
+	timeManager_.Update();
 	if (IsEndRequest()) {
 		return;
 	}
@@ -71,30 +68,12 @@ void Framework::Update() {
 	//===========================================//
 
 	imGuiSystem_.Begin();
-#ifdef USE_IMGUI
-	//===========================================//
-	// Editor更新
-	//===========================================//
-
-	editor_.Update(engine_.GetInput());
-
-	//===========================================//
-	// Editor描画
-	//===========================================//
-
-	editor_.Draw(sceneManager_.GetModelCollection());
-#endif
 
 	//===========================================//
 	// シーン更新
 	//===========================================//
 
-#ifdef USE_IMGUI
-	sceneManager_.Update(engine_.GetInput(), editor_.IsPlaying(),
-		&editor_.GetViewProjectionMatrix(), &editor_.GetCameraMatrix());
-#else
 	sceneManager_.Update(engine_.GetInput(), true, nullptr, nullptr);
-#endif
 }
 
 //=================================================================================================//
@@ -137,6 +116,7 @@ void Framework::Finalize() {
 	//===========================================//
 
 	sceneFactory_.reset();
+
 
 	//===========================================//
 	// ImGuiSystem終了

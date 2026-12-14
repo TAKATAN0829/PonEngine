@@ -79,6 +79,10 @@
       <Filter>engine\base</Filter>
     </ClCompile>
     <ClCompile Include="engine\core\Framework.cpp" />
+    <ClCompile Include="engine\core\TimeManager.cpp" />
+    <ClCompile Include="engine\gameobject\GameObject.cpp" />
+    <ClCompile Include="engine\gameobject\GameObjectManager.cpp" />
+    <ClCompile Include="engine\component\MeshRenderer.cpp" />
     <ClCompile Include="engine\core\Engine.cpp">
       <Filter>engine\core</Filter>
     </ClCompile>
@@ -181,6 +185,11 @@
       <Filter>engine\base</Filter>
     </ClInclude>
     <ClInclude Include="engine\core\Framework.h" />
+    <ClInclude Include="engine\core\TimeManager.h" />
+    <ClInclude Include="engine\gameobject\GameObject.h" />
+    <ClInclude Include="engine\gameobject\GameObjectManager.h" />
+    <ClInclude Include="engine\component\MeshRenderer.h" />
+    <ClInclude Include="engine\component\Component.h" />
     <ClInclude Include="engine\core\Engine.h">
       <Filter>engine\core</Filter>
     </ClInclude>
@@ -309,34 +318,8 @@
   <ItemGroup>
   </ItemGroup>
   <ItemGroup>
-    <Filter Include="editor" />
-    <Filter Include="editor\panels" />
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="editor\EditorSelection.cpp">
-      <Filter>editor</Filter>
-    </ClCompile>
-    <ClCompile Include="editor\Editor.cpp">
-      <Filter>editor</Filter>
-    </ClCompile>
-    <ClCompile Include="editor\panels\HierarchyPanel.cpp">
-      <Filter>editor\panels</Filter>
-    </ClCompile>
-    <ClCompile Include="editor\panels\InspectorPanel.cpp">
-      <Filter>editor\panels</Filter>
-    </ClCompile>
-    <ClInclude Include="editor\Editor.h">
-      <Filter>editor</Filter>
-    </ClInclude>
-    <ClInclude Include="editor\EditorSelection.h">
-      <Filter>editor</Filter>
-    </ClInclude>
-    <ClInclude Include="editor\panels\HierarchyPanel.h">
-      <Filter>editor\panels</Filter>
-    </ClInclude>
-    <ClInclude Include="editor\panels\InspectorPanel.h">
-      <Filter>editor\panels</Filter>
-    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="engine\scene\SceneFile.cpp">

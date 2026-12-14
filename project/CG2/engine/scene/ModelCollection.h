@@ -30,6 +30,8 @@ struct ModelData {
 
 // 配置したモデル1個。設定データと描画用オブジェクトを一緒に所有する。
 struct ModelInstance {
+	// MeshRendererの登録中だけ参照する。保存データには含めない。
+	class GameObject* owner = nullptr;
 	ModelData data;
 	std::unique_ptr<Object3d> object;
 };

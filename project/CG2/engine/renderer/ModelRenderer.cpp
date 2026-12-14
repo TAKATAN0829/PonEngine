@@ -57,7 +57,10 @@ void ModelRenderer::Update(const std::vector<ModelInstance>& models, const Matri
 void ModelRenderer::Draw(const std::vector<ModelInstance>& models) {
 	object3dPipeline_->DrawSettingCommon();
 	for (const ModelInstance& model : models) {
-		model.object->Draw();
+		// GameObjectに属するモデルはMeshRenderer側で一度だけ描画する。
+		if (!model.owner) {
+			model.object->Draw();
+		}
 	}
 }
 

@@ -6,17 +6,19 @@
 
 class ModelCollection;
 class SceneManager;
+class TimeManager;
 class Object3dPipeline;
 class SpriteCommon;
 class ParticleRenderer;
 
 //=================================================================================================//
-// シーンに渡す描画機能
+// シーンに渡す共通機能
 
 struct SceneContext {
 
 	// 遷移要求を渡す先。各シーンは所有しない。
 	SceneManager* sceneManager;
+	TimeManager* timeManager = nullptr;
 
 	Object3dPipeline* object3dPipeline = nullptr;
 

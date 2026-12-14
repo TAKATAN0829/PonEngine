@@ -1,4 +1,4 @@
-﻿#include "DirectXCommon.h"
+#include "DirectXCommon.h"
 
 // C++
 #include <cassert>
@@ -215,11 +215,11 @@ void DirectXCommon::InitializeSwapChain() {
 		winApp_->GetHwnd(),
 		&swapChainDesc,
 		nullptr,
-		nullptr,
-		&swapChain1);
+		nullptr,&swapChain1);
 
 	assert(SUCCEEDED(hr));
 
+		
 	// IDXGISwapChain4へ変換
 	hr = swapChain1.As(&swapChain_);
 

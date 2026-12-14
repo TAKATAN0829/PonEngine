@@ -1,4 +1,6 @@
 #include "GameScene.h"
+#include "TimeManager.h"
+#include "MeshRenderer.h"
 #include "WinApp.h"
 #include "ModelManager.h"
 
@@ -16,6 +18,7 @@ void GameScene::Initialize(const SceneContext& context) {
 	// ModelCollection初期化
 	//===========================================//
 
+	timeManager_ = context.timeManager;
 	modelCollection_.Initialize(context.object3dPipeline);
 
 	//===========================================//
@@ -44,25 +47,22 @@ void GameScene::Initialize(const SceneContext& context) {
 	modelIndex_ = 0;
 
 	// 生成
-	playerId_ = modelCollection_.AddModel("Player", "plane.gltf", "resources/uvChecker.png");
+	GameObject* player = gameObjectManager_.Create("Player");
+	auto* mesh = player->AddComponent<MeshRenderer>(modelCollection_, "plane.gltf", "resources/uvChecker.png");
 
 	// 設定
-	ModelInstance* player = modelCollection_.FindModel(playerId_);
-	if (player != nullptr) {
-		player->data.transform.scale = { 5.0f, 5.0f, 5.0f };
-	}
+	playerId_ = mesh->GetModelId();
+	player->GetTransform().SetScale({ 5.0f, 5.0f, 5.0f });
 
 	//==================//
 	// サブモデル
 
 	// 生成
-	subModelId_ = modelCollection_.AddModel("Axis", "axis.obj", "");
+	GameObject* axis = gameObjectManager_.Create("Axis");
+	axis->AddComponent<MeshRenderer>(modelCollection_, "axis.obj");
 
 	// 設定
-	ModelInstance* subModel = modelCollection_.FindModel(subModelId_);
-	if (subModel != nullptr) {
-		subModel->data.transform.translate = { 3.0f, 0.0f, 0.0f };
-	}
+	axis->GetTransform().SetTranslate({ 3.0f, 0.0f, 0.0f });
 
 	//===========================================//
 	// Particle初期化
@@ -148,10 +148,11 @@ void GameScene::Update(Input* input, bool isPlaying, const Matrix4x4* viewProjec
 	// 再生中だけ時間を進める
 	//===========================================//
 
+	gameObjectManager_.Update(isPlaying ? timeManager_->GetDeltaTime() : 0.0f);
 	if (isPlaying) {
 		// 加速度の設定を、このフレームのシミュレーションへ反映する。
 		particle_->SetUseAccelerationField(useAccelerationField_);
-		particle_->Simulate();
+		particle_->Simulate(timeManager_->GetDeltaTime());
 	}
 
 	//===========================================//
@@ -177,7 +178,9 @@ void GameScene::Draw() {
 	// モデル描画
 	//===========================================//
 
+	// 共通の3D描画設定と一覧単独のモデル描画を先に行う。
 	modelCollection_.Draw();
+	gameObjectManager_.Draw();
 
 	//===========================================//
 	// Particle描画
@@ -202,6 +205,7 @@ void GameScene::Finalize() {
 	// モデル一覧と描画用Object3dの解放
 	//===========================================//
 
+	gameObjectManager_.Finalize();
 	modelCollection_.Finalize();
 
 	//===========================================//
@@ -295,6 +299,19 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	//===========================================//
 
 	ImGui::Begin("Settings");
+
+	bool isPaused = timeManager_->IsPaused();
+	if (ImGui::Checkbox("Pause", &isPaused)) {
+		timeManager_->SetPaused(isPaused);
+	}
+
+	float timeScale = timeManager_->GetTimeScale();
+	if (ImGui::SliderFloat("Time Scale", &timeScale, 0.0f, 2.0f, "%.2fx", ImGuiSliderFlags_AlwaysClamp)) {
+		timeManager_->SetTimeScale(timeScale);
+	}
+	ImGui::Text("Game Time: %.2f s", timeManager_->GetTotalTime());
+	ImGui::Separator();
+
 	ImGui::ColorEdit4("color", &color_.x);
 
 	// ブレンド設定
