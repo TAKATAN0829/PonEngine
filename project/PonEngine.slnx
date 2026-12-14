@@ -6,6 +6,7 @@
     <Platform Name="x64" />
   </Configurations>
   <Folder Name="/externals/">
+    <Project Path="externals/JoltPhysics/Jolt.vcxproj" Id="15a4b518-5d89-456d-9b55-4b42a37ad045" />
     <Project Path="externals/DirectXTex/DirectXTex_Desktop_2022_Win10.vcxproj" Id="371b9fa9-4c90-4ac6-a123-aced756d6c77" />
     <Project Path="externals/imgui/imgui.vcxproj" Id="7d8f1a59-2cbf-4876-8017-36991a65ec6a">
       <Build Solution="Release|*" Project="false" />

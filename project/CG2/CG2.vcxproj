@@ -343,6 +343,9 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <None Include="resources\shaders\Particle.hlsli" />
   </ItemGroup>
   <ItemGroup>
+    <ProjectReference Include="..\externals\JoltPhysics\Jolt.vcxproj">
+      <Project>{15a4b518-5d89-456d-9b55-4b42a37ad045}</Project>
+    </ProjectReference>
     <ProjectReference Include="..\externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">
       <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
     </ProjectReference>
@@ -350,6 +353,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
       <Project>{7d8f1a59-2cbf-4876-8017-36991a65ec6a}</Project>
     </ProjectReference>
   </ItemGroup>
+  <Import Project="..\externals\JoltPhysics\Jolt.props" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
