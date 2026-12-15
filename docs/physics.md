@@ -1,6 +1,6 @@
 # Joltで箱と球を動かす
 
-`project/CG2/application/GameScene.cpp` の先頭に次のヘッダーを追加する。
+`project/Application/application/GameScene.cpp` の先頭に次のヘッダーを追加する。
 
 ```cpp
 #include "Collider.h"

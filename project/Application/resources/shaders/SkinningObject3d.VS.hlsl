@@ -32,7 +32,7 @@ struct Skinned
 
 Skinned Skinning(VertexShaderInput input)
 {
-    Skinned result = (Skinned)0;
+    Skinned result = (Skinned) 0;
     // ウェイトがない頂点は元の位置と法線を維持する。
     if (!any(input.weight))
     {
@@ -46,10 +46,17 @@ Skinned Skinning(VertexShaderInput input)
     {
         Well joint = gMatrixPalette[input.index[i]];
         result.position += mul(input.position, joint.skeletonSpaceMatrix) * input.weight[i];
-        result.normal += mul(input.normal, (float3x3)joint.skeletonSpaceInverseTransposeMatrix) * input.weight[i];
+        result.normal += mul(input.normal, (float3x3) joint.skeletonSpaceInverseTransposeMatrix) * input.weight[i];
     }
     result.position.w = 1.0f;
-    result.normal = dot(result.normal, result.normal) > 1e-12 ? normalize(result.normal) : input.normal;
+    if (dot(result.normal, result.normal) > 1e-12)
+    {
+        result.normal = normalize(result.normal);
+    }
+    else
+    {
+        result.normal = input.normal;
+    }
     return result;
 }
 

@@ -65,6 +65,7 @@ private:
 	//===========================================//
 
 	void CreateGraphicsPipeline();
+	void CreateSkinningComputePipeline();
 
 	//===========================================//
 	// カメラ用リソース生成
@@ -112,6 +113,8 @@ private:
 
 	ComPtr<ID3D12PipelineState> pipelineStates_[kCountOfBlendMode];
 	ComPtr<ID3D12PipelineState> skinStates_[kCountOfBlendMode];
+	ComPtr<ID3D12RootSignature> skinningComputeRootSignature_;
+	ComPtr<ID3D12PipelineState> skinningComputeState_;
 
 	//===========================================//
 	// カメラ

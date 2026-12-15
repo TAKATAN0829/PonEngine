@@ -49,14 +49,14 @@ void GameScene::Initialize(const SceneContext& context) {
 
 	// 生成
 	GameObject* player = gameObjectManager_.Create("Player");
-	auto* mesh = player->AddComponent<MeshRenderer>(modelCollection_, "plane.gltf", "resources/uvChecker.png");
+	auto* mesh = player->AddComponent<MeshRenderer>(modelCollection_, "human/walk.gltf");
 
 	// 設定
 	playerId_ = mesh->GetModelId();
 
-	// planeのルートノードを移動・回転・拡縮するサンプルを繰り返す。
+	// 人物モデルに収録された歩行を繰り返す。
 	auto* animator = player->AddComponent<Animator>();
-	animator->Play(LoadAnimationFile("resources", "plane-motion.gltf"));
+	animator->Play(LoadAnimationFile("resources/human", "walk.gltf"));
 	player->GetTransform().SetScale({ 5.0f, 5.0f, 5.0f });
 
 	//==================//
@@ -352,10 +352,19 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	//===========================================//
 
 	ImGui::Begin("Model Asset");
-	static const char* kModelNames[] = { "plane.gltf", "axis.obj" };
+	static const char* kModelNames[] = { "human/walk.gltf", "human/sneakWalk.gltf", "plane.gltf", "axis.obj" };
 	if (ImGui::Combo("ModelData", &modelIndex_, kModelNames, IM_ARRAYSIZE(kModelNames))) {
 		if (player != nullptr && playerObject != nullptr) {
-			modelCollection_.SetModelFiles(playerId_, kModelNames[modelIndex_], player->data.textureFile);
+			const std::string file = kModelNames[modelIndex_];
+			const bool isPlane = file == "plane.gltf";
+			modelCollection_.SetModelFiles(playerId_, file, isPlane ? "resources/uvChecker.png" : "");
+			if (auto* animator = player->owner ? player->owner->GetComponent<Animator>() : nullptr) {
+				if (file == "axis.obj") {
+					animator->Stop();
+				} else {
+					animator->Play(LoadAnimationFile("resources", isPlane ? "plane-motion.gltf" : file));
+				}
+			}
 			playerObject = player->object.get();
 		}
 	}

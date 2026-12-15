@@ -23,7 +23,7 @@ void WinApp::Initialize() {
 
 	// WindowClass設定
 	wc_.lpfnWndProc = WindowProc;
-	wc_.lpszClassName = L"CG2WindowClass";
+	wc_.lpszClassName = L"ApplicationWindowClass";
 	wc_.hInstance = GetModuleHandle(nullptr);
 	wc_.hCursor = LoadCursor(nullptr, IDC_ARROW);
 
@@ -39,7 +39,7 @@ void WinApp::Initialize() {
 	// Window生成
 	hwnd_ = CreateWindow(
 		wc_.lpszClassName,
-		L"CG2",
+		L"Application",
 		WS_OVERLAPPEDWINDOW,
 		CW_USEDEFAULT,
 		CW_USEDEFAULT,

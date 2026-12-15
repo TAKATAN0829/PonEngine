@@ -69,6 +69,9 @@ public:
 			IDxcBlob* vertexShaderBlob,
 			IDxcBlob* pixelShaderBlob);
 
+	ComPtr<ID3D12PipelineState> CreateComputePipelineState(
+		ID3D12Device* device, ID3D12RootSignature* rootSignature, IDxcBlob* computeShaderBlob);
+
 private:
 
 	//===========================================//

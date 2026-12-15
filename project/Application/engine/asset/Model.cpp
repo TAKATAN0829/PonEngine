@@ -2,6 +2,7 @@
 
 // C++
 #include <cassert>
+#include <filesystem>
 
 // assimp
 #include <assimp/Importer.hpp>
@@ -163,7 +164,9 @@ Model::ModelData Model::LoadModelFile(const std::string& directoryPath, const st
 
 			material->GetTexture(aiTextureType_DIFFUSE, 0, &textureFilePath);
 
-			modelData.material.textureFilePath = directoryPath + "/" + textureFilePath.C_Str();
+			// 外部テクスチャはモデルファイルのあるフォルダを基準に解決する。
+			modelData.material.textureFilePath =
+				(std::filesystem::path(filePath).parent_path() / textureFilePath.C_Str()).generic_string();
 		}
 	}
 

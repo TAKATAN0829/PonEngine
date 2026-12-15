@@ -27,8 +27,36 @@ void Object3dPipeline::Initialize(DirectXCommon* dxCommon, SrvManager* srvManage
 	shaderCompiler_ = shaderCompiler;
 
 	CreateGraphicsPipeline();
+	CreateSkinningComputePipeline();
 
 	CreateCameraResource();
+}
+
+//=================================================================================================//
+// スキニング用ComputeShaderのルートシグネチャとPSO生成
+
+void Object3dPipeline::CreateSkinningComputePipeline() {
+	PipelineManager pipelineManager;
+	ID3D12Device* device = dxCommon_->GetDevice();
+
+	// t0～t2は行列、元の頂点、ウェイト。u0は変形後の頂点、b0は頂点数。
+	D3D12_ROOT_PARAMETER parameters[5]{};
+	for (UINT i = 0; i < 3; ++i) {
+		parameters[i].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
+		parameters[i].Descriptor.ShaderRegister = i;
+	}
+	parameters[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
+	parameters[3].Descriptor.ShaderRegister = 0;
+	parameters[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+	parameters[4].Descriptor.ShaderRegister = 0;
+
+	D3D12_ROOT_SIGNATURE_DESC desc{};
+	desc.pParameters = parameters;
+	desc.NumParameters = _countof(parameters);
+	skinningComputeRootSignature_ = pipelineManager.CreateRootSignature(device, desc);
+	auto shader = shaderCompiler_->CompileShader(L"resources/shaders/Skinning.CS.hlsl", L"cs_6_0");
+	skinningComputeState_ = pipelineManager.CreateComputePipelineState(
+		device, skinningComputeRootSignature_.Get(), shader.Get());
 }
 
 //=================================================================================================//

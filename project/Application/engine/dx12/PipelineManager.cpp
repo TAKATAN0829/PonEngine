@@ -5,6 +5,7 @@
 
 // C++
 #include <cassert>
+#include <stdexcept>
 
 using Microsoft::WRL::ComPtr;
 
@@ -307,5 +308,22 @@ PipelineManager::CreateGraphicsPipelineState (
 	assert (SUCCEEDED (hr));
 
 	return graphicsPipelineState;
+}
+
+//=================================================================================================//
+// ComputeShader用のPSO生成
+
+ComPtr<ID3D12PipelineState> PipelineManager::CreateComputePipelineState(
+	ID3D12Device* device, ID3D12RootSignature* rootSignature, IDxcBlob* computeShaderBlob) {
+
+	D3D12_COMPUTE_PIPELINE_STATE_DESC desc{};
+	desc.pRootSignature = rootSignature;
+	desc.CS = { computeShaderBlob->GetBufferPointer(), computeShaderBlob->GetBufferSize() };
+
+	ComPtr<ID3D12PipelineState> state;
+	if (FAILED(device->CreateComputePipelineState(&desc, IID_PPV_ARGS(&state)))) {
+		throw std::runtime_error("CreateComputePipelineState failed");
+	}
+	return state;
 }
 
