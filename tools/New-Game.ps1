@@ -46,7 +46,7 @@ Set-Content "$game/project/$Name.slnx" $solution.TrimEnd() -Encoding UTF8
 $project = Get-Content "$source/Application/Application.vcxproj" -Raw -Encoding UTF8
 $project = $project.Replace('<RootNamespace>Application</RootNamespace>', "<RootNamespace>$Name</RootNamespace>")
 $project = $project.Replace('$(ProjectDir)..\</PonRoot>', '$(ProjectDir)..\..\externals\PonEngine\project\</PonRoot>')
-$project = $project.Replace('</Project>', @'
+$project = $project.Substring(0, $project.LastIndexOf('</Project>')) + @'
   <Target Name="CopyEngineShaders" BeforeTargets="PrepareForBuild">
     <ItemGroup>
       <EngineShader Include="$(PonRoot)Application\resources\shaders\*.hlsl*" />
@@ -54,7 +54,8 @@ $project = $project.Replace('</Project>', @'
     <Copy SourceFiles="@(EngineShader)" DestinationFolder="$(ProjectDir)resources\shaders" SkipUnchangedFiles="true" />
   </Target>
 </Project>
-'@)
+'@
+$null = [xml]$project
 Set-Content "$dest/$Name.vcxproj" $project.TrimEnd() -Encoding UTF8
 Copy-Item "$source/Application/Application.vcxproj.filters" "$dest/$Name.vcxproj.filters"
 Invoke-GameGit add .gitignore project
