@@ -35,7 +35,10 @@ foreach ($item in 'application','main.cpp','scene.txt') {
     Copy-Item "$source/Application/$item" $dest -Recurse
 }
 New-Item -ItemType Directory -Path "$dest/resources" | Out-Null
-Get-ChildItem "$source/Application/resources/*" -Exclude shaders | Copy-Item -Destination "$dest/resources" -Recurse
+foreach ($asset in Get-ChildItem -LiteralPath "$source/Application/resources") {
+    if ($asset.Name -eq 'shaders') { continue }
+    Copy-Item -LiteralPath $asset.FullName -Destination "$dest/resources" -Recurse
+}
 
 $solution = Get-Content "$source/PonEngine.slnx" -Raw -Encoding UTF8
 $solution = $solution.Replace('Path="externals/', 'Path="../externals/PonEngine/project/externals/')
