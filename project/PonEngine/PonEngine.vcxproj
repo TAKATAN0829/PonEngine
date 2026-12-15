@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Development|x64">
+      <Configuration>Development</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>18.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{63CBEB61-4056-4D90-A2B0-89B65AFC55DA}</ProjectGuid>
+    <RootNamespace>PonEngine</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Development|x64'" Label="Configuration">
+    <ConfigurationType>StaticLibrary</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v145</PlatformToolset>
+    <WholeProgramOptimization>false</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Development|x64'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <PropertyGroup>
+    <OutDir>$(SolutionDir)..\generated\outputs\$(Configuration)\</OutDir>
+    <IntDir>$(SolutionDir)..\generated\obj\$(ProjectName)\$(Configuration)\</IntDir>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;NOMINMAX;_CONSOLE;USE_IMGUI;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)..\externals;$(ProjectDir)..\externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;NOMINMAX;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)..\externals;$(ProjectDir)..\externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Development|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <Optimization>Disabled</Optimization>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEVELOPMENT;NOMINMAX;_CONSOLE;USE_IMGUI;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <TreatWarningAsError>true</TreatWarningAsError>
+      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)..\externals;$(ProjectDir)..\externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+    </ClCompile>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="engine\animation\Animation.cpp" />
+    <ClCompile Include="engine\animation\Skeleton.cpp" />
+    <ClCompile Include="engine\animation\SkinCluster.cpp" />
+    <ClCompile Include="engine\component\Animator.cpp" />
+    <ClCompile Include="engine\audio\AudioSystem.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\object\Camera.cpp" />
+    <ClCompile Include="engine\object\DebugCamera.cpp" />
+    <ClCompile Include="engine\dx12\D3DResourceLeakChecker.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\dx12\DirectXCommon.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\core\ImGuiSystem.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\io\Input.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\base\LogSystem.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\utility\StringUtility.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\base\WinApp.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\core\Framework.cpp" />
+    <ClCompile Include="engine\core\TimeManager.cpp" />
+    <ClCompile Include="engine\gameobject\GameObject.cpp" />
+    <ClCompile Include="engine\gameobject\GameObjectManager.cpp" />
+    <ClCompile Include="engine\physics\PhysicsWorld.cpp" />
+    <ClCompile Include="engine\component\MeshRenderer.cpp" />
+    <ClCompile Include="engine\core\Engine.cpp" />
+    <ClCompile Include="engine\asset\Material.cpp" />
+    <ClCompile Include="engine\asset\Mesh.cpp" />
+    <ClCompile Include="engine\object\Object3d.cpp" />
+    <ClCompile Include="engine\object\Particle.cpp" />
+    <ClCompile Include="engine\dx12\PipelineManager.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\dx12\ResourceManager.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\dx12\ShaderCompiler.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\object\Sprite.cpp" />
+    <ClCompile Include="engine\asset\TextureManager.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\scene\SceneManager.cpp" />
+    <ClCompile Include="engine\object\Transform.cpp">
+      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
+    </ClCompile>
+    <ClCompile Include="engine\renderer\Object3dPipeline.cpp" />
+    <ClCompile Include="engine\renderer\SpriteCommon.cpp" />
+    <ClCompile Include="engine\renderer\ParticleRenderer.cpp" />
+    <ClCompile Include="engine\math\Random.cpp" />
+    <ClCompile Include="engine\math\MathUtility.cpp" />
+    <ClCompile Include="engine\dx12\SrvManager.cpp" />
+    <ClCompile Include="engine\asset\Model.cpp" />
+    <ClCompile Include="engine\asset\ModelCommon.cpp" />
+    <ClCompile Include="engine\asset\ModelManager.cpp" />
+    <ClCompile Include="engine\scene\ModelCollection.cpp" />
+    <ClCompile Include="engine\renderer\ModelRenderer.cpp" />
+    <ClCompile Include="engine\renderer\RendererTexture.cpp" />
+    <ClInclude Include="engine\animation\Animation.h" />
+    <ClInclude Include="engine\animation\Skeleton.h" />
+    <ClInclude Include="engine\animation\SkinCluster.h" />
+    <ClInclude Include="engine\component\Animator.h" />
+    <ClInclude Include="engine\audio\AudioSystem.h" />
+    <ClInclude Include="engine\object\Camera.h" />
+    <ClInclude Include="engine\object\DebugCamera.h" />
+    <ClInclude Include="engine\dx12\D3DResourceLeakChecker.h" />
+    <ClInclude Include="engine\dx12\DirectXCommon.h" />
+    <ClInclude Include="engine\core\ImGuiSystem.h" />
+    <ClInclude Include="engine\io\Input.h" />
+    <ClInclude Include="engine\base\LogSystem.h" />
+    <ClInclude Include="engine\scene\AbstractSceneFactory.h" />
+    <ClInclude Include="engine\utility\StringUtility.h" />
+    <ClInclude Include="engine\base\WinApp.h" />
+    <ClInclude Include="engine\core\Framework.h" />
+    <ClInclude Include="engine\core\TimeManager.h" />
+    <ClInclude Include="engine\gameobject\GameObject.h" />
+    <ClInclude Include="engine\gameobject\GameObjectManager.h" />
+    <ClInclude Include="engine\physics\PhysicsWorld.h" />
+    <ClInclude Include="engine\component\Collider.h" />
+    <ClInclude Include="engine\component\Rigidbody.h" />
+    <ClInclude Include="engine\component\MeshRenderer.h" />
+    <ClInclude Include="engine\component\Component.h" />
+    <ClInclude Include="engine\core\Engine.h" />
+    <ClInclude Include="engine\base\EngineStructs.h" />
+    <ClInclude Include="engine\base\LightStructs.h" />
+    <ClInclude Include="engine\asset\Material.h" />
+    <ClInclude Include="engine\asset\Mesh.h" />
+    <ClInclude Include="engine\object\Object3d.h" />
+    <ClInclude Include="engine\object\Particle.h" />
+    <ClInclude Include="engine\dx12\BlendMode.h" />
+    <ClInclude Include="engine\dx12\PipelineManager.h" />
+    <ClInclude Include="engine\dx12\ResourceManager.h" />
+    <ClInclude Include="engine\dx12\ShaderCompiler.h" />
+    <ClInclude Include="engine\object\Sprite.h" />
+    <ClInclude Include="engine\asset\TextureManager.h" />
+    <ClInclude Include="engine\math\MathUtility.h" />
+    <ClInclude Include="engine\math\Matrix4x4.h" />
+    <ClInclude Include="engine\math\Vector2.h" />
+    <ClInclude Include="engine\math\AABB.h" />
+    <ClInclude Include="engine\math\Vector3.h" />
+    <ClInclude Include="engine\math\Vector4.h" />
+    <ClInclude Include="engine\scene\IScene.h" />
+    <ClInclude Include="engine\scene\SceneManager.h" />
+    <ClInclude Include="engine\object\Transform.h" />
+    <ClInclude Include="engine\renderer\Object3dPipeline.h" />
+    <ClInclude Include="engine\renderer\SpriteCommon.h" />
+    <ClInclude Include="engine\renderer\ParticleRenderer.h" />
+    <ClInclude Include="engine\math\Random.h" />
+    <ClInclude Include="engine\math\Geometry.h" />
+    <ClInclude Include="engine\dx12\SrvManager.h" />
+    <ClInclude Include="engine\asset\Model.h" />
+    <ClInclude Include="engine\asset\ModelCommon.h" />
+    <ClInclude Include="engine\asset\ModelManager.h" />
+    <ClInclude Include="engine\scene\ModelCollection.h" />
+    <ClInclude Include="engine\renderer\ModelRenderer.h" />
+    <ClInclude Include="engine\renderer\RendererTexture.h" />
+    <ClCompile Include="engine\scene\SceneFile.cpp" />
+    <ClInclude Include="engine\scene\SceneFile.h" />
+  </ItemGroup>
+  <Import Project="..\externals\JoltPhysics\Jolt.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

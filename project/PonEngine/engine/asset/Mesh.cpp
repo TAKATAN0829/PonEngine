@@ -82,7 +82,7 @@ void Mesh::Initialize(DirectXCommon* dxCommon, const std::vector<VertexData>& ve
 //=================================================================================================//
 // 描画処理
 
-void Mesh::Draw(uint32_t instanceCount) {
+void Mesh::Draw(uint32_t instanceCount, const D3D12_VERTEX_BUFFER_VIEW* vertices) {
 
 	ID3D12GraphicsCommandList* commandList = dxCommon_->GetCommandList();
 
@@ -90,7 +90,8 @@ void Mesh::Draw(uint32_t instanceCount) {
 	// VBV設定
 	//===========================================//
 
-	commandList->IASetVertexBuffers(0, 1, &vertexBufferView_);
+	if (!vertices) { vertices = &vertexBufferView_; }
+	commandList->IASetVertexBuffers(0, 1, vertices);
 
 	//===========================================//
 	// IBV設定

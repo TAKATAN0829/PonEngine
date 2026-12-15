@@ -1,0 +1,282 @@
+<Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003"><ItemGroup>
+    <Filter Include="engine">
+      <UniqueIdentifier>{99ef638a-3a6b-45d8-a79c-cf50764d385b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\core">
+      <UniqueIdentifier>{69f51e07-0a4c-4b7a-8edd-55cbaf368b87}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\base">
+      <UniqueIdentifier>{f4f6de7b-d866-4d28-91b3-9a5143499ea9}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\dx12">
+      <UniqueIdentifier>{01532d2b-cf83-4ed1-8921-389454751423}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\asset">
+      <UniqueIdentifier>{b4a12935-b245-4465-a17b-6baa4bf0682a}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\renderer">
+      <UniqueIdentifier>{af5bf2c1-c1dd-4bfd-9ef8-73aeb8c6d132}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\object">
+      <UniqueIdentifier>{b8b59d8c-334d-4ab2-8f67-cfe046c61c00}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\math">
+      <UniqueIdentifier>{a8cf1e40-dd47-44ba-9d2f-890c7b24fe02}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\io">
+      <UniqueIdentifier>{ca8e698a-9cf2-414b-801f-1a458ddbd862}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\audio">
+      <UniqueIdentifier>{5cf7d3f8-4be4-4606-8960-6324b8bcbf3b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\scene">
+      <UniqueIdentifier>{c9357e03-fcac-4391-9e62-58c3a3c2c8f7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\utility">
+      <UniqueIdentifier>{f10e7ad5-9853-4141-b8d6-a50952a9e2c5}</UniqueIdentifier>
+    </Filter>
+    <ClCompile Include="engine\audio\AudioSystem.cpp">
+      <Filter>engine\audio</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\object\Camera.cpp">
+      <Filter>engine\object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\object\DebugCamera.cpp">
+      <Filter>engine\object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\dx12\D3DResourceLeakChecker.cpp">
+      <Filter>engine\dx12</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\dx12\DirectXCommon.cpp">
+      <Filter>engine\dx12</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\core\ImGuiSystem.cpp">
+      <Filter>engine\core</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\io\Input.cpp">
+      <Filter>engine\io</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\base\LogSystem.cpp">
+      <Filter>engine\base</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\utility\StringUtility.cpp">
+      <Filter>engine\utility</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\base\WinApp.cpp">
+      <Filter>engine\base</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\core\Framework.cpp" />
+    <ClCompile Include="engine\core\TimeManager.cpp" />
+    <ClCompile Include="engine\gameobject\GameObject.cpp" />
+    <ClCompile Include="engine\gameobject\GameObjectManager.cpp" />
+    <ClCompile Include="engine\physics\PhysicsWorld.cpp" />
+    <ClCompile Include="engine\component\MeshRenderer.cpp" />
+    <ClCompile Include="engine\core\Engine.cpp">
+      <Filter>engine\core</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\asset\Material.cpp">
+      <Filter>engine\asset</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\asset\Mesh.cpp">
+      <Filter>engine\asset</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\object\Object3d.cpp">
+      <Filter>engine\object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\object\Particle.cpp">
+      <Filter>engine\object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\dx12\PipelineManager.cpp">
+      <Filter>engine\dx12</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\dx12\ResourceManager.cpp">
+      <Filter>engine\dx12</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\dx12\ShaderCompiler.cpp">
+      <Filter>engine\dx12</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\object\Sprite.cpp">
+      <Filter>engine\object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\asset\TextureManager.cpp">
+      <Filter>engine\asset</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\scene\SceneManager.cpp">
+      <Filter>engine\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\object\Transform.cpp">
+      <Filter>engine\object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\renderer\Object3dPipeline.cpp">
+      <Filter>engine\renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\renderer\SpriteCommon.cpp">
+      <Filter>engine\renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\renderer\ParticleRenderer.cpp">
+      <Filter>engine\renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\math\Random.cpp" />
+    <ClCompile Include="engine\math\MathUtility.cpp" />
+    <ClCompile Include="engine\dx12\SrvManager.cpp">
+      <Filter>engine\dx12</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\asset\Model.cpp">
+      <Filter>engine\asset</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\asset\ModelCommon.cpp">
+      <Filter>engine\asset</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\asset\ModelManager.cpp">
+      <Filter>engine\asset</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\scene\ModelCollection.cpp" />
+    <ClCompile Include="engine\renderer\ModelRenderer.cpp" />
+    <ClCompile Include="engine\renderer\RendererTexture.cpp" />
+    <ClCompile Include="engine\animation\Animation.cpp" />
+    <ClCompile Include="engine\animation\Skeleton.cpp" />
+    <ClCompile Include="engine\animation\SkinCluster.cpp" />
+    <ClCompile Include="engine\component\Animator.cpp" />
+    <ClInclude Include="engine\audio\AudioSystem.h">
+      <Filter>engine\audio</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\object\Camera.h">
+      <Filter>engine\object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\object\DebugCamera.h">
+      <Filter>engine\object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\dx12\D3DResourceLeakChecker.h">
+      <Filter>engine\dx12</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\dx12\DirectXCommon.h">
+      <Filter>engine\dx12</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\core\ImGuiSystem.h">
+      <Filter>engine\core</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\io\Input.h">
+      <Filter>engine\io</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\base\LogSystem.h">
+      <Filter>engine\base</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\utility\StringUtility.h">
+      <Filter>engine\utility</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\base\WinApp.h">
+      <Filter>engine\base</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\core\Framework.h" />
+    <ClInclude Include="engine\core\TimeManager.h" />
+    <ClInclude Include="engine\gameobject\GameObject.h" />
+    <ClInclude Include="engine\gameobject\GameObjectManager.h" />
+    <ClInclude Include="engine\physics\PhysicsWorld.h" />
+    <ClInclude Include="engine\component\Collider.h" />
+    <ClInclude Include="engine\component\Rigidbody.h" />
+    <ClInclude Include="engine\component\MeshRenderer.h" />
+    <ClInclude Include="engine\component\Component.h" />
+    <ClInclude Include="engine\core\Engine.h">
+      <Filter>engine\core</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\base\EngineStructs.h">
+      <Filter>engine\base</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\base\LightStructs.h">
+      <Filter>engine\base</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\asset\Material.h">
+      <Filter>engine\asset</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\asset\Mesh.h">
+      <Filter>engine\asset</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\object\Object3d.h">
+      <Filter>engine\object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\object\Particle.h">
+      <Filter>engine\object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\dx12\BlendMode.h">
+      <Filter>engine\dx12</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\dx12\PipelineManager.h">
+      <Filter>engine\dx12</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\dx12\ResourceManager.h">
+      <Filter>engine\dx12</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\dx12\ShaderCompiler.h">
+      <Filter>engine\dx12</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\object\Sprite.h">
+      <Filter>engine\object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\asset\TextureManager.h">
+      <Filter>engine\asset</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\math\MathUtility.h">
+      <Filter>engine\math</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\math\Matrix4x4.h">
+      <Filter>engine\math</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\math\Vector2.h">
+      <Filter>engine\math</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\math\AABB.h">
+      <Filter>engine\math</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\math\Vector3.h">
+      <Filter>engine\math</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\math\Vector4.h">
+      <Filter>engine\math</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\scene\IScene.h">
+      <Filter>engine\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\scene\SceneManager.h">
+      <Filter>engine\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\object\Transform.h">
+      <Filter>engine\object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\renderer\Object3dPipeline.h">
+      <Filter>engine\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\renderer\SpriteCommon.h">
+      <Filter>engine\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\renderer\ParticleRenderer.h">
+      <Filter>engine\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\math\Random.h" />
+    <ClInclude Include="engine\math\Geometry.h" />
+    <ClInclude Include="engine\dx12\SrvManager.h">
+      <Filter>engine\dx12</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\asset\Model.h">
+      <Filter>engine\asset</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\asset\ModelCommon.h">
+      <Filter>engine\asset</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\asset\ModelManager.h">
+      <Filter>engine\asset</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\scene\ModelCollection.h" />
+    <ClInclude Include="engine\renderer\ModelRenderer.h" />
+    <ClInclude Include="engine\renderer\RendererTexture.h" />
+    <ClInclude Include="engine\scene\AbstractSceneFactory.h" />
+    <ClInclude Include="engine\animation\Animation.h" />
+    <ClInclude Include="engine\animation\Skeleton.h" />
+    <ClInclude Include="engine\animation\SkinCluster.h" />
+    <ClInclude Include="engine\component\Animator.h" />
+    <ClCompile Include="engine\scene\SceneFile.cpp">
+      <Filter>engine\scene</Filter>
+    </ClCompile>
+    <ClInclude Include="engine\scene\SceneFile.h">
+      <Filter>engine\scene</Filter>
+    </ClInclude>
+</ItemGroup></Project>

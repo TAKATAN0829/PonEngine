@@ -35,8 +35,8 @@ public:
 	// BlendMode設定
 	//===========================================//
 
-	static constexpr UINT kPaletteSlot = 7;
-	void SetBlendMode(BlendMode blendMode, bool skinned = false);
+	void SetBlendMode(BlendMode blendMode);
+	void BindSkinningCompute();
 
 	//===========================================//
 	// カメラ位置設定
@@ -112,7 +112,6 @@ private:
 	//===========================================//
 
 	ComPtr<ID3D12PipelineState> pipelineStates_[kCountOfBlendMode];
-	ComPtr<ID3D12PipelineState> skinStates_[kCountOfBlendMode];
 	ComPtr<ID3D12RootSignature> skinningComputeRootSignature_;
 	ComPtr<ID3D12PipelineState> skinningComputeState_;
 

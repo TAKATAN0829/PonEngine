@@ -16,6 +16,7 @@ using Microsoft::WRL::ComPtr;
 #include "LightStructs.h"
 #include "Model.h"
 #include "Skeleton.h"
+#include <memory>
 #include "SkinCluster.h"
 #include "Material.h"
 #include "Camera.h"
@@ -188,7 +189,7 @@ private:
 	Model* model_ = nullptr;
 	// 共有モデルを使う場合も関節の再生姿勢は個体ごとに保持する。
 	Skeleton skeleton_{};
-	SkinCluster skinCluster_{};
+	std::unique_ptr<SkinCluster> skinCluster_;
 
 	//===========================================//
 	// 個体ごとのマテリアル

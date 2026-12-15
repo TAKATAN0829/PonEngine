@@ -41,13 +41,19 @@ void Object3dPipeline::CreateSkinningComputePipeline() {
 
 	// t0～t2は行列、元の頂点、ウェイト。u0は変形後の頂点、b0は頂点数。
 	D3D12_ROOT_PARAMETER parameters[5]{};
-	for (UINT i = 0; i < 3; ++i) {
-		parameters[i].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
-		parameters[i].Descriptor.ShaderRegister = i;
+	D3D12_DESCRIPTOR_RANGE ranges[4]{};
+	for (UINT i = 0; i < 4; ++i) {
+		ranges[i].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+		ranges[i].NumDescriptors = 1;
+		ranges[i].BaseShaderRegister = i;
+		parameters[i].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
+		parameters[i].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
+		parameters[i].DescriptorTable = { 1, &ranges[i] };
 	}
-	parameters[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
-	parameters[3].Descriptor.ShaderRegister = 0;
+	ranges[3].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_UAV;
+	ranges[3].BaseShaderRegister = 0;
 	parameters[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
+	parameters[4].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
 	parameters[4].Descriptor.ShaderRegister = 0;
 
 	D3D12_ROOT_SIGNATURE_DESC desc{};
@@ -78,9 +84,14 @@ void Object3dPipeline::DrawSettingCommon() {
 //=================================================================================================//
 // BlendMode設定
 
-void Object3dPipeline::SetBlendMode(BlendMode blendMode, bool skinned) {
+void Object3dPipeline::SetBlendMode(BlendMode blendMode) {
+	dxCommon_->GetCommandList()->SetPipelineState(pipelineStates_[blendMode].Get());
+}
 
-	dxCommon_->GetCommandList()->SetPipelineState((skinned ? skinStates_ : pipelineStates_)[blendMode].Get());
+void Object3dPipeline::BindSkinningCompute() {
+	auto* commands = dxCommon_->GetCommandList();
+	commands->SetComputeRootSignature(skinningComputeRootSignature_.Get());
+	commands->SetPipelineState(skinningComputeState_.Get());
 }
 
 //=================================================================================================//
@@ -99,11 +110,7 @@ void Object3dPipeline::CreateRootSignature() {
 	descriptorRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
 	descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
-	D3D12_ROOT_PARAMETER rootParameters[kPaletteSlot + 1]{};
-	// 頂点シェーダーのt0に行列パレットを直接バインドする。
-	rootParameters[kPaletteSlot].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
-	rootParameters[kPaletteSlot].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
-	rootParameters[kPaletteSlot].Descriptor.ShaderRegister = 0;
+	D3D12_ROOT_PARAMETER rootParameters[7]{};
 
 	rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
 	rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
@@ -172,14 +179,6 @@ void Object3dPipeline::CreateGraphicsPipeline() {
 	PipelineManager pipelineManager;
 
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc = pipelineManager.CreateInputLayout();
-	auto skinShader = shaderCompiler_->CompileShader(L"resources/shaders/SkinningObject3d.VS.hlsl", L"vs_6_0");
-	const auto* base = inputLayoutDesc.pInputElementDescs;
-	D3D12_INPUT_ELEMENT_DESC elements[] = {
-		base[0], base[1], base[2],
-		{ "WEIGHT", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
-		{ "INDEX", 0, DXGI_FORMAT_R32G32B32A32_SINT, 1, 16, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
-	};
-	D3D12_INPUT_LAYOUT_DESC skinLayout{ elements, _countof(elements) };
 
 	D3D12_RASTERIZER_DESC rasterizerDesc = pipelineManager.CreateRasterizerState();
 
@@ -199,10 +198,6 @@ void Object3dPipeline::CreateGraphicsPipeline() {
 			depthStencilDesc,
 			vertexShaderBlob.Get(),
 			pixelShaderBlob.Get());
-
-		skinStates_[blendMode] = pipelineManager.CreateGraphicsPipelineState(
-			dxCommon_->GetDevice(), rootSignature_.Get(), skinLayout, blendDesc,
-			rasterizerDesc, depthStencilDesc, skinShader.Get(), pixelShaderBlob.Get());
 	}
 }
 

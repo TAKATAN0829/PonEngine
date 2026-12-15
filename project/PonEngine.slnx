@@ -16,4 +16,5 @@
     <File Path=".editorconfig" />
   </Folder>
   <Project Path="Application/Application.vcxproj" Id="b0ec3f16-d4f2-4ec6-a513-3981c9d04e22" />
+  <Project Path="PonEngine/PonEngine.vcxproj" Id="63CBEB61-4056-4D90-A2B0-89B65AFC55DA" />
 </Solution>

@@ -19,6 +19,7 @@
     <Keyword>Win32Proj</Keyword>
     <ProjectGuid>{B0EC3F16-D4F2-4EC6-A513-3981C9D04E22}</ProjectGuid>
     <RootNamespace>Application</RootNamespace>
+    <PonRoot>$(ProjectDir)..\</PonRoot>
     <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
   </PropertyGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
@@ -72,12 +73,12 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)application;$(SolutionDir)externals;$(SolutionDir)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(PonRoot)PonEngine\engine\core;$(PonRoot)PonEngine\engine\gameobject;$(PonRoot)PonEngine\engine\physics;$(PonRoot)PonEngine\engine\component;$(PonRoot)PonEngine\engine\animation;$(PonRoot)PonEngine\engine\base;$(PonRoot)PonEngine\engine\dx12;$(PonRoot)PonEngine\engine\asset;$(PonRoot)PonEngine\engine\renderer;$(PonRoot)PonEngine\engine\object;$(PonRoot)PonEngine\engine\math;$(PonRoot)PonEngine\engine\io;$(PonRoot)PonEngine\engine\audio;$(PonRoot)PonEngine\engine\scene;$(PonRoot)PonEngine\engine\utility;$(ProjectDir)application;$(PonRoot)externals;$(PonRoot)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
-      <AdditionalLibraryDirectories>$(SolutionDir)externals\assimp\lib\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(PonRoot)externals\assimp\lib\Debug;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>assimp-vc143-mtd.lib;%(AdditionalDependencies)</AdditionalDependencies>
       <AdditionalOptions>/ignore:4099 %(AdditionalOptions)</AdditionalOptions>
     </Link>
@@ -102,14 +103,14 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)application;$(SolutionDir)externals;$(SolutionDir)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(PonRoot)PonEngine\engine\core;$(PonRoot)PonEngine\engine\gameobject;$(PonRoot)PonEngine\engine\physics;$(PonRoot)PonEngine\engine\component;$(PonRoot)PonEngine\engine\animation;$(PonRoot)PonEngine\engine\base;$(PonRoot)PonEngine\engine\dx12;$(PonRoot)PonEngine\engine\asset;$(PonRoot)PonEngine\engine\renderer;$(PonRoot)PonEngine\engine\object;$(PonRoot)PonEngine\engine\math;$(PonRoot)PonEngine\engine\io;$(PonRoot)PonEngine\engine\audio;$(PonRoot)PonEngine\engine\scene;$(PonRoot)PonEngine\engine\utility;$(ProjectDir)application;$(PonRoot)externals;$(PonRoot)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalOptions>/ignore:4049 /ignore:4098 /ignore:4099 %(AdditionalOptions)</AdditionalOptions>
       <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
-      <AdditionalLibraryDirectories>$(SolutionDir)externals\assimp\lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(PonRoot)externals\assimp\lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
@@ -134,14 +135,14 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)application;$(SolutionDir)externals;$(SolutionDir)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(PonRoot)PonEngine\engine\core;$(PonRoot)PonEngine\engine\gameobject;$(PonRoot)PonEngine\engine\physics;$(PonRoot)PonEngine\engine\component;$(PonRoot)PonEngine\engine\animation;$(PonRoot)PonEngine\engine\base;$(PonRoot)PonEngine\engine\dx12;$(PonRoot)PonEngine\engine\asset;$(PonRoot)PonEngine\engine\renderer;$(PonRoot)PonEngine\engine\object;$(PonRoot)PonEngine\engine\math;$(PonRoot)PonEngine\engine\io;$(PonRoot)PonEngine\engine\audio;$(PonRoot)PonEngine\engine\scene;$(PonRoot)PonEngine\engine\utility;$(ProjectDir)application;$(PonRoot)externals;$(PonRoot)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <AdditionalOptions>/ignore:4049 /ignore:4098 /ignore:4099 %(AdditionalOptions)</AdditionalOptions>
       <TreatLinkerWarningAsErrors>true</TreatLinkerWarningAsErrors>
-      <AdditionalLibraryDirectories>$(SolutionDir)externals\assimp\lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
+      <AdditionalLibraryDirectories>$(PonRoot)externals\assimp\lib\Release;%(AdditionalLibraryDirectories)</AdditionalLibraryDirectories>
       <AdditionalDependencies>assimp-vc143-mt.lib;%(AdditionalDependencies)</AdditionalDependencies>
     </Link>
     <Manifest>
@@ -153,81 +154,11 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     </PostBuildEvent>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="engine\animation\Animation.cpp" />
-    <ClCompile Include="engine\animation\Skeleton.cpp" />
-    <ClCompile Include="engine\animation\SkinCluster.cpp" />
-    <ClCompile Include="engine\component\Animator.cpp" />
-    <ClCompile Include="engine\audio\AudioSystem.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\object\Camera.cpp" />
-    <ClCompile Include="engine\object\DebugCamera.cpp" />
-    <ClCompile Include="engine\dx12\D3DResourceLeakChecker.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\dx12\DirectXCommon.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\core\ImGuiSystem.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\io\Input.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\base\LogSystem.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
     <ClCompile Include="application\SceneFactory.cpp" />
     <ClCompile Include="application\TitleScene.cpp" />
-    <ClCompile Include="engine\utility\StringUtility.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\base\WinApp.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\core\Framework.cpp" />
-    <ClCompile Include="engine\core\TimeManager.cpp" />
-    <ClCompile Include="engine\gameobject\GameObject.cpp" />
-    <ClCompile Include="engine\gameobject\GameObjectManager.cpp" />
-    <ClCompile Include="engine\physics\PhysicsWorld.cpp" />
-    <ClCompile Include="engine\component\MeshRenderer.cpp" />
-    <ClCompile Include="engine\core\Engine.cpp" />
-    <ClCompile Include="engine\asset\Material.cpp" />
-    <ClCompile Include="engine\asset\Mesh.cpp" />
-    <ClCompile Include="engine\object\Object3d.cpp" />
-    <ClCompile Include="engine\object\Particle.cpp" />
-    <ClCompile Include="engine\dx12\PipelineManager.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\dx12\ResourceManager.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\dx12\ShaderCompiler.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\object\Sprite.cpp" />
-    <ClCompile Include="engine\asset\TextureManager.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
     <ClCompile Include="application\MyGame.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="application\GameScene.cpp" />
-    <ClCompile Include="engine\scene\SceneManager.cpp" />
-    <ClCompile Include="engine\object\Transform.cpp">
-      <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
-    </ClCompile>
-    <ClCompile Include="engine\renderer\Object3dPipeline.cpp" />
-    <ClCompile Include="engine\renderer\SpriteCommon.cpp" />
-    <ClCompile Include="engine\renderer\ParticleRenderer.cpp" />
-    <ClCompile Include="engine\math\Random.cpp" />
-    <ClCompile Include="engine\math\MathUtility.cpp" />
-    <ClCompile Include="engine\dx12\SrvManager.cpp" />
-    <ClCompile Include="engine\asset\Model.cpp" />
-    <ClCompile Include="engine\asset\ModelCommon.cpp" />
-    <ClCompile Include="engine\asset\ModelManager.cpp" />
-    <ClCompile Include="engine\scene\ModelCollection.cpp" />
-    <ClCompile Include="engine\renderer\ModelRenderer.cpp" />
-    <ClCompile Include="engine\renderer\RendererTexture.cpp" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
@@ -292,70 +223,10 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     </FxCompile>
   </ItemGroup>
   <ItemGroup>
-    <ClInclude Include="engine\animation\Animation.h" />
-    <ClInclude Include="engine\animation\Skeleton.h" />
-    <ClInclude Include="engine\animation\SkinCluster.h" />
-    <ClInclude Include="engine\component\Animator.h" />
-    <ClInclude Include="engine\audio\AudioSystem.h" />
-    <ClInclude Include="engine\object\Camera.h" />
-    <ClInclude Include="engine\object\DebugCamera.h" />
-    <ClInclude Include="engine\dx12\D3DResourceLeakChecker.h" />
-    <ClInclude Include="engine\dx12\DirectXCommon.h" />
-    <ClInclude Include="engine\core\ImGuiSystem.h" />
-    <ClInclude Include="engine\io\Input.h" />
-    <ClInclude Include="engine\base\LogSystem.h" />
-    <ClInclude Include="engine\scene\AbstractSceneFactory.h" />
     <ClInclude Include="application\SceneFactory.h" />
     <ClInclude Include="application\TitleScene.h" />
-    <ClInclude Include="engine\utility\StringUtility.h" />
-    <ClInclude Include="engine\base\WinApp.h" />
-    <ClInclude Include="engine\core\Framework.h" />
-    <ClInclude Include="engine\core\TimeManager.h" />
-    <ClInclude Include="engine\gameobject\GameObject.h" />
-    <ClInclude Include="engine\gameobject\GameObjectManager.h" />
-    <ClInclude Include="engine\physics\PhysicsWorld.h" />
-    <ClInclude Include="engine\component\Collider.h" />
-    <ClInclude Include="engine\component\Rigidbody.h" />
-    <ClInclude Include="engine\component\MeshRenderer.h" />
-    <ClInclude Include="engine\component\Component.h" />
-    <ClInclude Include="engine\core\Engine.h" />
-    <ClInclude Include="engine\base\EngineStructs.h" />
-    <ClInclude Include="engine\base\LightStructs.h" />
-    <ClInclude Include="engine\asset\Material.h" />
-    <ClInclude Include="engine\asset\Mesh.h" />
-    <ClInclude Include="engine\object\Object3d.h" />
-    <ClInclude Include="engine\object\Particle.h" />
-    <ClInclude Include="engine\dx12\BlendMode.h" />
-    <ClInclude Include="engine\dx12\PipelineManager.h" />
-    <ClInclude Include="engine\dx12\ResourceManager.h" />
-    <ClInclude Include="engine\dx12\ShaderCompiler.h" />
-    <ClInclude Include="engine\object\Sprite.h" />
-    <ClInclude Include="engine\asset\TextureManager.h" />
-    <ClInclude Include="engine\math\MathUtility.h" />
-    <ClInclude Include="engine\math\Matrix4x4.h" />
-    <ClInclude Include="engine\math\Vector2.h" />
-    <ClInclude Include="engine\math\AABB.h" />
-    <ClInclude Include="engine\math\Vector3.h" />
-    <ClInclude Include="engine\math\Vector4.h" />
     <ClInclude Include="application\GameScene.h" />
-    <ClInclude Include="engine\scene\IScene.h" />
-    <ClInclude Include="engine\scene\SceneManager.h" />
-    <ClInclude Include="engine\object\Transform.h" />
-    <ClInclude Include="engine\renderer\Object3dPipeline.h" />
-    <ClInclude Include="engine\renderer\SpriteCommon.h" />
-    <ClInclude Include="engine\renderer\ParticleRenderer.h" />
-    <ClInclude Include="engine\math\Random.h" />
-    <ClInclude Include="engine\math\Geometry.h" />
-    <ClInclude Include="engine\dx12\SrvManager.h" />
-    <ClInclude Include="engine\asset\Model.h" />
-    <ClInclude Include="engine\asset\ModelCommon.h" />
-    <ClInclude Include="engine\asset\ModelManager.h" />
-    <ClInclude Include="engine\scene\ModelCollection.h" />
-    <ClInclude Include="engine\renderer\ModelRenderer.h" />
-    <ClInclude Include="engine\renderer\RendererTexture.h" />
     <ClInclude Include="application\MyGame.h" />
-  </ItemGroup>
-  <ItemGroup>
   </ItemGroup>
   <ItemGroup>
     <None Include="resources\shaders\Sprite.hlsli">
@@ -367,24 +238,21 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <None Include="resources\shaders\Particle.hlsli" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\externals\JoltPhysics\Jolt.vcxproj">
+    <ProjectReference Include="$(PonRoot)PonEngine\PonEngine.vcxproj">
+      <Project>{63CBEB61-4056-4D90-A2B0-89B65AFC55DA}</Project>
+    </ProjectReference>
+    <ProjectReference Include="$(PonRoot)externals\JoltPhysics\Jolt.vcxproj">
       <Project>{15a4b518-5d89-456d-9b55-4b42a37ad045}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">
+    <ProjectReference Include="$(PonRoot)externals\DirectXTex\DirectXTex_Desktop_2022_Win10.vcxproj">
       <Project>{371b9fa9-4c90-4ac6-a123-aced756d6c77}</Project>
     </ProjectReference>
-    <ProjectReference Include="..\externals\imgui\imgui.vcxproj" Condition="'$(Configuration)'!='Release'">
+    <ProjectReference Include="$(PonRoot)externals\imgui\imgui.vcxproj" Condition="'$(Configuration)'!='Release'">
       <Project>{7d8f1a59-2cbf-4876-8017-36991a65ec6a}</Project>
     </ProjectReference>
   </ItemGroup>
-  <Import Project="..\externals\JoltPhysics\Jolt.props" />
+  <Import Project="$(PonRoot)externals\JoltPhysics\Jolt.props" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
-  <ItemGroup>
-  </ItemGroup>
-  <ItemGroup>
-    <ClCompile Include="engine\scene\SceneFile.cpp" />
-    <ClInclude Include="engine\scene\SceneFile.h" />
-  </ItemGroup>
-</Project>
+  </Project>

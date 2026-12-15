@@ -51,7 +51,7 @@ void Model::Initialize(ModelCommon* modelCommon, const std::string& directoryPat
 //=================================================================================================//
 // 描画処理
 
-void Model::Draw(Material& material) {
+void Model::Draw(Material& material, const D3D12_VERTEX_BUFFER_VIEW* vertices) {
 
 	//===========================================//
 	// Material・Texture設定
@@ -63,7 +63,7 @@ void Model::Draw(Material& material) {
 	// VBV設定・DrawCall
 	//===========================================//
 
-	mesh_->Draw();
+	mesh_->Draw(1, vertices);
 }
 
 //=================================================================================================//

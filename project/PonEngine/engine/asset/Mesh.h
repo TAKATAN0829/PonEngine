@@ -59,7 +59,8 @@ public:
 	// 描画処理
 	//===========================================//
 
-	void Draw(uint32_t instanceCount = 1);
+	ID3D12Resource* GetVertexResource() const { return vertexResource_.Get(); }
+	void Draw(uint32_t instanceCount = 1, const D3D12_VERTEX_BUFFER_VIEW* vertices = nullptr);
 
 private:
 

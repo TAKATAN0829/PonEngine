@@ -141,7 +141,7 @@ void Object3d::Update (const Matrix4x4& viewProjectionMatrix, const Animator* an
 		}
 	}
 	UpdateSkeleton(skeleton_);
-	if (model_->HasBones()) { skinCluster_.Update(skeleton_); }
+	if (model_->HasBones()) { skinCluster_->Update(skeleton_); }
 
 	// 通常モデルだけルート姿勢を合成する。ボーン付きモデルでは二重適用を避ける。
 	if (useRootNodeMatrix_ && !model_->HasBones()) {
@@ -168,7 +168,13 @@ void Object3d::Draw () {
 	// BlendMode設定
 	//===========================================//
 
-	object3dPipeline_->SetBlendMode(blendMode_, model_->HasBones());
+	const D3D12_VERTEX_BUFFER_VIEW* vertices = nullptr;
+	if (skinCluster_) {
+		object3dPipeline_->BindSkinningCompute();
+		skinCluster_->Dispatch(object3dPipeline_->GetDxCommon()->GetCommandList());
+		vertices = &skinCluster_->GetOutputView();
+	}
+	object3dPipeline_->SetBlendMode(blendMode_);
 
 	ID3D12GraphicsCommandList* commandList = object3dPipeline_->GetDxCommon ()->GetCommandList ();
 
@@ -192,10 +198,7 @@ void Object3d::Draw () {
 	// Model描画
 	//===========================================//
 
-	if (model_->HasBones()) {
-		skinCluster_.Bind(commandList, Object3dPipeline::kPaletteSlot);
-	}
-	model_->Draw(material_);
+	model_->Draw(material_, vertices);
 }
 
 
@@ -206,9 +209,10 @@ void Object3d::SetModel(Model* model) {
 	assert(model != nullptr);
 	model_ = model;
 	skeleton_ = CreateSkeleton(model_->GetRootNode());
-	skinCluster_ = {};
+	skinCluster_.reset();
 	if (model_->HasBones()) {
-		skinCluster_.Initialize(object3dPipeline_->GetDxCommon()->GetDevice(), skeleton_, model_->GetModelData());
+		skinCluster_ = std::make_unique<SkinCluster>();
+		skinCluster_->Initialize(object3dPipeline_->GetDxCommon()->GetDevice(), object3dPipeline_->GetSrvManager(), skeleton_, *model_);
 	}
 
 	// ファイル由来のテクスチャ番号を、個体のマテリアルへ設定する。

@@ -62,7 +62,8 @@ public:
 	// 描画処理
 	//===========================================//
 
-	void Draw(Material& material);
+	ID3D12Resource* GetVertexResource() const { return mesh_->GetVertexResource(); }
+	void Draw(Material& material, const D3D12_VERTEX_BUFFER_VIEW* vertices = nullptr);
 
 	//===========================================//
 	// Getter
