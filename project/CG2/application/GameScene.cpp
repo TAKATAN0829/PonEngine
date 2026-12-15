@@ -1,4 +1,5 @@
 #include "GameScene.h"
+#include "Animator.h"
 #include "TimeManager.h"
 #include "MeshRenderer.h"
 #include "WinApp.h"
@@ -52,6 +53,10 @@ void GameScene::Initialize(const SceneContext& context) {
 
 	// 設定
 	playerId_ = mesh->GetModelId();
+
+	// planeのルートノードを移動・回転・拡縮するサンプルを繰り返す。
+	auto* animator = player->AddComponent<Animator>();
+	animator->Play(LoadAnimationFile("resources", "plane-motion.gltf"));
 	player->GetTransform().SetScale({ 5.0f, 5.0f, 5.0f });
 
 	//==================//

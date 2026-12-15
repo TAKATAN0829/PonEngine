@@ -1,4 +1,5 @@
 #include "Object3d.h"
+#include "Animator.h"
 
 // C++
 #include <cassert>
@@ -122,15 +123,30 @@ void Object3d::CreateSpotLightData () {
 //=================================================================================================//
 // 更新処理
 
-void Object3d::Update (const Matrix4x4& viewProjectionMatrix) {
+void Object3d::Update (const Matrix4x4& viewProjectionMatrix, const Animator* animator) {
 
 	transform_.UpdateMatrix ();
 
 	Matrix4x4 worldMatrix = transform_.GetWorldMatrix ();
 
-	if (useRootNodeMatrix_) {
+	//===========================================//
+	// 骨格の更新
+	//===========================================//
 
-		worldMatrix = MathUtility::Multiply (model_->GetRootNode ().localMatrix, worldMatrix);
+	if (animator) {
+		animator->ApplyAnimation(skeleton_);
+	} else {
+		for (Joint& joint : skeleton_.joints) {
+			joint.transform = joint.initialTransform;
+		}
+	}
+	UpdateSkeleton(skeleton_);
+	if (model_->HasBones()) { skinCluster_.Update(skeleton_); }
+
+	// 通常モデルだけルート姿勢を合成する。ボーン付きモデルでは二重適用を避ける。
+	if (useRootNodeMatrix_ && !model_->HasBones()) {
+		const Joint& root = skeleton_.joints[skeleton_.root];
+		worldMatrix = MathUtility::Multiply(root.skeletonSpaceMatrix, worldMatrix);
 	}
 
 	Matrix4x4 worldViewProjectionMatrix = MathUtility::Multiply (worldMatrix, viewProjectionMatrix);
@@ -152,7 +168,7 @@ void Object3d::Draw () {
 	// BlendMode設定
 	//===========================================//
 
-	object3dPipeline_->SetBlendMode (blendMode_);
+	object3dPipeline_->SetBlendMode(blendMode_, model_->HasBones());
 
 	ID3D12GraphicsCommandList* commandList = object3dPipeline_->GetDxCommon ()->GetCommandList ();
 
@@ -176,6 +192,9 @@ void Object3d::Draw () {
 	// Model描画
 	//===========================================//
 
+	if (model_->HasBones()) {
+		skinCluster_.Bind(commandList, Object3dPipeline::kPaletteSlot);
+	}
 	model_->Draw(material_);
 }
 
@@ -186,6 +205,11 @@ void Object3d::Draw () {
 void Object3d::SetModel(Model* model) {
 	assert(model != nullptr);
 	model_ = model;
+	skeleton_ = CreateSkeleton(model_->GetRootNode());
+	skinCluster_ = {};
+	if (model_->HasBones()) {
+		skinCluster_.Initialize(object3dPipeline_->GetDxCommon()->GetDevice(), skeleton_, model_->GetModelData());
+	}
 
 	// ファイル由来のテクスチャ番号を、個体のマテリアルへ設定する。
 	material_.SetTextureIndex(model_->GetTextureIndex());

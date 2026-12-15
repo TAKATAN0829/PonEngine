@@ -15,11 +15,14 @@ using Microsoft::WRL::ComPtr;
 #include "EngineStructs.h"
 #include "LightStructs.h"
 #include "Model.h"
+#include "Skeleton.h"
+#include "SkinCluster.h"
 #include "Material.h"
 #include "Camera.h"
 #include "Transform.h"
 #include "BlendMode.h"
 
+class Animator;
 class Object3dPipeline;
 
 class Object3d {
@@ -35,7 +38,7 @@ public:
 	// 更新処理
 	//===========================================//
 
-	void Update (const Matrix4x4& viewProjectionMatrix);
+	void Update (const Matrix4x4& viewProjectionMatrix, const Animator* animator = nullptr);
 
 	//===========================================//
 	// 描画処理
@@ -106,6 +109,7 @@ public:
 	//===========================================//
 
 	void SetUseRootNodeMatrix (bool useRootNodeMatrix) { useRootNodeMatrix_ = useRootNodeMatrix; }
+	const Skeleton& GetSkeleton() const { return skeleton_; }
 
 	//===========================================//
 	// DirectionalLight設定
@@ -182,6 +186,9 @@ private:
 	//===========================================//
 
 	Model* model_ = nullptr;
+	// 共有モデルを使う場合も関節の再生姿勢は個体ごとに保持する。
+	Skeleton skeleton_{};
+	SkinCluster skinCluster_{};
 
 	//===========================================//
 	// 個体ごとのマテリアル

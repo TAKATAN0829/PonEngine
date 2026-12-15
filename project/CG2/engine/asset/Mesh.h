@@ -53,7 +53,7 @@ public:
 	// 初期化(頂点データ)
 	//===========================================//
 
-	void Initialize(DirectXCommon* dxCommon, const std::vector<VertexData>& vertices);
+	void Initialize(DirectXCommon* dxCommon, const std::vector<VertexData>& vertices, const std::vector<uint32_t>& indices);
 
 	//===========================================//
 	// 描画処理

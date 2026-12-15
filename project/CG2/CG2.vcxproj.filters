@@ -153,6 +153,10 @@
     <ClCompile Include="application\MyGame.cpp" />
     <ClCompile Include="application\SceneFactory.cpp" />
     <ClCompile Include="application\TitleScene.cpp" />
+    <ClCompile Include="engine\animation\Animation.cpp" />
+    <ClCompile Include="engine\animation\Skeleton.cpp" />
+    <ClCompile Include="engine\animation\SkinCluster.cpp" />
+    <ClCompile Include="engine\component\Animator.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="engine\audio\AudioSystem.h">
@@ -293,12 +297,19 @@
     <ClInclude Include="engine\scene\AbstractSceneFactory.h" />
     <ClInclude Include="application\SceneFactory.h" />
     <ClInclude Include="application\TitleScene.h" />
+    <ClInclude Include="engine\animation\Animation.h" />
+    <ClInclude Include="engine\animation\Skeleton.h" />
+    <ClInclude Include="engine\animation\SkinCluster.h" />
+    <ClInclude Include="engine\component\Animator.h" />
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
       <Filter>shaders</Filter>
     </FxCompile>
     <FxCompile Include="resources\shaders\Object3d.VS.hlsl">
+      <Filter>shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\SkinningObject3d.VS.hlsl">
       <Filter>shaders</Filter>
     </FxCompile>
     <FxCompile Include="resources\shaders\Particle.PS.hlsl">

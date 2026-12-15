@@ -1,0 +1,129 @@
+{
+  "asset": {
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "plane",
+      "rotation": [
+        0,
+        0,
+        1,
+        0
+      ]
+    }
+  ],
+  "animations": [
+    {
+      "name": "PlaneMotion",
+      "channels": [
+        {
+          "sampler": 0,
+          "target": {
+            "node": 0,
+            "path": "translation"
+          }
+        },
+        {
+          "sampler": 1,
+          "target": {
+            "node": 0,
+            "path": "rotation"
+          }
+        },
+        {
+          "sampler": 2,
+          "target": {
+            "node": 0,
+            "path": "scale"
+          }
+        }
+      ],
+      "samplers": [
+        {
+          "input": 0,
+          "output": 1,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 0,
+          "output": 2,
+          "interpolation": "LINEAR"
+        },
+        {
+          "input": 0,
+          "output": 3,
+          "interpolation": "LINEAR"
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 5,
+      "type": "SCALAR",
+      "min": [
+        0
+      ],
+      "max": [
+        4
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 5,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 5,
+      "type": "VEC4"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5126,
+      "count": 5,
+      "type": "VEC3"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 20
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 20,
+      "byteLength": 60
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 80,
+      "byteLength": 80
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 160,
+      "byteLength": 60
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 220,
+      "uri": "data:application/octet-stream;base64,AAAAAAAAgD8AAABAAABAQAAAgEAAAAAAAAAAAAAAAAAAAAC/AACAPgAAAAAAAAAAAAAAPwAAAAAAAAA/AACAPgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgD8AAAAAAAAAAAAAAADqRnc/7oOEPgAAAAAAAAAAAACAPwAAAAAAAAAAAAAAAOpGdz/ug4S+AAAAAAAAAAAAAIA/AAAAAAAAgD8AAIA/AACAP83MTD/NzEw/AACAPwAAgD8AAIA/AACAP83MTD/NzEw/AACAPwAAgD8AAIA/AACAPw=="
+    }
+  ]
+}

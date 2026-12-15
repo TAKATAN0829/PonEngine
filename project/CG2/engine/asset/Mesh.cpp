@@ -60,7 +60,7 @@ void Mesh::Initialize(DirectXCommon* dxCommon, MeshType meshType) {
 //=================================================================================================//
 // 初期化処理(頂点データ)
 
-void Mesh::Initialize(DirectXCommon* dxCommon, const std::vector<VertexData>& vertices) {
+void Mesh::Initialize(DirectXCommon* dxCommon, const std::vector<VertexData>& vertices, const std::vector<uint32_t>& indices) {
 
 	assert(dxCommon);
 
@@ -68,7 +68,7 @@ void Mesh::Initialize(DirectXCommon* dxCommon, const std::vector<VertexData>& ve
 
 	vertexCount_ = static_cast<uint32_t>(vertices.size());
 
-	indexCount_ = vertexCount_;
+	indexCount_ = static_cast<uint32_t>(indices.size());
 
 	CreateVertexResource();
 
@@ -76,10 +76,8 @@ void Mesh::Initialize(DirectXCommon* dxCommon, const std::vector<VertexData>& ve
 
 	std::memcpy(vertexData_, vertices.data(), sizeof(VertexData) * vertexCount_);
 
-	for (uint32_t index = 0; index < indexCount_; ++index) {
-
-		indexData_[index] = index;
-	}
+	// 同じ頂点を共有する三角形は、面ごとの頂点番号だけを転送する。
+	std::memcpy(indexData_, indices.data(), sizeof(uint32_t) * indexCount_);
 }
 //=================================================================================================//
 // 描画処理

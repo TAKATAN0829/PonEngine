@@ -34,7 +34,7 @@ void Model::Initialize(ModelCommon* modelCommon, const std::string& directoryPat
 
 	mesh_ = std::make_unique<Mesh>();
 
-	mesh_->Initialize(modelCommon_->GetDxCommon(), modelData_.vertices);
+	mesh_->Initialize(modelCommon_->GetDxCommon(), modelData_.vertices, modelData_.indices);
 
 	//===========================================//
 	// テクスチャ読み込み
@@ -83,7 +83,8 @@ Model::ModelData Model::LoadModelFile(const std::string& directoryPath, const st
 
 	std::string filePath = directoryPath + "/" + filename;
 
-	const aiScene* scene = importer.ReadFile(filePath.c_str(), aiProcess_FlipWindingOrder | aiProcess_FlipUVs);
+	const aiScene* scene = importer.ReadFile(filePath.c_str(),
+		aiProcess_Triangulate | aiProcess_FlipWindingOrder | aiProcess_FlipUVs);
 
 	assert(scene);
 	assert(scene->HasMeshes());
@@ -99,27 +100,51 @@ Model::ModelData Model::LoadModelFile(const std::string& directoryPath, const st
 		assert(mesh->HasNormals());
 		assert(mesh->HasTextureCoords(0));
 
-		for (uint32_t faceIndex = 0; faceIndex < mesh->mNumFaces; ++faceIndex) {
 
-			aiFace& face = mesh->mFaces[faceIndex];
+		//==============//
+		// 頂点の取得
 
-			assert(face.mNumIndices == 3);
+		// メッシュごとに頂点番号が0から始まるので、連結前の頂点数を覚えておく。
+		const auto baseVertex = static_cast<uint32_t>(modelData.vertices.size());
+		modelData.vertices.resize(modelData.vertices.size() + mesh->mNumVertices);
+		for (uint32_t i = 0; i < mesh->mNumVertices; ++i) {
+			const auto& position = mesh->mVertices[i];
+			const auto& normal = mesh->mNormals[i];
+			const auto& texcoord = mesh->mTextureCoords[0][i];
+			auto& vertex = modelData.vertices[baseVertex + i];
+			vertex.position = { -position.x, position.y, position.z, 1.0f };
+			vertex.normal = { -normal.x, normal.y, normal.z };
+			vertex.texcoord = { texcoord.x, texcoord.y };
+		}
 
-			for (uint32_t element = 0; element < face.mNumIndices; ++element) {
+		//==============//
+		// 三角形の頂点番号
 
-				uint32_t vertexIndex = face.mIndices[element];
+		for (uint32_t i = 0; i < mesh->mNumFaces; ++i) {
+			const aiFace& face = mesh->mFaces[i];
+			if (face.mNumIndices != 3) {
+				continue;
+			}
+			for (uint32_t element = 0; element < 3; ++element) {
+				modelData.indices.push_back(baseVertex + face.mIndices[element]);
+			}
+		}
 
-				aiVector3D& position = mesh->mVertices[vertexIndex];
-				aiVector3D& normal = mesh->mNormals[vertexIndex];
-				aiVector3D& texcoord = mesh->mTextureCoords[0][vertexIndex];
-
-				Mesh::VertexData vertex{};
-
-				vertex.position = { -position.x,position.y,position.z,1.0f };
-				vertex.normal = { -normal.x,normal.y,normal.z };
-				vertex.texcoord = { texcoord.x,texcoord.y };
-
-				modelData.vertices.push_back(vertex);
+		// Assimpの列ベクトル用行列を転置し、入力・出力の両方でX軸を反転する。
+		for (uint32_t b = 0; b < mesh->mNumBones; ++b) {
+			const aiBone& bone = *mesh->mBones[b];
+			auto& joint = modelData.skinClusterData[bone.mName.C_Str()];
+			for (unsigned row = 0; row < 4; ++row) {
+				for (unsigned col = 0; col < 4; ++col) {
+					float sign = (row == 0) != (col == 0) ? -1.f : 1.f;
+					joint.inverseBindPoseMatrix.m[row][col] = sign * bone.mOffsetMatrix[col][row];
+				}
+			}
+			for (uint32_t w = 0; w < bone.mNumWeights; ++w) {
+				const auto& weight = bone.mWeights[w];
+				if (weight.mVertexId < mesh->mNumVertices && weight.mWeight > 0.f) {
+					joint.vertexWeights.push_back({ weight.mWeight, baseVertex + weight.mVertexId });
+				}
 			}
 		}
 	}
@@ -158,19 +183,26 @@ Model::Node Model::ReadNode(aiNode* node) {
 
 	Node result;
 
-	aiMatrix4x4 aiLocalMatrix = node->mTransformation;
+	//===========================================//
+	// 初期姿勢の取得
+	//===========================================//
 
-	aiLocalMatrix.Transpose();
+	aiVector3D scale, translate;
+	aiQuaternion rotate;
+	node->mTransformation.Decompose(scale, rotate, translate);
 
-	for (uint32_t row = 0; row < 4; ++row) {
-
-		for (uint32_t column = 0; column < 4; ++column) {
-
-			result.localMatrix.m[row][column] = aiLocalMatrix[row][column];
-		}
-	}
+	// 頂点とキーフレームに合わせ、X軸を反転して左手座標系に揃える。
+	result.transform.scale = { scale.x, scale.y, scale.z };
+	result.transform.rotate = { rotate.x, -rotate.y, -rotate.z, rotate.w };
+	result.transform.translate = { -translate.x, translate.y, translate.z };
+	result.localMatrix = MathUtility::MakeAffineMatrix(
+		result.transform.scale, result.transform.rotate, result.transform.translate);
 
 	result.name = node->mName.C_Str();
+
+	//===========================================//
+	// 子ノードの読み込み
+	//===========================================//
 
 	result.children.resize(node->mNumChildren);
 

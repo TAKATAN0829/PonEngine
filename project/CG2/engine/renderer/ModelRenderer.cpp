@@ -1,4 +1,6 @@
 #include "ModelRenderer.h"
+#include "Animator.h"
+#include "GameObject.h"
 #include "ModelCollection.h"
 #include "ModelManager.h"
 #include "Object3dPipeline.h"
@@ -47,7 +49,8 @@ void ModelRenderer::Update(const std::vector<ModelInstance>& models, const Matri
 		object.SetUseRootNodeMatrix(model.data.useRootNodeMatrix);
 
 		// 行列の更新
-		object.Update(viewProjectionMatrix);
+		const Animator* animator = model.owner ? model.owner->GetComponent<Animator>() : nullptr;
+		object.Update(viewProjectionMatrix, animator);
 	}
 }
 

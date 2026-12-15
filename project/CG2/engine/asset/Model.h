@@ -1,6 +1,7 @@
 #pragma once
 
 // C++
+#include <map>
 #include <string>
 #include <vector>
 #include <memory>
@@ -21,6 +22,7 @@ public:
 	//===========================================//
 
 	struct Node {
+		QuaternionTransform transform{ { 1.f, 1.f, 1.f }, { 0.f, 0.f, 0.f, 1.f }, {} };
 		Matrix4x4 localMatrix = MathUtility::MakeIdentity4x4();
 		std::string name;
 		std::vector<Node> children;
@@ -30,8 +32,20 @@ public:
 	// モデルデータ
 	//===========================================//
 
+	struct VertexWeightData {
+		float weight;
+		uint32_t vertexIndex;
+	};
+
+	struct JointWeightData {
+		Matrix4x4 inverseBindPoseMatrix;
+		std::vector<VertexWeightData> vertexWeights;
+	};
+
 	struct ModelData {
 		std::vector<Mesh::VertexData> vertices;
+		std::vector<uint32_t> indices;
+		std::map<std::string, JointWeightData> skinClusterData;
 		MaterialData material;
 		Node rootNode;
 	};
@@ -55,6 +69,8 @@ public:
 	//===========================================//
 
 	uint32_t GetTextureIndex() const;
+	bool HasBones() const { return !modelData_.skinClusterData.empty(); }
+	const ModelData& GetModelData() const { return modelData_; }
 
 	const Node& GetRootNode () const { return modelData_.rootNode; }
 

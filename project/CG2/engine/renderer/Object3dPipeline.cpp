@@ -50,9 +50,9 @@ void Object3dPipeline::DrawSettingCommon() {
 //=================================================================================================//
 // BlendMode設定
 
-void Object3dPipeline::SetBlendMode(BlendMode blendMode) {
+void Object3dPipeline::SetBlendMode(BlendMode blendMode, bool skinned) {
 
-	dxCommon_->GetCommandList()->SetPipelineState(pipelineStates_[blendMode].Get());
+	dxCommon_->GetCommandList()->SetPipelineState((skinned ? skinStates_ : pipelineStates_)[blendMode].Get());
 }
 
 //=================================================================================================//
@@ -71,7 +71,11 @@ void Object3dPipeline::CreateRootSignature() {
 	descriptorRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
 	descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
-	D3D12_ROOT_PARAMETER rootParameters[7]{};
+	D3D12_ROOT_PARAMETER rootParameters[kPaletteSlot + 1]{};
+	// 頂点シェーダーのt0に行列パレットを直接バインドする。
+	rootParameters[kPaletteSlot].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV;
+	rootParameters[kPaletteSlot].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+	rootParameters[kPaletteSlot].Descriptor.ShaderRegister = 0;
 
 	rootParameters[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
 	rootParameters[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
@@ -140,6 +144,14 @@ void Object3dPipeline::CreateGraphicsPipeline() {
 	PipelineManager pipelineManager;
 
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc = pipelineManager.CreateInputLayout();
+	auto skinShader = shaderCompiler_->CompileShader(L"resources/shaders/SkinningObject3d.VS.hlsl", L"vs_6_0");
+	const auto* base = inputLayoutDesc.pInputElementDescs;
+	D3D12_INPUT_ELEMENT_DESC elements[] = {
+		base[0], base[1], base[2],
+		{ "WEIGHT", 0, DXGI_FORMAT_R32G32B32A32_FLOAT, 1, 0, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 },
+		{ "INDEX", 0, DXGI_FORMAT_R32G32B32A32_SINT, 1, 16, D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0 }
+	};
+	D3D12_INPUT_LAYOUT_DESC skinLayout{ elements, _countof(elements) };
 
 	D3D12_RASTERIZER_DESC rasterizerDesc = pipelineManager.CreateRasterizerState();
 
@@ -159,6 +171,10 @@ void Object3dPipeline::CreateGraphicsPipeline() {
 			depthStencilDesc,
 			vertexShaderBlob.Get(),
 			pixelShaderBlob.Get());
+
+		skinStates_[blendMode] = pipelineManager.CreateGraphicsPipelineState(
+			dxCommon_->GetDevice(), rootSignature_.Get(), skinLayout, blendDesc,
+			rasterizerDesc, depthStencilDesc, skinShader.Get(), pixelShaderBlob.Get());
 	}
 }
 

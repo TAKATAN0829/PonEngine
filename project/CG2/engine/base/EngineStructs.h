@@ -7,11 +7,23 @@
 #include "MathUtility.h"
 
 //=================================================================================================//
-// Transform情報
+// オイラー角で回転を指定するTransform
 
-struct TransformData {
+struct EulerTransform {
 	Vector3 scale;
 	Vector3 rotate;
+	Vector3 translate;
+};
+
+// 既存のカメラやGameObjectからは従来の型名でも参照できる。
+using TransformData = EulerTransform;
+
+//=================================================================================================//
+// モデルの初期姿勢とアニメーション補間で使うTransform
+
+struct QuaternionTransform {
+	Vector3 scale;
+	Quaternion rotate;
 	Vector3 translate;
 };
 

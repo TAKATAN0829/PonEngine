@@ -151,7 +151,7 @@ Matrix4x4 Sprite::MakeWorldMatrix () const {
 
 	Matrix4x4 affineMatrix = MathUtility::MakeAffineMatrix (
 		{ size_.x,size_.y,1.f },
-		{ 0.f,0.f,rotation_ },
+		Vector3{ 0.f,0.f,rotation_ },
 		{ position_.x,position_.y,0.f });
 
 	return MathUtility::Multiply (anchorMatrix, affineMatrix);

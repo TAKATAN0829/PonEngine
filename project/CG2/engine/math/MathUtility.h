@@ -294,6 +294,12 @@ public:
 		return srtMatrix;
 	}
 
+	// ノードの初期姿勢と再生姿勢を同じ順序で合成する。
+	static inline Matrix4x4 MakeAffineMatrix(const Vector3& scale, const Quaternion& rotate, const Vector3& translate) {
+		const Matrix4x4 sr = Multiply(MakeScaleMatrix(scale), MakeRotateMatrix(rotate));
+		return Multiply(sr, MakeTranslateMatrix(translate));
+	}
+
 	static inline Matrix4x4 MakePerspectiveFovMatrix(
 		float fovY,
 		float aspectRatio,
