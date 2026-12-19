@@ -49,7 +49,15 @@ public:
 
 	Mesh* GetMesh() const { return mesh_.get(); }
 
+	void PrepareGPU();
+	void PreDrawGPU();
+	enum class Pass { Initialize, Emit, Update };
+	void BeginGPUCompute(Pass pass);
+
 private:
+	ShaderCompiler* compiler_ = nullptr;
+	ComPtr<ID3D12RootSignature> computeRoot_;
+	ComPtr<ID3D12PipelineState> initialize_, emit_, update_, gpuDraw_;
 
 	//===========================================//
 	// DirectXCommon

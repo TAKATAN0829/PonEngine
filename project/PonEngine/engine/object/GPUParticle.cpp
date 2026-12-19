@@ -1,0 +1,164 @@
+#include "GPUParticle.h"
+#include "ParticleRenderer.h"
+#include "DirectXCommon.h"
+#include "ResourceManager.h"
+#include "SrvManager.h"
+#include "TextureManager.h"
+#include <cmath>
+#include <cstring>
+#include <stdexcept>
+
+namespace {
+	// GPUParticle.hlsli と同じ順序で配置する。
+	struct ParticleCS {
+		Vector3 translate;
+		Vector3 scale;
+		float lifeTime;
+		Vector3 velocity;
+		float currentTime;
+		Vector4 color;
+	};
+	struct PerView {
+		Matrix4x4 viewProjection;
+		Matrix4x4 billboardMatrix;
+	};
+	static_assert(sizeof(ParticleCS) == 60);
+	static_assert(sizeof(GPUParticle::EmitterSphere) == 32);
+
+	template<class T>
+	void Upload(ID3D12Resource* buffer, const T& data) {
+		static_assert(sizeof(T) <= 256);
+		void* mapped = nullptr;
+		if (FAILED(buffer->Map(0, nullptr, &mapped))) {
+			throw std::runtime_error("GPU particle upload failed");
+		}
+		std::memcpy(mapped, &data, sizeof(T));
+		buffer->Unmap(0, nullptr);
+	}
+}
+
+GPUParticle::GPUParticle(ParticleRenderer* renderer, const std::string& texture)
+	: renderer_(renderer) {
+	renderer_->PrepareGPU();
+	auto dx = renderer_->GetDxCommon();
+	auto device = dx->GetDevice();
+	auto srv = renderer_->GetSrvManager();
+	material_.Initialize(dx, srv);
+	material_.SetTextureIndex(TextureManager::GetInstance()->Load(texture));
+	viewBuffer_ = ResourceManager::CreateBufferResource(device, 256, "particleView");
+	emitterBuffer_ = ResourceManager::CreateBufferResource(device, 256, "particleEmitter");
+
+	D3D12_HEAP_PROPERTIES heap{};
+	heap.Type = D3D12_HEAP_TYPE_DEFAULT;
+	D3D12_RESOURCE_DESC desc{};
+	desc.Dimension = D3D12_RESOURCE_DIMENSION_BUFFER;
+	desc.Width = sizeof(ParticleCS) * kCapacity;
+	desc.Height = 1;
+	desc.DepthOrArraySize = 1;
+	desc.MipLevels = 1;
+	desc.SampleDesc.Count = 1;
+	desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
+	desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
+	if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
+		D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&particles_)))) {
+		throw std::runtime_error("GPU particle allocation failed");
+	}
+
+	desc.Width = sizeof(int32_t);
+	if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
+		D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&freeListIndex_)))) {
+		throw std::runtime_error("Particle counter allocation failed");
+	}
+	desc.Width = sizeof(uint32_t) * kCapacity;
+	if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
+		D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&freeList_)))) {
+		throw std::runtime_error("Particle free list allocation failed");
+	}
+
+	// 同じ粒子配列を計算時はUAV、描画時はSRVで参照する。
+	if (srv->IsFull()) { throw std::runtime_error("No particle SRV slot"); }
+	srvIndex_ = srv->Allocate();
+	if (srv->IsFull()) {
+		srv->Free(srvIndex_);
+		throw std::runtime_error("No particle UAV slot");
+	}
+	uavIndex_ = srv->Allocate();
+	srv->CreateSRVforStructuredBuffer(srvIndex_, particles_.Get(), kCapacity, sizeof(ParticleCS));
+	D3D12_UNORDERED_ACCESS_VIEW_DESC uav{};
+	uav.ViewDimension = D3D12_UAV_DIMENSION_BUFFER;
+	uav.Buffer.NumElements = kCapacity;
+	uav.Buffer.StructureByteStride = sizeof(ParticleCS);
+	device->CreateUnorderedAccessView(particles_.Get(), nullptr, &uav, srv->GetCPUDescriptorHandle(uavIndex_));
+}
+
+GPUParticle::~GPUParticle() {
+	renderer_->GetSrvManager()->Free(srvIndex_);
+	renderer_->GetSrvManager()->Free(uavIndex_);
+}
+
+void GPUParticle::Simulate(float deltaTime) {
+	if (deltaTime > 0.f) { elapsed_ += deltaTime; }
+}
+
+void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera) {
+	auto cmd = renderer_->GetDxCommon()->GetCommandList();
+	auto srv = renderer_->GetSrvManager();
+	D3D12_RESOURCE_BARRIER barrier{};
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	barrier.Transition.pResource = particles_.Get();
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+
+	if (!initialized_ || elapsed_ > 0.f) {
+		if (initialized_) { cmd->ResourceBarrier(1, &barrier); }
+		using Pass = ParticleRenderer::Pass;
+		auto dispatch = [&](Pass pass) {
+			renderer_->BeginGPUCompute(pass);
+			cmd->SetComputeRootDescriptorTable(0, srv->GetGPUDescriptorHandle(uavIndex_));
+			cmd->SetComputeRootConstantBufferView(1, emitterBuffer_->GetGPUVirtualAddress());
+			struct PerFrame { float time, deltaTime; };
+			PerFrame frame{ time_, elapsed_ };
+			cmd->SetComputeRoot32BitConstants(2, 2, &frame, 0);
+			cmd->SetComputeRootUnorderedAccessView(3, freeListIndex_->GetGPUVirtualAddress());
+			cmd->SetComputeRootUnorderedAccessView(4, freeList_->GetGPUVirtualAddress());
+			cmd->Dispatch(1, 1, 1);
+
+			// 次の処理が粒子、カウンター、空き番号を読む前に書き込みを完了させる。
+			D3D12_RESOURCE_BARRIER wait{};
+			wait.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
+			cmd->ResourceBarrier(1, &wait);
+		};
+		if (!initialized_) {
+			dispatch(Pass::Initialize);
+			initialized_ = true;
+		}
+		if (elapsed_ > 0.f) {
+			time_ += elapsed_;
+			emitter_.frequencyTime += elapsed_;
+			emitter_.emit = 0;
+			if (emitter_.frequencyTime >= emitter_.frequency) {
+				emitter_.emit = 1;
+				if (emitter_.frequency > 0.f) {
+					emitter_.frequencyTime = std::fmod(emitter_.frequencyTime, emitter_.frequency);
+				} else {
+					emitter_.frequencyTime = 0.f;
+				}
+			}
+			Upload(emitterBuffer_.Get(), emitter_);
+			if (emitter_.emit) { dispatch(Pass::Emit); }
+			dispatch(Pass::Update);
+			elapsed_ = 0.f;
+		}
+		std::swap(barrier.Transition.StateBefore, barrier.Transition.StateAfter);
+		cmd->ResourceBarrier(1, &barrier);
+	}
+
+	PerView view{ viewProjection, camera };
+	view.billboardMatrix.m[3][0] = view.billboardMatrix.m[3][1] = view.billboardMatrix.m[3][2] = 0.f;
+	Upload(viewBuffer_.Get(), view);
+	renderer_->PreDrawGPU();
+	material_.Bind();
+	srv->SetGraphicsRootDescriptorTable(1, srvIndex_);
+	cmd->SetGraphicsRootConstantBufferView(3, viewBuffer_->GetGPUVirtualAddress());
+	renderer_->GetMesh()->Draw(kCapacity);
+}

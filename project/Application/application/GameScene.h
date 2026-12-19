@@ -9,6 +9,7 @@
 #include "EngineStructs.h"
 #include "Camera.h"
 #include "Particle.h"
+#include "GPUParticle.h"
 #include "Object3dPipeline.h"
 #include "Sprite.h"
 #include "SpriteCommon.h"
@@ -98,6 +99,9 @@ private:
 	//===========================================//
 
 	std::unique_ptr<Particle> particle_;
+	std::unique_ptr<GPUParticle> gpuParticle_;
+	Matrix4x4 particleViewProjection_{}, particleCamera_{};
+	bool showGPU_ = true;
 	Vector4 color_;
 	BlendMode particleBlendMode_;
 	bool useBillboard_;

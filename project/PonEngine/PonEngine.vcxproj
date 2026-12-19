@@ -150,6 +150,7 @@
     <ClCompile Include="engine\asset\Mesh.cpp" />
     <ClCompile Include="engine\object\Object3d.cpp" />
     <ClCompile Include="engine\object\Particle.cpp" />
+    <ClCompile Include="engine\object\GPUParticle.cpp" />
     <ClCompile Include="engine\dx12\PipelineManager.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
     </ClCompile>
@@ -210,6 +211,7 @@
     <ClInclude Include="engine\asset\Mesh.h" />
     <ClInclude Include="engine\object\Object3d.h" />
     <ClInclude Include="engine\object\Particle.h" />
+    <ClInclude Include="engine\object\GPUParticle.h" />
     <ClInclude Include="engine\dx12\BlendMode.h" />
     <ClInclude Include="engine\dx12\PipelineManager.h" />
     <ClInclude Include="engine\dx12\ResourceManager.h" />

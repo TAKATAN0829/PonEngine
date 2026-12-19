@@ -16,17 +16,29 @@
     <ClCompile Include="application\GameScene.cpp">
       <Filter>application</Filter>
     </ClCompile>
-    <ClCompile Include="application\MyGame.cpp" />
-    <ClCompile Include="application\SceneFactory.cpp" />
-    <ClCompile Include="application\TitleScene.cpp" />
+    <ClCompile Include="application\MyGame.cpp">
+      <Filter>application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\SceneFactory.cpp">
+      <Filter>application</Filter>
+    </ClCompile>
+    <ClCompile Include="application\TitleScene.cpp">
+      <Filter>application</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="application\GameScene.h">
       <Filter>application</Filter>
     </ClInclude>
-    <ClInclude Include="application\MyGame.h" />
-    <ClInclude Include="application\SceneFactory.h" />
-    <ClInclude Include="application\TitleScene.h" />
+    <ClInclude Include="application\MyGame.h">
+      <Filter>application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\SceneFactory.h">
+      <Filter>application</Filter>
+    </ClInclude>
+    <ClInclude Include="application\TitleScene.h">
+      <Filter>application</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
@@ -44,9 +56,27 @@
     <FxCompile Include="resources\shaders\Particle.VS.hlsl">
       <Filter>shaders</Filter>
     </FxCompile>
-    <FxCompile Include="resources\shaders\Sprite.PS.hlsl" />
-    <FxCompile Include="resources\shaders\Sprite.VS.hlsl" />
-    <FxCompile Include="resources\shaders\Skinning.CS.hlsl" />
+    <FxCompile Include="resources\shaders\GPUParticle.VS.hlsl">
+      <Filter>shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\InitializeParticle.CS.hlsl">
+      <Filter>shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\EmitParticle.CS.hlsl">
+      <Filter>shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\UpdateParticle.CS.hlsl">
+      <Filter>shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\Sprite.PS.hlsl">
+      <Filter>shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\Sprite.VS.hlsl">
+      <Filter>shaders</Filter>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\Skinning.CS.hlsl">
+      <Filter>shaders</Filter>
+    </FxCompile>
   </ItemGroup>
   <ItemGroup>
     <None Include="resources\shaders\Object3d.hlsli">
@@ -55,6 +85,11 @@
     <None Include="resources\shaders\Particle.hlsli">
       <Filter>shaders</Filter>
     </None>
-    <None Include="resources\shaders\Sprite.hlsli" />
+    <None Include="resources\shaders\GPUParticle.hlsli">
+      <Filter>shaders</Filter>
+    </None>
+    <None Include="resources\shaders\Sprite.hlsli">
+      <Filter>shaders</Filter>
+    </None>
   </ItemGroup>
   </Project>

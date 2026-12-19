@@ -1,0 +1,15 @@
+static const int kMaxParticles = 1024;
+struct Particle
+{
+    float3 translate;
+    float3 scale;
+    float lifeTime;
+    float3 velocity;
+    float currentTime;
+    float4 color;
+};
+struct PerFrame
+{
+    float time;
+    float deltaTime;
+};

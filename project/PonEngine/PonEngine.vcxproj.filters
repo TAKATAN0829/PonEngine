@@ -35,6 +35,18 @@
     <Filter Include="engine\utility">
       <UniqueIdentifier>{f10e7ad5-9853-4141-b8d6-a50952a9e2c5}</UniqueIdentifier>
     </Filter>
+    <Filter Include="engine\animation">
+      <UniqueIdentifier>{879bc2a5-85a5-4a44-a517-181866a4af8b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\component">
+      <UniqueIdentifier>{a886fe58-f220-438c-bf1c-099e90f50272}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\gameobject">
+      <UniqueIdentifier>{1fa6edba-70b1-450f-9adc-44f65770742b}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="engine\physics">
+      <UniqueIdentifier>{a2519877-3b18-4224-a037-a4540a098800}</UniqueIdentifier>
+    </Filter>
     <ClCompile Include="engine\audio\AudioSystem.cpp">
       <Filter>engine\audio</Filter>
     </ClCompile>
@@ -65,12 +77,24 @@
     <ClCompile Include="engine\base\WinApp.cpp">
       <Filter>engine\base</Filter>
     </ClCompile>
-    <ClCompile Include="engine\core\Framework.cpp" />
-    <ClCompile Include="engine\core\TimeManager.cpp" />
-    <ClCompile Include="engine\gameobject\GameObject.cpp" />
-    <ClCompile Include="engine\gameobject\GameObjectManager.cpp" />
-    <ClCompile Include="engine\physics\PhysicsWorld.cpp" />
-    <ClCompile Include="engine\component\MeshRenderer.cpp" />
+    <ClCompile Include="engine\core\Framework.cpp">
+      <Filter>engine\core</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\core\TimeManager.cpp">
+      <Filter>engine\core</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\gameobject\GameObject.cpp">
+      <Filter>engine\gameobject</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\gameobject\GameObjectManager.cpp">
+      <Filter>engine\gameobject</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\physics\PhysicsWorld.cpp">
+      <Filter>engine\physics</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\component\MeshRenderer.cpp">
+      <Filter>engine\component</Filter>
+    </ClCompile>
     <ClCompile Include="engine\core\Engine.cpp">
       <Filter>engine\core</Filter>
     </ClCompile>
@@ -84,6 +108,9 @@
       <Filter>engine\object</Filter>
     </ClCompile>
     <ClCompile Include="engine\object\Particle.cpp">
+      <Filter>engine\object</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\object\GPUParticle.cpp">
       <Filter>engine\object</Filter>
     </ClCompile>
     <ClCompile Include="engine\dx12\PipelineManager.cpp">
@@ -116,8 +143,12 @@
     <ClCompile Include="engine\renderer\ParticleRenderer.cpp">
       <Filter>engine\renderer</Filter>
     </ClCompile>
-    <ClCompile Include="engine\math\Random.cpp" />
-    <ClCompile Include="engine\math\MathUtility.cpp" />
+    <ClCompile Include="engine\math\Random.cpp">
+      <Filter>engine\math</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\math\MathUtility.cpp">
+      <Filter>engine\math</Filter>
+    </ClCompile>
     <ClCompile Include="engine\dx12\SrvManager.cpp">
       <Filter>engine\dx12</Filter>
     </ClCompile>
@@ -130,13 +161,27 @@
     <ClCompile Include="engine\asset\ModelManager.cpp">
       <Filter>engine\asset</Filter>
     </ClCompile>
-    <ClCompile Include="engine\scene\ModelCollection.cpp" />
-    <ClCompile Include="engine\renderer\ModelRenderer.cpp" />
-    <ClCompile Include="engine\renderer\RendererTexture.cpp" />
-    <ClCompile Include="engine\animation\Animation.cpp" />
-    <ClCompile Include="engine\animation\Skeleton.cpp" />
-    <ClCompile Include="engine\animation\SkinCluster.cpp" />
-    <ClCompile Include="engine\component\Animator.cpp" />
+    <ClCompile Include="engine\scene\ModelCollection.cpp">
+      <Filter>engine\scene</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\renderer\ModelRenderer.cpp">
+      <Filter>engine\renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\renderer\RendererTexture.cpp">
+      <Filter>engine\renderer</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\animation\Animation.cpp">
+      <Filter>engine\animation</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\animation\Skeleton.cpp">
+      <Filter>engine\animation</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\animation\SkinCluster.cpp">
+      <Filter>engine\animation</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\component\Animator.cpp">
+      <Filter>engine\component</Filter>
+    </ClCompile>
     <ClInclude Include="engine\audio\AudioSystem.h">
       <Filter>engine\audio</Filter>
     </ClInclude>
@@ -167,15 +212,33 @@
     <ClInclude Include="engine\base\WinApp.h">
       <Filter>engine\base</Filter>
     </ClInclude>
-    <ClInclude Include="engine\core\Framework.h" />
-    <ClInclude Include="engine\core\TimeManager.h" />
-    <ClInclude Include="engine\gameobject\GameObject.h" />
-    <ClInclude Include="engine\gameobject\GameObjectManager.h" />
-    <ClInclude Include="engine\physics\PhysicsWorld.h" />
-    <ClInclude Include="engine\component\Collider.h" />
-    <ClInclude Include="engine\component\Rigidbody.h" />
-    <ClInclude Include="engine\component\MeshRenderer.h" />
-    <ClInclude Include="engine\component\Component.h" />
+    <ClInclude Include="engine\core\Framework.h">
+      <Filter>engine\core</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\core\TimeManager.h">
+      <Filter>engine\core</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\gameobject\GameObject.h">
+      <Filter>engine\gameobject</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\gameobject\GameObjectManager.h">
+      <Filter>engine\gameobject</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\physics\PhysicsWorld.h">
+      <Filter>engine\physics</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\component\Collider.h">
+      <Filter>engine\component</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\component\Rigidbody.h">
+      <Filter>engine\component</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\component\MeshRenderer.h">
+      <Filter>engine\component</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\component\Component.h">
+      <Filter>engine\component</Filter>
+    </ClInclude>
     <ClInclude Include="engine\core\Engine.h">
       <Filter>engine\core</Filter>
     </ClInclude>
@@ -195,6 +258,9 @@
       <Filter>engine\object</Filter>
     </ClInclude>
     <ClInclude Include="engine\object\Particle.h">
+      <Filter>engine\object</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\object\GPUParticle.h">
       <Filter>engine\object</Filter>
     </ClInclude>
     <ClInclude Include="engine\dx12\BlendMode.h">
@@ -251,8 +317,12 @@
     <ClInclude Include="engine\renderer\ParticleRenderer.h">
       <Filter>engine\renderer</Filter>
     </ClInclude>
-    <ClInclude Include="engine\math\Random.h" />
-    <ClInclude Include="engine\math\Geometry.h" />
+    <ClInclude Include="engine\math\Random.h">
+      <Filter>engine\math</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\math\Geometry.h">
+      <Filter>engine\math</Filter>
+    </ClInclude>
     <ClInclude Include="engine\dx12\SrvManager.h">
       <Filter>engine\dx12</Filter>
     </ClInclude>
@@ -265,14 +335,30 @@
     <ClInclude Include="engine\asset\ModelManager.h">
       <Filter>engine\asset</Filter>
     </ClInclude>
-    <ClInclude Include="engine\scene\ModelCollection.h" />
-    <ClInclude Include="engine\renderer\ModelRenderer.h" />
-    <ClInclude Include="engine\renderer\RendererTexture.h" />
-    <ClInclude Include="engine\scene\AbstractSceneFactory.h" />
-    <ClInclude Include="engine\animation\Animation.h" />
-    <ClInclude Include="engine\animation\Skeleton.h" />
-    <ClInclude Include="engine\animation\SkinCluster.h" />
-    <ClInclude Include="engine\component\Animator.h" />
+    <ClInclude Include="engine\scene\ModelCollection.h">
+      <Filter>engine\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\renderer\ModelRenderer.h">
+      <Filter>engine\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\renderer\RendererTexture.h">
+      <Filter>engine\renderer</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\scene\AbstractSceneFactory.h">
+      <Filter>engine\scene</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\animation\Animation.h">
+      <Filter>engine\animation</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\animation\Skeleton.h">
+      <Filter>engine\animation</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\animation\SkinCluster.h">
+      <Filter>engine\animation</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\component\Animator.h">
+      <Filter>engine\component</Filter>
+    </ClInclude>
     <ClCompile Include="engine\scene\SceneFile.cpp">
       <Filter>engine\scene</Filter>
     </ClCompile>

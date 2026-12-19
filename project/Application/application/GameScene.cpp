@@ -82,6 +82,7 @@ void GameScene::Initialize(const SceneContext& context) {
 	// 生成
 	particle_ = std::make_unique<Particle>();
 	particle_->Initialize(context.particleRenderer);
+	gpuParticle_ = std::make_unique<GPUParticle>(context.particleRenderer, "resources/circle.png");
 	particle_->SetTexture("resources/circle.png");
 
 	//===========================================//
@@ -158,6 +159,7 @@ void GameScene::Update(Input* input, bool isPlaying, const Matrix4x4* viewProjec
 		// 加速度の設定を、このフレームのシミュレーションへ反映する。
 		particle_->SetUseAccelerationField(useAccelerationField_);
 		particle_->Simulate(timeManager_->GetDeltaTime());
+		if (showGPU_) { gpuParticle_->Simulate(timeManager_->GetDeltaTime()); }
 	}
 
 	//===========================================//
@@ -192,6 +194,7 @@ void GameScene::Draw() {
 	//===========================================//
 
 	particle_->Draw();
+	if (showGPU_) { gpuParticle_->Draw(particleViewProjection_, particleCamera_); }
 
 	//===========================================//
 	// Sprite描画
@@ -219,6 +222,7 @@ void GameScene::Finalize() {
 
 	particle_->Finalize();
 	particle_.reset();
+	gpuParticle_.reset();
 
 	//===========================================//
 	// Sprite解放
@@ -287,6 +291,8 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	particle_->SetUseBillboard(useBillboard_);
 	particle_->SetUseAccelerationField(useAccelerationField_);
 	particle_->Update(viewProjectionMatrix, cameraMatrix);
+	particleViewProjection_ = viewProjectionMatrix;
+	particleCamera_ = cameraMatrix;
 
 	//===========================================//
 	// Sprite更新
@@ -317,6 +323,17 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	ImGui::Text("Game Time: %.2f s", timeManager_->GetTotalTime());
 	ImGui::Separator();
 
+	ImGui::Checkbox("GPU Particles", &showGPU_);
+	auto& emitter = gpuParticle_->GetEmitter();
+	ImGui::DragFloat3("GPU Position", &emitter.translate.x, 0.05f);
+	ImGui::SliderFloat("GPU Radius", &emitter.radius, 0.f, 10.f);
+	ImGui::SliderFloat("GPU Interval (s)", &emitter.frequency, 0.01f, 2.f);
+	int count = static_cast<int>(emitter.count);
+	if (ImGui::SliderInt("GPU Count", &count, 0, 1024, "%d", ImGuiSliderFlags_AlwaysClamp)) {
+		emitter.count = static_cast<uint32_t>(count);
+	}
+	ImGui::Separator();
+	ImGui::TextUnformatted("CPU Particles");
 	ImGui::ColorEdit4("color", &color_.x);
 
 	// ブレンド設定
