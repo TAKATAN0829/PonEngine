@@ -18,6 +18,10 @@ public:
 	// 描画処理
 	//===========================================//
 
+#ifdef USE_IMGUI
+	void DrawImGui() override;
+#endif
+
 	void Draw() override;
 
 	//===========================================//

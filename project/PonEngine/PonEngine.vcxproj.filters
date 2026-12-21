@@ -74,6 +74,9 @@
     <ClCompile Include="engine\base\LogSystem.cpp">
       <Filter>engine\base</Filter>
     </ClCompile>
+    <ClCompile Include="engine\base\LightStructs.cpp">
+      <Filter>engine\base</Filter>
+    </ClCompile>
     <ClCompile Include="engine\utility\StringUtility.cpp">
       <Filter>engine\utility</Filter>
     </ClCompile>
@@ -96,6 +99,9 @@
       <Filter>engine\physics</Filter>
     </ClCompile>
     <ClCompile Include="engine\component\MeshRenderer.cpp">
+      <Filter>engine\component</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\component\PhysicsInspector.cpp">
       <Filter>engine\component</Filter>
     </ClCompile>
     <ClCompile Include="engine\core\Engine.cpp">

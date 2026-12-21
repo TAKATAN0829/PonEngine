@@ -93,7 +93,6 @@ private:
 	// メインモデル
 
 	ModelId playerId_;
-	int modelIndex_; // モデルを切り替えるための番号
 
 	//===========================================//
 	// Particle
@@ -102,28 +101,18 @@ private:
 	std::unique_ptr<Particle> particle_;
 	std::unique_ptr<GPUParticle> gpuParticle_;
 	Matrix4x4 particleViewProjection_{}, particleCamera_{};
-	bool showGPU_ = true;
-	Vector4 color_;
-	BlendMode particleBlendMode_;
-	bool useBillboard_;
-	bool useAccelerationField_;
 
 	//===========================================//
 	// Sprite
 	//===========================================//
 	SpritePipeline* spritePipeline_;
 	std::unique_ptr<Sprite> sprite_;
-	Vector2 spritePosition_;
-	float spriteRotation_;
-	Vector2 spriteSize_;
 
 	//===========================================//
 	// 平行光源
 	//===========================================//
 
-	Vector4 lightColor_;
-	Vector3 lightDirection_;
-	float lightIntensity_;
+	DirectionalLight directionalLight_{};
 
 	//===========================================//
 	// 点光源

@@ -5,6 +5,22 @@
 #include <cmath>
 #include <utility>
 
+#ifdef USE_IMGUI
+#include "imgui/imgui.h"
+
+void Animator::DrawImGui() {
+	if (ImGui::TreeNode("Animator")) {
+		if (animation_.duration > 0.0f) {
+			ImGui::Checkbox("Loop", &loop_);
+			ImGui::SliderFloat("Time (s)", &time_, 0.0f, animation_.duration);
+		} else {
+			ImGui::TextUnformatted("No animation");
+		}
+		ImGui::TreePop();
+	}
+}
+#endif
+
 //=================================================================================================//
 // 再生・停止処理
 
@@ -32,7 +48,11 @@ void Animator::Update(float deltaTime) {
 
 	// ループ時は終端を超えた分を次の周回へ持ち越す。単発再生では最終姿勢を保つ。
 	time_ += deltaTime;
-	time_ = loop_ ? std::fmod(time_, duration) : std::min(time_, duration);
+	if (loop_) {
+		time_ = std::fmod(time_, duration);
+	} else {
+		time_ = std::min(time_, duration);
+	}
 }
 
 //=================================================================================================//

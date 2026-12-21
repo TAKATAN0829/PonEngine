@@ -22,6 +22,8 @@ class SpritePipeline;
 
 class Sprite {
 public:
+	void DrawImGui();
+
 
 	//===========================================//
 	// 初期化処理

@@ -24,6 +24,8 @@ class ParticleRenderer;
 
 class Particle {
 public:
+	void DrawImGui();
+
 
 	//===========================================//
 	// 最大インスタンス数

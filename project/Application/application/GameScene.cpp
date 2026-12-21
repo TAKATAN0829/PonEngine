@@ -6,7 +6,7 @@
 #include "ModelManager.h"
 
 #ifdef USE_IMGUI
-#include "imgui/imgui.h"
+#include "PlayerModelInspector.h"
 
 #endif
 
@@ -45,15 +45,15 @@ void GameScene::Initialize(const SceneContext& context) {
 	//==================//
 	// メインモデル
 
-	// 設定
-	modelIndex_ = 0;
-
 	// 生成
 	GameObject* player = gameObjectManager_.Create("Player");
 	auto* mesh = player->AddComponent<MeshRenderer>(modelCollection_, "human/walk.gltf");
 
 	// 設定
 	playerId_ = mesh->GetModelId();
+#ifdef USE_IMGUI
+	player->AddComponent<PlayerModelInspector>(modelCollection_);
+#endif
 
 	// 人物モデルに収録された歩行を繰り返す。
 	auto* animator = player->AddComponent<Animator>();
@@ -74,15 +74,11 @@ void GameScene::Initialize(const SceneContext& context) {
 	// Particle初期化
 	//===========================================//
 
-	// 設定
-	color_ = { 1.0f,1.0f,1.0f,1.0f };
-	particleBlendMode_ = kBlendModeAdd;
-	useBillboard_ = true;
-	useAccelerationField_ = false;
-
 	// 生成
 	particle_ = std::make_unique<Particle>();
 	particle_->Initialize(context.particleRenderer);
+	particle_->SetColor({ 1.0f, 1.0f, 1.0f, 1.0f });
+	particle_->SetBlendMode(kBlendModeAdd);
 	gpuParticle_ = std::make_unique<GPUParticle>(context.particleRenderer, "resources/circle.png");
 	particle_->SetTexture("resources/circle.png");
 
@@ -90,25 +86,22 @@ void GameScene::Initialize(const SceneContext& context) {
 	// Sprite初期化
 	//===========================================//
 
-	// 設定
-	spritePosition_ = { 100.f,100.f };
-	spriteRotation_ = 0.f;
-	spriteSize_ = { 256.f,256.f };
-
 	// 描画機能の取得
 	spritePipeline_ = context.spritePipeline;
 
 	// 生成
 	sprite_ = std::make_unique<Sprite>();
 	sprite_->Initialize(spritePipeline_, "resources/uvChecker.png");
+	sprite_->SetPosition({ 100.f, 100.f });
+	sprite_->SetSize({ 256.f, 256.f });
 
 	//===========================================//
 	// 平行光源初期化
 	//===========================================//
 
-	lightColor_ = { 1.0f,1.0f,1.0f,1.0f };
-	lightDirection_ = { 0.0f,-1.0f,0.0f };
-	lightIntensity_ = 1.0f;
+	directionalLight_.color = { 1.0f,1.0f,1.0f,1.0f };
+	directionalLight_.direction = { 0.0f,-1.0f,0.0f };
+	directionalLight_.intensity = 1.0f;
 
 	//===========================================//
 	// 点光源初期化
@@ -155,18 +148,31 @@ void GameScene::Update(Input* input, bool isPlaying, const Matrix4x4* viewProjec
 	// 再生中だけ時間を進める
 	//===========================================//
 
-	gameObjectManager_.Update(isPlaying ? timeManager_->GetDeltaTime() : 0.0f);
+	float deltaTime = 0.0f;
 	if (isPlaying) {
-		// 加速度の設定を、このフレームのシミュレーションへ反映する。
-		particle_->SetUseAccelerationField(useAccelerationField_);
-		particle_->Simulate(timeManager_->GetDeltaTime());
-		if (showGPU_) { gpuParticle_->Simulate(timeManager_->GetDeltaTime()); }
+		deltaTime = timeManager_->GetDeltaTime();
+	}
+	// 各インスタンスが自分の設定を編集し、このフレームの更新に反映する。
+	gameObjectManager_.DrawImGui();
+	
+	timeManager_->DrawImGui();
+	gpuParticle_->DrawImGui();
+	particle_->DrawImGui();
+	directionalLight_.DrawImGui();
+	pointLight_.DrawImGui();
+	spotLight_.DrawImGui();
+	sprite_->DrawImGui();
+	
+	gameObjectManager_.Update(deltaTime);
+
+	if (isPlaying) {
+		particle_->Simulate(deltaTime);
+		if (gpuParticle_->IsEnabled()) { gpuParticle_->Simulate(deltaTime); }
 	}
 
 	//===========================================//
 	// 描画に使用するカメラの選択
 	//===========================================//
-
 
 	if (!isPlaying && viewProjectionMatrix != nullptr && cameraMatrix != nullptr) {
 		UpdateObject(*viewProjectionMatrix, *cameraMatrix);
@@ -195,7 +201,7 @@ void GameScene::Draw() {
 	//===========================================//
 
 	particle_->Draw();
-	if (showGPU_) { gpuParticle_->Draw(particleViewProjection_, particleCamera_); }
+	if (gpuParticle_->IsEnabled()) { gpuParticle_->Draw(particleViewProjection_, particleCamera_); }
 
 	//===========================================//
 	// Sprite描画
@@ -280,8 +286,9 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	if (player != nullptr) {
 		playerObject = player->object.get();
 	}
+
 	if (playerObject != nullptr) {
-		playerObject->SetDirectionalLight(lightColor_, lightDirection_, lightIntensity_);
+		playerObject->SetDirectionalLight(directionalLight_.color, directionalLight_.direction, directionalLight_.intensity);
 		playerObject->SetPointLight(pointLight_);
 		spotLight_.direction = MathUtility::Normalize(spotLight_.direction);
 		playerObject->SetSpotLight(spotLight_);
@@ -291,10 +298,6 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	// Particle更新
 	//===========================================//
 
-	particle_->SetColor(color_);
-	particle_->SetBlendMode(particleBlendMode_);
-	particle_->SetUseBillboard(useBillboard_);
-	particle_->SetUseAccelerationField(useAccelerationField_);
 	particle_->Update(viewProjectionMatrix, cameraMatrix);
 	particleViewProjection_ = viewProjectionMatrix;
 	particleCamera_ = cameraMatrix;
@@ -303,146 +306,7 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	// Sprite更新
 	//===========================================//
 
-	sprite_->SetPosition(spritePosition_);
-	sprite_->SetRotation(spriteRotation_);
-	sprite_->SetSize(spriteSize_);
 	sprite_->Update();
-
-#ifdef USE_IMGUI
-
-	//===========================================//
-	// Particle設定UI
-	//===========================================//
-
-	ImGui::Begin("Settings");
-
-	bool isPaused = timeManager_->IsPaused();
-	if (ImGui::Checkbox("Pause", &isPaused)) {
-		timeManager_->SetPaused(isPaused);
-	}
-
-	float timeScale = timeManager_->GetTimeScale();
-	if (ImGui::SliderFloat("Time Scale", &timeScale, 0.0f, 2.0f, "%.2fx", ImGuiSliderFlags_AlwaysClamp)) {
-		timeManager_->SetTimeScale(timeScale);
-	}
-	ImGui::Text("Game Time: %.2f s", timeManager_->GetTotalTime());
-	ImGui::Separator();
-
-	ImGui::Checkbox("GPU Particles", &showGPU_);
-	auto& emitter = gpuParticle_->GetEmitter();
-	ImGui::DragFloat3("GPU Position", &emitter.translate.x, 0.05f);
-	ImGui::SliderFloat("GPU Radius", &emitter.radius, 0.f, 10.f);
-	ImGui::SliderFloat("GPU Interval (s)", &emitter.frequency, 0.01f, 2.f);
-	int count = static_cast<int>(emitter.count);
-	if (ImGui::SliderInt("GPU Count", &count, 0, 1024, "%d", ImGuiSliderFlags_AlwaysClamp)) {
-		emitter.count = static_cast<uint32_t>(count);
-	}
-	ImGui::Separator();
-	ImGui::TextUnformatted("CPU Particles");
-	ImGui::ColorEdit4("color", &color_.x);
-
-	// ブレンド設定
-	static const char* kBlendModeNames[kCountOfBlendMode] = {
-		"kBlendModeNone",
-		"kBlendModeNormal",
-		"kBlendModeAdd",
-		"kBlendModeSubtract",
-		"kBlendModeMultiply",
-		"kBlendModeScreen",
-		"kBlendModeLighten",
-		"kBlendModeDarken",
-		"kBlendModeInvert",
-	};
-	int blendMode = static_cast<int>(particleBlendMode_);
-	if (ImGui::Combo("Blend", &blendMode, kBlendModeNames, kCountOfBlendMode)) {
-		particleBlendMode_ = static_cast<BlendMode>(blendMode);
-	}
-
-	// 発生設定
-	ImGui::Checkbox("useBillboard", &useBillboard_);
-	ImGui::Checkbox("useAccelerationField", &useAccelerationField_);
-	ImGui::DragFloat3("EmitterTranslate", &particle_->GetEmitterTransform().translate.x, 0.01f, -100.0f, 100.0f);
-
-	// パーティクル追加
-	if (ImGui::Button("Add Particle")) {
-		particle_->AddParticles();
-	}
-	ImGui::End();
-
-	//===========================================//
-	// メインモデル設定UI
-	//===========================================//
-
-	ImGui::Begin("Model Asset");
-	static const char* kModelNames[] = { "human/walk.gltf", "human/sneakWalk.gltf", "plane.gltf", "axis.obj" };
-	if (ImGui::Combo("ModelData", &modelIndex_, kModelNames, IM_ARRAYSIZE(kModelNames))) {
-		if (player != nullptr && playerObject != nullptr) {
-			const std::string file = kModelNames[modelIndex_];
-			const bool isPlane = file == "plane.gltf";
-			modelCollection_.SetModelFiles(playerId_, file, isPlane ? "resources/uvChecker.png" : "");
-			if (auto* animator = player->owner ? player->owner->GetComponent<Animator>() : nullptr) {
-				if (file == "axis.obj") {
-					animator->Stop();
-				} else {
-					animator->Play(LoadAnimationFile("resources", isPlane ? "plane-motion.gltf" : file));
-				}
-			}
-			playerObject = player->object.get();
-		}
-	}
-	if (player != nullptr) {
-		ImGui::Checkbox("UseRootNodeMatrix", &player->data.useRootNodeMatrix);
-	}
-	ImGui::End();
-
-	//===========================================//
-	// 平行光源設定UI
-	//===========================================//
-
-	ImGui::Begin("DirectionalLight");
-	ImGui::ColorEdit4("Color", &lightColor_.x);
-	ImGui::SliderFloat3("Direction", &lightDirection_.x, -1.0f, 1.0f);
-	ImGui::DragFloat("Intensity", &lightIntensity_, 0.01f, 0.0f, 10.0f);
-	ImGui::End();
-
-	//===========================================//
-	// 点光源設定UI
-	//===========================================//
-
-	ImGui::Begin("PointLight");
-	ImGui::ColorEdit4("Color", &pointLight_.color.x);
-	ImGui::DragFloat3("Position", &pointLight_.position.x, 0.1f);
-	ImGui::DragFloat("Intensity", &pointLight_.intensity, 0.01f, 0.0f, 10.0f);
-	ImGui::DragFloat("Radius", &pointLight_.radius, 0.1f, 0.01f, 100.0f);
-	ImGui::DragFloat("Decay", &pointLight_.decay, 0.01f, 0.0f, 10.0f);
-	ImGui::End();
-
-	//===========================================//
-	// スポットライト設定UI
-	//===========================================//
-
-	ImGui::Begin("SpotLight");
-	ImGui::ColorEdit4("Color", &spotLight_.color.x);
-	ImGui::DragFloat3("Position", &spotLight_.position.x, 0.1f);
-	ImGui::DragFloat("Intensity", &spotLight_.intensity, 0.01f, 0.0f, 10.0f);
-	ImGui::SliderFloat3("Direction", &spotLight_.direction.x, -1.0f, 1.0f);
-	ImGui::DragFloat("Distance", &spotLight_.distance, 0.1f, 0.01f, 100.0f);
-	ImGui::DragFloat("Decay", &spotLight_.decay, 0.01f, 0.0f, 10.0f);
-	ImGui::SliderFloat("CosAngle", &spotLight_.cosAngle, 0.0f, 1.0f);
-	ImGui::SliderFloat("CosFalloffStart", &spotLight_.cosFalloffStart, 0.0f, 1.0f);
-	ImGui::End();
-
-	//===========================================//
-	// Sprite設定UI
-	//===========================================//
-
-	ImGui::Begin("Sprite");
-	ImGui::SliderFloat2("Position", &spritePosition_.x, 0.f, static_cast<float>(WinApp::kClientWidth));
-	ImGui::SliderAngle("Rotation", &spriteRotation_);
-	ImGui::SliderFloat2("Size", &spriteSize_.x, 0.f, 512.f);
-	ImGui::End();
-
-#endif
 
 	// 全モデルのデータ反映と行列更新。UIで変更した設定も反映する。
 	modelCollection_.Update(viewProjectionMatrix);

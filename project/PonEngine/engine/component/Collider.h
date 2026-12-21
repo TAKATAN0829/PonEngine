@@ -35,6 +35,10 @@ private:
 
 class BoxCollider final : public Collider {
 public:
+#ifdef USE_IMGUI
+	void DrawImGui() override;
+#endif
+
 	BoxCollider() : Collider(Shape::Box) {}
 
 	//===========================================//
@@ -54,6 +58,10 @@ public:
 
 class SphereCollider final : public Collider {
 public:
+#ifdef USE_IMGUI
+	void DrawImGui() override;
+#endif
+
 	SphereCollider() : Collider(Shape::Sphere) {}
 
 	//===========================================//

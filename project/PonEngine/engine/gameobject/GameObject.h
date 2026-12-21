@@ -74,6 +74,7 @@ private:
 	void Update(float deltaTime);
 	void LateUpdate(float deltaTime);
 	void Draw();
+	void DrawImGui();
 	void RemoveDeletedComponents();
 
 	std::string name_;

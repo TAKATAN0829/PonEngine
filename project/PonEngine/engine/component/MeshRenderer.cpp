@@ -3,6 +3,26 @@
 
 #include <utility>
 
+#ifdef USE_IMGUI
+#include "imgui/imgui.h"
+
+void MeshRenderer::DrawImGui() {
+	ModelInstance* model = models_.FindModel(modelId_);
+	if (!model || model->owner != gameObject_) {
+		return;
+	}
+	if (ImGui::TreeNode("MeshRenderer")) {
+		auto& data = model->data;
+		ImGui::TextUnformatted(data.modelFile.c_str());
+		ImGui::ColorEdit4("Color", &data.color.x);
+		ImGui::Checkbox("Lighting", &data.enableLighting);
+		ImGui::DragFloat("Shininess", &data.shininess, 0.1f, 0.01f, 256.0f);
+		ImGui::Checkbox("UseRootNodeMatrix", &data.useRootNodeMatrix);
+		ImGui::TreePop();
+	}
+}
+#endif
+
 //=================================================================================================//
 // モデルの登録情報
 

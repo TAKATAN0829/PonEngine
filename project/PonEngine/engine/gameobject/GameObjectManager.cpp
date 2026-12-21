@@ -1,4 +1,23 @@
 #include "GameObjectManager.h"
+#ifdef USE_IMGUI
+#include "imgui/imgui.h"
+#endif
+
+void GameObjectManager::DrawImGui() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("Game Objects")) {
+		// 操作中に生成したオブジェクトは次のフレームから表示する。
+		const size_t count = objects_.size();
+		for (size_t i = 0; i < count; ++i) {
+			if (!objects_[i]->IsDead()) {
+				objects_[i]->DrawImGui();
+			}
+		}
+	}
+	ImGui::End();
+#endif
+}
+
 
 GameObjectManager::~GameObjectManager() {
 	Finalize();

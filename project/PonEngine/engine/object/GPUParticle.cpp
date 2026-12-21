@@ -1,3 +1,6 @@
+#ifdef USE_IMGUI
+#include "imgui/imgui.h"
+#endif
 #include "GPUParticle.h"
 #include "ParticleRenderer.h"
 #include "DirectXCommon.h"
@@ -162,4 +165,24 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 	srv->SetGraphicsRootDescriptorTable(1, srvIndex_);
 	cmd->SetGraphicsRootConstantBufferView(3, viewBuffer_->GetGPUVirtualAddress());
 	renderer_->Draw(kCapacity);
+}
+
+void GPUParticle::DrawImGui() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("Settings")) {
+		ImGui::PushID(this);
+		ImGui::Separator();
+		ImGui::Checkbox("GPU Particles", &enabled_);
+		auto& emitter = emitter_;
+		ImGui::DragFloat3("GPU Position", &emitter.translate.x, 0.05f);
+		ImGui::SliderFloat("GPU Radius", &emitter.radius, 0.f, 10.f);
+		ImGui::SliderFloat("GPU Interval (s)", &emitter.frequency, 0.01f, 2.f);
+		int count = static_cast<int>(emitter.count);
+		if (ImGui::SliderInt("GPU Count", &count, 0, 1024, "%d", ImGuiSliderFlags_AlwaysClamp)) {
+			emitter.count = static_cast<uint32_t>(count);
+		}
+		ImGui::PopID();
+	}
+	ImGui::End();
+#endif
 }

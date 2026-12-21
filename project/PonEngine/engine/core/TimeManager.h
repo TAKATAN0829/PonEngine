@@ -4,6 +4,8 @@
 
 class TimeManager {
 public:
+	void DrawImGui();
+
 	using Clock = std::chrono::steady_clock;
 
 	void Initialize(Clock::time_point now = Clock::now());

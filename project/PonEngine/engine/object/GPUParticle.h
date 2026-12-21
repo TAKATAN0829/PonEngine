@@ -10,6 +10,9 @@ class ParticleRenderer;
 
 class GPUParticle {
 public:
+	void DrawImGui();
+	bool IsEnabled() const { return enabled_; }
+
 	struct EmitterSphere {
 		Vector3 translate{};
 		float radius = 1.f;
@@ -29,6 +32,7 @@ public:
 	void Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera);
 
 private:
+	bool enabled_ = true;
 	static constexpr uint32_t kCapacity = 1024;
 	ParticleRenderer* renderer_;
 	Material material_;

@@ -13,6 +13,10 @@ public:
 	// 再生・更新処理
 	//===========================================//
 
+#ifdef USE_IMGUI
+	void DrawImGui() override;
+#endif
+
 	Animator();
 	void Play(Animation animation, bool loop = true);
 	void Stop();

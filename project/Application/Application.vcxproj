@@ -324,6 +324,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClInclude Include="application\SceneFactory.h" />
     <ClInclude Include="application\TitleScene.h" />
     <ClInclude Include="application\GameScene.h" />
+    <ClInclude Include="application\PlayerModelInspector.h" />
     <ClInclude Include="application\MyGame.h" />
   </ItemGroup>
   <ItemGroup>

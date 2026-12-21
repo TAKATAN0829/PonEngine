@@ -1,3 +1,6 @@
+#ifdef USE_IMGUI
+#include "imgui/imgui.h"
+#endif
 #include "TimeManager.h"
 
 #include <algorithm>
@@ -36,4 +39,24 @@ void TimeManager::SetTimeScale(float timeScale) {
 	if (std::isfinite(timeScale)) {
 		timeScale_ = std::max(0.0f, timeScale);
 	}
+}
+
+void TimeManager::DrawImGui() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("Settings")) {
+		ImGui::PushID(this);
+		bool isPaused = IsPaused();
+		if (ImGui::Checkbox("Pause", &isPaused)) {
+			SetPaused(isPaused);
+		}
+
+		float timeScale = GetTimeScale();
+		if (ImGui::SliderFloat("Time Scale", &timeScale, 0.0f, 2.0f, "%.2fx", ImGuiSliderFlags_AlwaysClamp)) {
+			SetTimeScale(timeScale);
+		}
+		ImGui::Text("Game Time: %.2f s", GetTotalTime());
+		ImGui::PopID();
+	}
+	ImGui::End();
+#endif
 }

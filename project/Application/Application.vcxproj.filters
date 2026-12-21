@@ -30,6 +30,9 @@
     <ClInclude Include="application\GameScene.h">
       <Filter>application</Filter>
     </ClInclude>
+    <ClInclude Include="application\PlayerModelInspector.h">
+      <Filter>application</Filter>
+    </ClInclude>
     <ClInclude Include="application\MyGame.h">
       <Filter>application</Filter>
     </ClInclude>

@@ -1,3 +1,6 @@
+#ifdef USE_IMGUI
+#include "imgui/imgui.h"
+#endif
 #include "Particle.h"
 
 // C++
@@ -263,4 +266,47 @@ std::list<Particle::ParticleData> Particle::Emit() {
 	}
 
 	return particles;
+}
+
+void Particle::DrawImGui() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("Settings")) {
+		ImGui::PushID(this);
+		ImGui::Separator();
+		ImGui::TextUnformatted("CPU Particles");
+		Vector4 color = material_->GetColor();
+		if (ImGui::ColorEdit4("color", &color.x)) {
+			SetColor(color);
+		}
+
+		// ブレンド設定
+		static const char* kBlendModeNames[kCountOfBlendMode] = {
+			"kBlendModeNone",
+			"kBlendModeNormal",
+			"kBlendModeAdd",
+			"kBlendModeSubtract",
+			"kBlendModeMultiply",
+			"kBlendModeScreen",
+			"kBlendModeLighten",
+			"kBlendModeDarken",
+			"kBlendModeInvert",
+		};
+		int blendMode = static_cast<int>(blendMode_);
+		if (ImGui::Combo("Blend", &blendMode, kBlendModeNames, kCountOfBlendMode)) {
+			blendMode_ = static_cast<BlendMode>(blendMode);
+		}
+
+		// 発生設定
+		ImGui::Checkbox("useBillboard", &useBillboard_);
+		ImGui::Checkbox("useAccelerationField", &useAccelerationField_);
+		ImGui::DragFloat3("EmitterTranslate", &GetEmitterTransform().translate.x, 0.01f, -100.0f, 100.0f);
+
+		// パーティクル追加
+		if (ImGui::Button("Add Particle")) {
+			AddParticles();
+		}
+		ImGui::PopID();
+	}
+	ImGui::End();
+#endif
 }

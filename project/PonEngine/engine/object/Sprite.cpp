@@ -1,3 +1,6 @@
+#ifdef USE_IMGUI
+#include "imgui/imgui.h"
+#endif
 #include "Sprite.h"
 
 // C++
@@ -199,4 +202,17 @@ void Sprite::CreateTransformationMatrixData () {
 	transformationMatrixData_->WVP = MathUtility::MakeIdentity4x4 ();
 
 	transformationMatrixData_->World = MathUtility::MakeIdentity4x4 ();
+}
+
+void Sprite::DrawImGui() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("Sprite")) {
+		ImGui::PushID(this);
+		ImGui::SliderFloat2("Position", &position_.x, 0.f, static_cast<float>(WinApp::kClientWidth));
+		ImGui::SliderAngle("Rotation", &rotation_);
+		ImGui::SliderFloat2("Size", &size_.x, 0.f, 512.f);
+		ImGui::PopID();
+	}
+	ImGui::End();
+#endif
 }

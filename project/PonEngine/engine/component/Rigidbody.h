@@ -13,6 +13,10 @@ public:
 	//===========================================//
 
 	// 単位はkg
+#ifdef USE_IMGUI
+	void DrawImGui() override;
+#endif
+
 	void SetMass(float mass) {
 		if (std::isfinite(mass) && mass > 0.0f) {
 			mass_ = mass;
