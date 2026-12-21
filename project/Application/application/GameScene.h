@@ -12,7 +12,7 @@
 #include "GPUParticle.h"
 #include "Object3dPipeline.h"
 #include "Sprite.h"
-#include "SpriteCommon.h"
+#include "SpritePipeline.h"
 
 class GameScene : public IScene {
 
@@ -82,6 +82,7 @@ private:
 	//===========================================//
 
 	TimeManager* timeManager_ = nullptr;
+	Matrix4x4* projectionInverse_ = nullptr;
 	Object3dPipeline* object3dPipeline_;
 
 	//===========================================//
@@ -110,7 +111,7 @@ private:
 	//===========================================//
 	// Sprite
 	//===========================================//
-	SpriteCommon* spriteCommon_;
+	SpritePipeline* spritePipeline_;
 	std::unique_ptr<Sprite> sprite_;
 	Vector2 spritePosition_;
 	float spriteRotation_;

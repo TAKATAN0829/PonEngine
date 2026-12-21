@@ -10,8 +10,10 @@
 #include "AudioSystem.h"
 #include "ShaderCompiler.h"
 #include "Object3dPipeline.h"
-#include "SpriteCommon.h"
+#include "SpritePipeline.h"
 #include "ParticleRenderer.h"
+#include "RenderTexture.h"
+#include "PostEffectPipeline.h"
 #include "IScene.h"
 
 class Engine {
@@ -34,6 +36,7 @@ public:
 	//===========================================//
 
 	void PreDraw();
+	void CopySceneToBackBuffer();
 	void PostDraw();
 
 	//===========================================//
@@ -53,9 +56,13 @@ public:
 	DirectXCommon* GetDirectXCommon() const { return dxCommon_.get(); }
 	SrvManager* GetSrvManager() const { return srvManager_.get(); }
 	Input* GetInput() const { return input_.get(); }
-	SceneContext GetSceneContext() const;
+	PostEffectSettings& GetPostEffectSettings() { return postEffectSettings_; }
+	SceneContext GetSceneContext();
 
 private:
+	RenderTexture sceneTexture_;
+	PostEffectPipeline postEffectPipeline_;
+	PostEffectSettings postEffectSettings_;
 
 	//===========================================//
 	// ゲーム終了フラグ
@@ -106,10 +113,10 @@ private:
 	std::unique_ptr<Object3dPipeline> object3dPipeline_;
 
 	//===========================================//
-	// SpriteCommon
+	// SpritePipeline
 	//===========================================//
 
-	std::unique_ptr<SpriteCommon> spriteCommon_;
+	std::unique_ptr<SpritePipeline> spritePipeline_;
 
 	std::unique_ptr<ParticleRenderer> particleRenderer_;
 

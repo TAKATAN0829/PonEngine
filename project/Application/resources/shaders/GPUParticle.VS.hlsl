@@ -24,6 +24,7 @@ VertexShaderOutput main(VertexShaderInput input, uint instanceId : SV_InstanceID
     world[1] *= p.scale.y;
     world[2] *= p.scale.z;
     world[3].xyz = p.translate;
+    
     VertexShaderOutput output;
     output.position = mul(mul(input.position, world), gPerView.viewProjection);
     output.normal = mul(input.normal, (float3x3)gPerView.billboardMatrix);

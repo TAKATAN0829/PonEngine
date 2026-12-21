@@ -4,7 +4,7 @@
 #include <cassert>
 
 // 自作
-#include "SpriteCommon.h"
+#include "SpritePipeline.h"
 #include "Mesh.h"
 #include "DirectXCommon.h"
 #include "ResourceManager.h"
@@ -14,13 +14,13 @@
 //=================================================================================================//
 // 初期化処理
 
-void Sprite::Initialize (SpriteCommon* spriteCommon, const std::string& textureFilePath) {
+void Sprite::Initialize (SpritePipeline* spritePipeline, const std::string& textureFilePath) {
 
-	assert (spriteCommon);
+	assert (spritePipeline);
 
-	spriteCommon_ = spriteCommon;
+	spritePipeline_ = spritePipeline;
 
-	DirectXCommon* dxCommon = spriteCommon_->GetDxCommon ();
+	DirectXCommon* dxCommon = spritePipeline_->GetDxCommon ();
 
 	//===========================================//
 	// Material生成
@@ -28,7 +28,7 @@ void Sprite::Initialize (SpriteCommon* spriteCommon, const std::string& textureF
 
 	material_ = std::make_unique<Material>();
 
-	material_->Initialize (dxCommon, spriteCommon_->GetSrvManager ());
+	material_->Initialize (dxCommon, spritePipeline_->GetSrvManager ());
 
 	material_->SetEnableLighting (false);
 
@@ -84,7 +84,7 @@ void Sprite::Update () {
 
 void Sprite::Draw () {
 
-	ID3D12GraphicsCommandList* commandList = spriteCommon_->GetDxCommon ()->GetCommandList ();
+	ID3D12GraphicsCommandList* commandList = spritePipeline_->GetDxCommon ()->GetCommandList ();
 
 	//===========================================//
 	// Material設定
@@ -102,7 +102,7 @@ void Sprite::Draw () {
 	// Mesh描画
 	//===========================================//
 
-	spriteCommon_->GetMesh ()->Draw ();
+	spritePipeline_->GetMesh ()->Draw ();
 }
 
 //=================================================================================================//
@@ -192,7 +192,7 @@ Matrix4x4 Sprite::MakeUVTransform () const {
 
 void Sprite::CreateTransformationMatrixData () {
 
-	transformationMatrixResource_ = ResourceManager::CreateBufferResource (spriteCommon_->GetDxCommon ()->GetDevice (), sizeof (TransformationMatrix), "spriteTransformationMatrixResource");
+	transformationMatrixResource_ = ResourceManager::CreateBufferResource (spritePipeline_->GetDxCommon ()->GetDevice (), sizeof (TransformationMatrix), "spriteTransformationMatrixResource");
 
 	transformationMatrixResource_->Map (0, nullptr, reinterpret_cast<void**>(&transformationMatrixData_));
 

@@ -1,4 +1,4 @@
-#include "PipelineManager.h"
+#include "PipelineFactory.h"
 
 // LogSystem
 #include "LogSystem.h"
@@ -13,7 +13,7 @@ using Microsoft::WRL::ComPtr;
 // RootSignatureを作る
 
 ComPtr<ID3D12RootSignature>
-PipelineManager::CreateRootSignature (ID3D12Device* device, D3D12_ROOT_SIGNATURE_DESC& descriptionRootSignature) {
+PipelineFactory::CreateRootSignature (ID3D12Device* device, D3D12_ROOT_SIGNATURE_DESC& descriptionRootSignature) {
 
 	//===========================================//
 	// RootSignatureSerialize
@@ -57,7 +57,7 @@ PipelineManager::CreateRootSignature (ID3D12Device* device, D3D12_ROOT_SIGNATURE
 // InputLayout設定
 
 D3D12_INPUT_LAYOUT_DESC
-PipelineManager::CreateInputLayout () {
+PipelineFactory::CreateInputLayout () {
 
 	//===========================================//
 	// POSITION
@@ -104,7 +104,7 @@ PipelineManager::CreateInputLayout () {
 // BlendState設定
 
 D3D12_BLEND_DESC
-PipelineManager::CreateBlendState (BlendMode blendMode) {
+PipelineFactory::CreateBlendState (BlendMode blendMode) {
 
 	D3D12_BLEND_DESC blendDesc{};
 
@@ -215,7 +215,7 @@ PipelineManager::CreateBlendState (BlendMode blendMode) {
 // RasterizerState設定
 
 D3D12_RASTERIZER_DESC
-PipelineManager::CreateRasterizerState () {
+PipelineFactory::CreateRasterizerState () {
 
 	D3D12_RASTERIZER_DESC rasterizerDesc{};
 
@@ -231,7 +231,7 @@ PipelineManager::CreateRasterizerState () {
 // DepthStencilState設定
 
 D3D12_DEPTH_STENCIL_DESC
-PipelineManager::CreateDepthStencilState () {
+PipelineFactory::CreateDepthStencilState () {
 
 	D3D12_DEPTH_STENCIL_DESC depthStencilDesc{};
 
@@ -249,7 +249,7 @@ PipelineManager::CreateDepthStencilState () {
 // GraphicsPipelineStateを作る
 
 ComPtr<ID3D12PipelineState>
-PipelineManager::CreateGraphicsPipelineState (
+PipelineFactory::CreateGraphicsPipelineState (
 	ID3D12Device* device,
 	ID3D12RootSignature* rootSignature,
 	D3D12_INPUT_LAYOUT_DESC& inputLayoutDesc,
@@ -313,7 +313,7 @@ PipelineManager::CreateGraphicsPipelineState (
 //=================================================================================================//
 // ComputeShader用のPSO生成
 
-ComPtr<ID3D12PipelineState> PipelineManager::CreateComputePipelineState(
+ComPtr<ID3D12PipelineState> PipelineFactory::CreateComputePipelineState(
 	ID3D12Device* device, ID3D12RootSignature* rootSignature, IDxcBlob* computeShaderBlob) {
 
 	D3D12_COMPUTE_PIPELINE_STATE_DESC desc{};

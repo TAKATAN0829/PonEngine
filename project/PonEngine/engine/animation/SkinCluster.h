@@ -38,6 +38,7 @@ private:
 	Microsoft::WRL::ComPtr<ID3D12Resource> output_;
 	Microsoft::WRL::ComPtr<ID3D12Resource> info_;
 	D3D12_VERTEX_BUFFER_VIEW outputView_{};
+	D3D12_RESOURCE_STATES outputState_ = D3D12_RESOURCE_STATE_COMMON;
 	UINT vertexCount_ = 0;
 	bool dirty_ = false;
 	Microsoft::WRL::ComPtr<ID3D12Resource> paletteResource_;

@@ -73,7 +73,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(PonRoot)PonEngine\engine\core;$(PonRoot)PonEngine\engine\gameobject;$(PonRoot)PonEngine\engine\physics;$(PonRoot)PonEngine\engine\component;$(PonRoot)PonEngine\engine\animation;$(PonRoot)PonEngine\engine\base;$(PonRoot)PonEngine\engine\dx12;$(PonRoot)PonEngine\engine\asset;$(PonRoot)PonEngine\engine\renderer;$(PonRoot)PonEngine\engine\object;$(PonRoot)PonEngine\engine\math;$(PonRoot)PonEngine\engine\io;$(PonRoot)PonEngine\engine\audio;$(PonRoot)PonEngine\engine\scene;$(PonRoot)PonEngine\engine\utility;$(ProjectDir)application;$(PonRoot)externals;$(PonRoot)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(PonRoot)PonEngine\engine\core;$(PonRoot)PonEngine\engine\gameobject;$(PonRoot)PonEngine\engine\physics;$(PonRoot)PonEngine\engine\component;$(PonRoot)PonEngine\engine\animation;$(PonRoot)PonEngine\engine\base;$(PonRoot)PonEngine\engine\dx12;$(PonRoot)PonEngine\engine\asset;$(PonRoot)PonEngine\engine\renderer;$(PonRoot)PonEngine\engine\pipeline;$(PonRoot)PonEngine\engine\object;$(PonRoot)PonEngine\engine\math;$(PonRoot)PonEngine\engine\io;$(PonRoot)PonEngine\engine\audio;$(PonRoot)PonEngine\engine\scene;$(PonRoot)PonEngine\engine\utility;$(ProjectDir)application;$(PonRoot)externals;$(PonRoot)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -103,7 +103,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(PonRoot)PonEngine\engine\core;$(PonRoot)PonEngine\engine\gameobject;$(PonRoot)PonEngine\engine\physics;$(PonRoot)PonEngine\engine\component;$(PonRoot)PonEngine\engine\animation;$(PonRoot)PonEngine\engine\base;$(PonRoot)PonEngine\engine\dx12;$(PonRoot)PonEngine\engine\asset;$(PonRoot)PonEngine\engine\renderer;$(PonRoot)PonEngine\engine\object;$(PonRoot)PonEngine\engine\math;$(PonRoot)PonEngine\engine\io;$(PonRoot)PonEngine\engine\audio;$(PonRoot)PonEngine\engine\scene;$(PonRoot)PonEngine\engine\utility;$(ProjectDir)application;$(PonRoot)externals;$(PonRoot)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(PonRoot)PonEngine\engine\core;$(PonRoot)PonEngine\engine\gameobject;$(PonRoot)PonEngine\engine\physics;$(PonRoot)PonEngine\engine\component;$(PonRoot)PonEngine\engine\animation;$(PonRoot)PonEngine\engine\base;$(PonRoot)PonEngine\engine\dx12;$(PonRoot)PonEngine\engine\asset;$(PonRoot)PonEngine\engine\renderer;$(PonRoot)PonEngine\engine\pipeline;$(PonRoot)PonEngine\engine\object;$(PonRoot)PonEngine\engine\math;$(PonRoot)PonEngine\engine\io;$(PonRoot)PonEngine\engine\audio;$(PonRoot)PonEngine\engine\scene;$(PonRoot)PonEngine\engine\utility;$(ProjectDir)application;$(PonRoot)externals;$(PonRoot)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -135,7 +135,7 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(PonRoot)PonEngine\engine\core;$(PonRoot)PonEngine\engine\gameobject;$(PonRoot)PonEngine\engine\physics;$(PonRoot)PonEngine\engine\component;$(PonRoot)PonEngine\engine\animation;$(PonRoot)PonEngine\engine\base;$(PonRoot)PonEngine\engine\dx12;$(PonRoot)PonEngine\engine\asset;$(PonRoot)PonEngine\engine\renderer;$(PonRoot)PonEngine\engine\object;$(PonRoot)PonEngine\engine\math;$(PonRoot)PonEngine\engine\io;$(PonRoot)PonEngine\engine\audio;$(PonRoot)PonEngine\engine\scene;$(PonRoot)PonEngine\engine\utility;$(ProjectDir)application;$(PonRoot)externals;$(PonRoot)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(PonRoot)PonEngine\engine\core;$(PonRoot)PonEngine\engine\gameobject;$(PonRoot)PonEngine\engine\physics;$(PonRoot)PonEngine\engine\component;$(PonRoot)PonEngine\engine\animation;$(PonRoot)PonEngine\engine\base;$(PonRoot)PonEngine\engine\dx12;$(PonRoot)PonEngine\engine\asset;$(PonRoot)PonEngine\engine\renderer;$(PonRoot)PonEngine\engine\pipeline;$(PonRoot)PonEngine\engine\object;$(PonRoot)PonEngine\engine\math;$(PonRoot)PonEngine\engine\io;$(PonRoot)PonEngine\engine\audio;$(PonRoot)PonEngine\engine\scene;$(PonRoot)PonEngine\engine\utility;$(ProjectDir)application;$(PonRoot)externals;$(PonRoot)externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
     <Link>
       <SubSystem>Windows</SubSystem>
@@ -161,6 +161,72 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClCompile Include="application\GameScene.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <FxCompile Include="resources\shaders\FullScreen.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\Grayscale.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\Vignette.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\BoxFilter.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\RadialBlur.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\Dissolve.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\Random.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\LuminanceBasedOutline.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\DepthBasedOutline.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\GaussianFilter.PS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Pixel</ShaderType>
+    </FxCompile>
+    <FxCompile Include="resources\shaders\FullScreen.VS.hlsl">
+      <ExcludedFromBuild>true</ExcludedFromBuild>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Vertex</ShaderType>
+      <ShaderType Condition="'$(Configuration)|$(Platform)'=='Development|x64'">Vertex</ShaderType>
+    </FxCompile>
     <FxCompile Include="resources\shaders\Object3d.PS.hlsl">
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Pixel</ShaderType>
       <ShaderType Condition="'$(Configuration)|$(Platform)'=='Release|x64'">Pixel</ShaderType>
@@ -261,6 +327,8 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
     <ClInclude Include="application\MyGame.h" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="resources\shaders\FullScreen.hlsli" />
+    <None Include="resources\shaders\Outline.hlsli" />
     <None Include="resources\shaders\Sprite.hlsli">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Development|x64'">true</ExcludedFromBuild>
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">true</ExcludedFromBuild>
@@ -288,4 +356,4 @@ copy /Y "$(WindowsSdkDir)bin\$(TargetPlatformVersion)\x64\dxil.dll" "$(TargetDir
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>
-  </Project>
+</Project>

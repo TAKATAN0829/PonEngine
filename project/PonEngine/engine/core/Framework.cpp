@@ -1,4 +1,91 @@
 #include "Framework.h"
+#include <cmath>
+
+#ifdef USE_IMGUI
+#include "imgui/imgui.h"
+
+namespace {
+void DrawPostEffectSettings(PostEffectSettings& settings) {
+	if (ImGui::Begin("Post Effect")) {
+		if (ImGui::Button("Normal")) {
+			settings.type = PostEffectType::None;
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Grayscale")) {
+			settings.type = PostEffectType::Grayscale;
+			settings.tintColor = { 1.0f, 1.0f, 1.0f };
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Sepia")) {
+			settings.type = PostEffectType::Grayscale;
+			settings.tintColor = { 1.0f, 74.0f / 107.0f, 43.0f / 107.0f };
+		}
+		if (ImGui::ColorEdit3("Tint", settings.tintColor.data())) {
+			settings.type = PostEffectType::Grayscale;
+		}
+		if (ImGui::Button("Vignette")) {
+			settings.type = PostEffectType::Vignette;
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Box Filter")) {
+			settings.type = PostEffectType::BoxFilter;
+		}
+		if (ImGui::Button("Gaussian Filter")) {
+			settings.type = PostEffectType::GaussianFilter;
+		}
+		if (ImGui::Button("Luminance Outline")) {
+			settings.type = PostEffectType::LuminanceOutline;
+		}
+		ImGui::SameLine();
+		if (ImGui::Button("Depth Outline")) {
+			settings.type = PostEffectType::DepthOutline;
+		}
+		if (ImGui::Button("Radial Blur")) settings.type = PostEffectType::RadialBlur;
+		ImGui::SameLine();
+		if (ImGui::Button("Dissolve")) settings.type = PostEffectType::Dissolve;
+		ImGui::SameLine();
+		if (ImGui::Button("Random")) settings.type = PostEffectType::Random;
+		if (settings.type == PostEffectType::RadialBlur) {
+			ImGui::SliderFloat2("Center", settings.radial.center, 0, 1);
+			ImGui::SliderFloat("Blur width", &settings.radial.width, 0, 0.05f);
+			ImGui::SliderInt("Samples", &settings.radial.samples, 1, 32);
+		} else if (settings.type == PostEffectType::Dissolve) {
+			ImGui::RadioButton("noise0 (Cloud)", &settings.maskIndex, 0);
+			ImGui::SameLine();
+			ImGui::RadioButton("noise1 (Checker)", &settings.maskIndex, 1);
+			ImGui::Checkbox("Animate threshold", &settings.animateDissolve);
+			if (ImGui::SliderFloat("Threshold", &settings.dissolve.threshold, 0, 1)) settings.animateDissolve = false;
+			ImGui::SliderFloat("Edge width", &settings.dissolve.edgeWidth, 0.001f, 0.2f);
+			ImGui::ColorEdit3("Edge color", settings.dissolve.edgeColor);
+		} else if (settings.type == PostEffectType::Random) {
+			ImGui::Checkbox("Animate noise", &settings.animateNoise);
+			ImGui::SliderFloat("Noise amount", &settings.noise.amount, 0, 1);
+		} else if (settings.type == PostEffectType::LuminanceOutline || settings.type == PostEffectType::DepthOutline) {
+			ImGui::Checkbox("Edges only", &settings.edgesOnly);
+			if (settings.type == PostEffectType::DepthOutline) {
+				ImGui::SliderFloat("Strength", &settings.depthStrength, 0.0f, 5.0f);
+			} else {
+				ImGui::SliderFloat("Strength", &settings.luminanceStrength, 0.0f, 20.0f);
+			}
+		}
+		if (settings.type == PostEffectType::Vignette) {
+			ImGui::SliderFloat("Scale", &settings.vignetteScale, 0.0f, 64.0f);
+			ImGui::SliderFloat("Power", &settings.vignettePower, 0.01f, 4.0f);
+		} else if (settings.type == PostEffectType::BoxFilter || settings.type == PostEffectType::GaussianFilter) {
+			if (settings.type == PostEffectType::GaussianFilter) {
+				ImGui::SliderFloat("Sigma", &settings.gaussianSigma, 0.1f, 5.0f);
+			}
+			ImGui::RadioButton("3x3", &settings.filterRadius, 1);
+			ImGui::SameLine();
+			ImGui::RadioButton("5x5", &settings.filterRadius, 2);
+			ImGui::SameLine();
+			ImGui::RadioButton("7x7", &settings.filterRadius, 3);
+		}
+	}
+	ImGui::End();
+}
+}
+#endif
 
 //=================================================================================================//
 // 実行処理
@@ -59,6 +146,13 @@ void Framework::Update() {
 
 	engine_.Update();
 	timeManager_.Update();
+	auto& effect = engine_.GetPostEffectSettings();
+	if (effect.type == PostEffectType::Random && effect.animateNoise) {
+		effect.noise.time += timeManager_.GetDeltaTime();
+	}
+	if (effect.type == PostEffectType::Dissolve && effect.animateDissolve) {
+		effect.dissolve.threshold = 0.5f + 0.5f * std::sin(static_cast<float>(timeManager_.GetTotalTime()));
+	}
 	if (IsEndRequest()) {
 		return;
 	}
@@ -68,6 +162,9 @@ void Framework::Update() {
 	//===========================================//
 
 	imGuiSystem_.Begin();
+#ifdef USE_IMGUI
+	DrawPostEffectSettings(engine_.GetPostEffectSettings());
+#endif
 
 	//===========================================//
 	// シーン更新
@@ -92,6 +189,7 @@ void Framework::Draw() {
 	//===========================================//
 
 	sceneManager_.Draw();
+	engine_.CopySceneToBackBuffer();
 
 	//===========================================//
 	// ImGui描画

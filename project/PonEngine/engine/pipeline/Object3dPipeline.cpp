@@ -5,7 +5,7 @@
 
 // 自作
 #include "DirectXCommon.h"
-#include "PipelineManager.h"
+#include "PipelineFactory.h"
 #include "ShaderCompiler.h"
 #include "ResourceManager.h"
 
@@ -36,7 +36,7 @@ void Object3dPipeline::Initialize(DirectXCommon* dxCommon, SrvManager* srvManage
 // スキニング用ComputeShaderのルートシグネチャとPSO生成
 
 void Object3dPipeline::CreateSkinningComputePipeline() {
-	PipelineManager pipelineManager;
+	PipelineFactory pipelineFactory;
 	ID3D12Device* device = dxCommon_->GetDevice();
 
 	// t0～t2は行列、元の頂点、ウェイト。u0は変形後の頂点、b0は頂点数。
@@ -59,9 +59,9 @@ void Object3dPipeline::CreateSkinningComputePipeline() {
 	D3D12_ROOT_SIGNATURE_DESC desc{};
 	desc.pParameters = parameters;
 	desc.NumParameters = _countof(parameters);
-	skinningComputeRootSignature_ = pipelineManager.CreateRootSignature(device, desc);
+	skinningComputeRootSignature_ = pipelineFactory.CreateRootSignature(device, desc);
 	auto shader = shaderCompiler_->CompileShader(L"resources/shaders/Skinning.CS.hlsl", L"cs_6_0");
-	skinningComputeState_ = pipelineManager.CreateComputePipelineState(
+	skinningComputeState_ = pipelineFactory.CreateComputePipelineState(
 		device, skinningComputeRootSignature_.Get(), shader.Get());
 }
 
@@ -160,9 +160,9 @@ void Object3dPipeline::CreateRootSignature() {
 
 	descriptionRootSignature.NumStaticSamplers = _countof(staticSamplers);
 
-	PipelineManager pipelineManager;
+	PipelineFactory pipelineFactory;
 
-	rootSignature_ = pipelineManager.CreateRootSignature(dxCommon_->GetDevice(), descriptionRootSignature);
+	rootSignature_ = pipelineFactory.CreateRootSignature(dxCommon_->GetDevice(), descriptionRootSignature);
 }
 
 //=================================================================================================//
@@ -176,20 +176,20 @@ void Object3dPipeline::CreateGraphicsPipeline() {
 
 	ComPtr<IDxcBlob> pixelShaderBlob = shaderCompiler_->CompileShader(L"resources/shaders/Object3d.PS.hlsl", L"ps_6_0");
 
-	PipelineManager pipelineManager;
+	PipelineFactory pipelineFactory;
 
-	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc = pipelineManager.CreateInputLayout();
+	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc = pipelineFactory.CreateInputLayout();
 
-	D3D12_RASTERIZER_DESC rasterizerDesc = pipelineManager.CreateRasterizerState();
+	D3D12_RASTERIZER_DESC rasterizerDesc = pipelineFactory.CreateRasterizerState();
 
-	D3D12_DEPTH_STENCIL_DESC depthStencilDesc = pipelineManager.CreateDepthStencilState();
+	D3D12_DEPTH_STENCIL_DESC depthStencilDesc = pipelineFactory.CreateDepthStencilState();
 
 	// BlendModeの数だけPSOを生成
 	for (int blendMode = 0; blendMode < kCountOfBlendMode; ++blendMode) {
 
-		D3D12_BLEND_DESC blendDesc = pipelineManager.CreateBlendState(static_cast<BlendMode>(blendMode));
+		D3D12_BLEND_DESC blendDesc = pipelineFactory.CreateBlendState(static_cast<BlendMode>(blendMode));
 
-		pipelineStates_[blendMode] = pipelineManager.CreateGraphicsPipelineState(
+		pipelineStates_[blendMode] = pipelineFactory.CreateGraphicsPipelineState(
 			dxCommon_->GetDevice(),
 			rootSignature_.Get(),
 			inputLayoutDesc,

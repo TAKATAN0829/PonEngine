@@ -201,7 +201,8 @@ ComPtr<ID3D12Resource> ResourceManager::CreateDepthStencilResource(
 	resourceDesc.Height = height;
 	resourceDesc.DepthOrArraySize = 1;
 	resourceDesc.MipLevels = 1;
-	resourceDesc.Format = DXGI_FORMAT_D24_UNORM_S8_UINT;
+	// DSV と深度読み取り用 SRV で同じメモリを共有する。
+	resourceDesc.Format = DXGI_FORMAT_R24G8_TYPELESS;
 	resourceDesc.SampleDesc.Count = 1;
 	resourceDesc.Flags = D3D12_RESOURCE_FLAG_ALLOW_DEPTH_STENCIL;
 

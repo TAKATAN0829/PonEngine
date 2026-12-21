@@ -20,6 +20,7 @@ void GameScene::Initialize(const SceneContext& context) {
 	//===========================================//
 
 	timeManager_ = context.timeManager;
+	projectionInverse_ = context.projectionInverse;
 	modelCollection_.Initialize(context.object3dPipeline);
 
 	//===========================================//
@@ -95,11 +96,11 @@ void GameScene::Initialize(const SceneContext& context) {
 	spriteSize_ = { 256.f,256.f };
 
 	// 描画機能の取得
-	spriteCommon_ = context.spriteCommon;
+	spritePipeline_ = context.spritePipeline;
 
 	// 生成
 	sprite_ = std::make_unique<Sprite>();
-	sprite_->Initialize(spriteCommon_, "resources/uvChecker.png");
+	sprite_->Initialize(spritePipeline_, "resources/uvChecker.png");
 
 	//===========================================//
 	// 平行光源初期化
@@ -200,7 +201,7 @@ void GameScene::Draw() {
 	// Sprite描画
 	//===========================================//
 
-	spriteCommon_->DrawSettingCommon();
+	spritePipeline_->DrawSettingCommon();
 	sprite_->Draw();
 }
 
@@ -230,7 +231,7 @@ void GameScene::Finalize() {
 
 	sprite_->Finalize();
 	sprite_.reset();
-	spriteCommon_ = nullptr;
+	spritePipeline_ = nullptr;
 
 	//===========================================//
 	// Camera解放
@@ -261,6 +262,10 @@ void GameScene::UpdateObject(const Matrix4x4& viewProjectionMatrix, const Matrix
 	// カメラ位置をObject3dPipelineへ送る
 	//===========================================//
 
+	// カメラのワールド行列 × ビュー射影行列で、この描画の射影行列を取り出す。
+	if (projectionInverse_) {
+		*projectionInverse_ = MathUtility::Inverse(MathUtility::Multiply(cameraMatrix, viewProjectionMatrix));
+	}
 	object3dPipeline_->SetCameraPosition({ cameraMatrix.m[3][0],cameraMatrix.m[3][1],cameraMatrix.m[3][2] });
 
 	//===========================================//

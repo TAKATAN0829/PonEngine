@@ -14,6 +14,9 @@
     <Filter Include="engine\asset">
       <UniqueIdentifier>{b4a12935-b245-4465-a17b-6baa4bf0682a}</UniqueIdentifier>
     </Filter>
+    <Filter Include="engine\pipeline">
+      <UniqueIdentifier>{331012c6-aab2-4c83-b799-08ff45423e07}</UniqueIdentifier>
+    </Filter>
     <Filter Include="engine\renderer">
       <UniqueIdentifier>{af5bf2c1-c1dd-4bfd-9ef8-73aeb8c6d132}</UniqueIdentifier>
     </Filter>
@@ -113,7 +116,7 @@
     <ClCompile Include="engine\object\GPUParticle.cpp">
       <Filter>engine\object</Filter>
     </ClCompile>
-    <ClCompile Include="engine\dx12\PipelineManager.cpp">
+    <ClCompile Include="engine\dx12\PipelineFactory.cpp">
       <Filter>engine\dx12</Filter>
     </ClCompile>
     <ClCompile Include="engine\dx12\ResourceManager.cpp">
@@ -134,11 +137,17 @@
     <ClCompile Include="engine\object\Transform.cpp">
       <Filter>engine\object</Filter>
     </ClCompile>
-    <ClCompile Include="engine\renderer\Object3dPipeline.cpp">
-      <Filter>engine\renderer</Filter>
+    <ClCompile Include="engine\pipeline\Object3dPipeline.cpp">
+      <Filter>engine\pipeline</Filter>
     </ClCompile>
-    <ClCompile Include="engine\renderer\SpriteCommon.cpp">
-      <Filter>engine\renderer</Filter>
+    <ClCompile Include="engine\pipeline\SpritePipeline.cpp">
+      <Filter>engine\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\pipeline\ParticlePipeline.cpp">
+      <Filter>engine\pipeline</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\pipeline\PostEffectPipeline.cpp">
+      <Filter>engine\pipeline</Filter>
     </ClCompile>
     <ClCompile Include="engine\renderer\ParticleRenderer.cpp">
       <Filter>engine\renderer</Filter>
@@ -167,7 +176,7 @@
     <ClCompile Include="engine\renderer\ModelRenderer.cpp">
       <Filter>engine\renderer</Filter>
     </ClCompile>
-    <ClCompile Include="engine\renderer\RendererTexture.cpp">
+    <ClCompile Include="engine\renderer\RenderTexture.cpp">
       <Filter>engine\renderer</Filter>
     </ClCompile>
     <ClCompile Include="engine\animation\Animation.cpp">
@@ -266,7 +275,7 @@
     <ClInclude Include="engine\dx12\BlendMode.h">
       <Filter>engine\dx12</Filter>
     </ClInclude>
-    <ClInclude Include="engine\dx12\PipelineManager.h">
+    <ClInclude Include="engine\dx12\PipelineFactory.h">
       <Filter>engine\dx12</Filter>
     </ClInclude>
     <ClInclude Include="engine\dx12\ResourceManager.h">
@@ -308,11 +317,17 @@
     <ClInclude Include="engine\object\Transform.h">
       <Filter>engine\object</Filter>
     </ClInclude>
-    <ClInclude Include="engine\renderer\Object3dPipeline.h">
-      <Filter>engine\renderer</Filter>
+    <ClInclude Include="engine\pipeline\Object3dPipeline.h">
+      <Filter>engine\pipeline</Filter>
     </ClInclude>
-    <ClInclude Include="engine\renderer\SpriteCommon.h">
-      <Filter>engine\renderer</Filter>
+    <ClInclude Include="engine\pipeline\SpritePipeline.h">
+      <Filter>engine\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\pipeline\ParticlePipeline.h">
+      <Filter>engine\pipeline</Filter>
+    </ClInclude>
+    <ClInclude Include="engine\pipeline\PostEffectPipeline.h">
+      <Filter>engine\pipeline</Filter>
     </ClInclude>
     <ClInclude Include="engine\renderer\ParticleRenderer.h">
       <Filter>engine\renderer</Filter>
@@ -341,7 +356,7 @@
     <ClInclude Include="engine\renderer\ModelRenderer.h">
       <Filter>engine\renderer</Filter>
     </ClInclude>
-    <ClInclude Include="engine\renderer\RendererTexture.h">
+    <ClInclude Include="engine\renderer\RenderTexture.h">
       <Filter>engine\renderer</Filter>
     </ClInclude>
     <ClInclude Include="engine\scene\AbstractSceneFactory.h">

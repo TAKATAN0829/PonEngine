@@ -1,14 +1,15 @@
-#include "RendererTexture.h"
+#include "RenderTexture.h"
 #include "DirectXCommon.h"
 #include "ResourceManager.h"
 #include "SrvManager.h"
 
 #include <cassert>
+#include <utility>
 
 //=================================================================================================//
 // 初期化処理
 
-void RendererTexture::Initialize(
+void RenderTexture::Initialize(
 	DirectXCommon* dxCommon, SrvManager* srvManager, uint32_t width, uint32_t height) {
 
 	assert(dxCommon != nullptr && srvManager != nullptr);
@@ -58,6 +59,10 @@ void RendererTexture::Initialize(
 	//===========================================//
 
 	depthResource_ = ResourceManager::CreateDepthStencilResource(device, width, height);
+	// D24S8 のうち深度24ビットだけを t1 から読む。ステンシル8ビットは使わない。
+	depthIndex_ = srvManager_->Allocate();
+	srvManager_->CreateSRVforTexture2D(depthIndex_, depthResource_.Get(), DXGI_FORMAT_R24_UNORM_X8_TYPELESS, 1);
+	depthHandle_ = srvManager_->GetGPUDescriptorHandle(depthIndex_);
 	heapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
 	result = device->CreateDescriptorHeap(&heapDesc, IID_PPV_ARGS(&dsvHeap_));
 	assert(SUCCEEDED(result));
@@ -82,7 +87,7 @@ void RendererTexture::Initialize(
 //=================================================================================================//
 // 描画前処理
 
-void RendererTexture::PreDraw() {
+void RenderTexture::PreDraw() {
 	assert(texture_ != nullptr);
 	ID3D12GraphicsCommandList* commandList = dxCommon_->GetCommandList();
 
@@ -106,10 +111,10 @@ void RendererTexture::PreDraw() {
 //=================================================================================================//
 // 描画後処理
 
-void RendererTexture::PostDraw() {
+void RenderTexture::PostDraw() {
 	assert(texture_ != nullptr);
 
-	// 描き込み用から、ImGuiで読み取れる状態へ戻す。
+	// 描き込み用から、PixelShaderで読み取れる状態へ戻す。
 	D3D12_RESOURCE_BARRIER barrier{};
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Transition.pResource = texture_.Get();
@@ -123,14 +128,33 @@ void RendererTexture::PostDraw() {
 }
 
 //=================================================================================================//
+// 輪郭線を描く間だけ、深度書き込みからピクセルシェーダーの読み取りに切り替える。
+
+void RenderTexture::TransitionDepth(bool read) {
+	D3D12_RESOURCE_BARRIER barrier{};
+	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
+	auto& transition = barrier.Transition;
+	transition.pResource = depthResource_.Get();
+	transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
+	transition.StateBefore = D3D12_RESOURCE_STATE_DEPTH_WRITE;
+	transition.StateAfter = D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE;
+	if (!read) {
+		std::swap(transition.StateBefore, transition.StateAfter);
+	}
+	dxCommon_->GetCommandList()->ResourceBarrier(1, &barrier);
+}
+
+//=================================================================================================//
 // 終了処理
 
-void RendererTexture::Finalize() {
+void RenderTexture::Finalize() {
 	if (texture_ == nullptr) {
 		return;
 	}
 
 	srvManager_->Free(srvIndex_);
+	srvManager_->Free(depthIndex_);
+	depthHandle_ = {};
 	texture_.Reset();
 	rtvHeap_.Reset();
 	depthResource_.Reset();

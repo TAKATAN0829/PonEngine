@@ -9,7 +9,7 @@ using Microsoft::WRL::ComPtr;
 class DirectXCommon;
 class SrvManager;
 
-class RendererTexture {
+class RenderTexture {
 public:
 	//===========================================//
 	// 初期化処理
@@ -42,7 +42,12 @@ public:
 
 	D3D12_GPU_DESCRIPTOR_HANDLE GetGPUHandle() const { return gpuHandle_; }
 
+	D3D12_GPU_DESCRIPTOR_HANDLE GetDepthGPUHandle() const { return depthHandle_; }
+	void TransitionDepth(bool read);
+
 private:
+	uint32_t depthIndex_ = 0;
+	D3D12_GPU_DESCRIPTOR_HANDLE depthHandle_{};
 
 	//===========================================//
 	// 描画機能

@@ -18,7 +18,7 @@ using Microsoft::WRL::ComPtr;
 #include "EngineStructs.h"
 #include "Material.h"
 
-class SpriteCommon;
+class SpritePipeline;
 
 class Sprite {
 public:
@@ -27,7 +27,7 @@ public:
 	// 初期化処理
 	//===========================================//
 
-	void Initialize(SpriteCommon* spriteCommon, const std::string& textureFilePath);
+	void Initialize(SpritePipeline* spritePipeline, const std::string& textureFilePath);
 
 	//===========================================//
 	// 更新処理
@@ -150,10 +150,10 @@ private:
 private:
 
 	//===========================================//
-	// SpriteCommon
+	// SpritePipeline
 	//===========================================//
 
-	SpriteCommon* spriteCommon_ = nullptr;
+	SpritePipeline* spritePipeline_ = nullptr;
 
 	//===========================================//
 	// Material

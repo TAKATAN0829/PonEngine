@@ -8,13 +8,14 @@ class ModelCollection;
 class SceneManager;
 class TimeManager;
 class Object3dPipeline;
-class SpriteCommon;
+class SpritePipeline;
 class ParticleRenderer;
 
 //=================================================================================================//
 // シーンに渡す共通機能
 
 struct SceneContext {
+	Matrix4x4* projectionInverse = nullptr;
 
 	// 遷移要求を渡す先。各シーンは所有しない。
 	SceneManager* sceneManager;
@@ -22,7 +23,7 @@ struct SceneContext {
 
 	Object3dPipeline* object3dPipeline = nullptr;
 
-	SpriteCommon* spriteCommon = nullptr;
+	SpritePipeline* spritePipeline = nullptr;
 
 	ParticleRenderer* particleRenderer = nullptr;
 };

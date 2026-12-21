@@ -102,12 +102,20 @@ void Engine::Initialize() {
 	particleRenderer_->Initialize(dxCommon_.get(), srvManager_.get(), shaderCompiler_.get());
 
 	//===========================================//
-	// SpriteCommon初期化
+	// SpritePipeline初期化
 	//===========================================//
 
-	spriteCommon_ = std::make_unique<SpriteCommon>();
+	spritePipeline_ = std::make_unique<SpritePipeline>();
 
-	spriteCommon_->Initialize(dxCommon_.get(), srvManager_.get(), shaderCompiler_.get());
+	spritePipeline_->Initialize(dxCommon_.get(), srvManager_.get(), shaderCompiler_.get());
+
+	sceneTexture_.Initialize(dxCommon_.get(), srvManager_.get(), WinApp::kClientWidth, WinApp::kClientHeight);
+	const char* masks[] = { "resources/noise0.png", "resources/noise1.png" };
+	for (size_t i = 0; i < std::size(masks); ++i) {
+		TextureManager::GetInstance()->Load(masks[i]);
+		postEffectSettings_.maskSrv[i] = TextureManager::GetInstance()->GetSrvHandleGPU(masks[i]);
+	}
+	postEffectPipeline_.Initialize(dxCommon_->GetDevice(), shaderCompiler_.get());
 
 }
 
@@ -158,11 +166,28 @@ void Engine::PreDraw() {
 	//===========================================//
 
 	srvManager_->SetDescriptorHeap();
+	sceneTexture_.PreDraw();
 
 }
 
 //=================================================================================================//
 // 描画後処理
+
+void Engine::CopySceneToBackBuffer() {
+	// シーンの書き込みを終え、同じ画像を t0 から読み取る。
+	sceneTexture_.PostDraw();
+	auto commands = dxCommon_->GetCommandList();
+	const bool useDepth = postEffectSettings_.type == PostEffectType::DepthOutline;
+	if (useDepth) {
+		sceneTexture_.TransitionDepth(true);
+	}
+	postEffectPipeline_.Bind(commands, sceneTexture_.GetGPUHandle(), sceneTexture_.GetDepthGPUHandle(), postEffectSettings_);
+	commands->DrawInstanced(3, 1, 0, 0);
+	if (useDepth) {
+		// 次のフレームで深度をクリアして書き込める状態に戻す。
+		sceneTexture_.TransitionDepth(false);
+	}
+}
 
 void Engine::PostDraw() {
 
@@ -177,13 +202,15 @@ void Engine::PostDraw() {
 // 終了処理
 
 void Engine::Finalize() {
+	sceneTexture_.Finalize();
+	postEffectPipeline_ = {};
 
 	//===========================================//
-	// SpriteCommon解放
+	// SpritePipeline解放
 	//===========================================//
 
-	spriteCommon_->Finalize();
-	spriteCommon_.reset();
+	spritePipeline_->Finalize();
+	spritePipeline_.reset();
 
 	//===========================================//
 	// Renderer解放
@@ -256,10 +283,11 @@ void Engine::Finalize() {
 //=================================================================================================//
 // シーンに渡す描画機能
 
-SceneContext Engine::GetSceneContext() const {
+SceneContext Engine::GetSceneContext() {
 	SceneContext context{};
+	context.projectionInverse = &postEffectSettings_.projectionInverse;
 	context.object3dPipeline = object3dPipeline_.get();
-	context.spriteCommon = spriteCommon_.get();
+	context.spritePipeline = spritePipeline_.get();
 	context.particleRenderer = particleRenderer_.get();
 	return context;
 }

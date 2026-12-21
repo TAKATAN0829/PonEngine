@@ -72,7 +72,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)..\externals;$(ProjectDir)..\externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\pipeline;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)..\externals;$(ProjectDir)..\externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
@@ -88,7 +88,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)..\externals;$(ProjectDir)..\externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\pipeline;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)..\externals;$(ProjectDir)..\externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Development|x64'">
@@ -105,7 +105,7 @@
       <MultiProcessorCompilation>true</MultiProcessorCompilation>
       <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
       <TreatWarningAsError>true</TreatWarningAsError>
-      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)..\externals;$(ProjectDir)..\externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
+      <AdditionalIncludeDirectories>$(ProjectDir)engine\core;$(ProjectDir)engine\gameobject;$(ProjectDir)engine\physics;$(ProjectDir)engine\component;$(ProjectDir)engine\animation;$(ProjectDir)engine\base;$(ProjectDir)engine\dx12;$(ProjectDir)engine\asset;$(ProjectDir)engine\renderer;$(ProjectDir)engine\pipeline;$(ProjectDir)engine\object;$(ProjectDir)engine\math;$(ProjectDir)engine\io;$(ProjectDir)engine\audio;$(ProjectDir)engine\scene;$(ProjectDir)engine\utility;$(ProjectDir)..\externals;$(ProjectDir)..\externals\assimp\include;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories>
     </ClCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
@@ -151,7 +151,7 @@
     <ClCompile Include="engine\object\Object3d.cpp" />
     <ClCompile Include="engine\object\Particle.cpp" />
     <ClCompile Include="engine\object\GPUParticle.cpp" />
-    <ClCompile Include="engine\dx12\PipelineManager.cpp">
+    <ClCompile Include="engine\dx12\PipelineFactory.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
     </ClCompile>
     <ClCompile Include="engine\dx12\ResourceManager.cpp">
@@ -168,8 +168,10 @@
     <ClCompile Include="engine\object\Transform.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>
     </ClCompile>
-    <ClCompile Include="engine\renderer\Object3dPipeline.cpp" />
-    <ClCompile Include="engine\renderer\SpriteCommon.cpp" />
+    <ClCompile Include="engine\pipeline\Object3dPipeline.cpp" />
+    <ClCompile Include="engine\pipeline\SpritePipeline.cpp" />
+    <ClCompile Include="engine\pipeline\ParticlePipeline.cpp" />
+    <ClCompile Include="engine\pipeline\PostEffectPipeline.cpp" />
     <ClCompile Include="engine\renderer\ParticleRenderer.cpp" />
     <ClCompile Include="engine\math\Random.cpp" />
     <ClCompile Include="engine\math\MathUtility.cpp" />
@@ -179,7 +181,7 @@
     <ClCompile Include="engine\asset\ModelManager.cpp" />
     <ClCompile Include="engine\scene\ModelCollection.cpp" />
     <ClCompile Include="engine\renderer\ModelRenderer.cpp" />
-    <ClCompile Include="engine\renderer\RendererTexture.cpp" />
+    <ClCompile Include="engine\renderer\RenderTexture.cpp" />
     <ClInclude Include="engine\animation\Animation.h" />
     <ClInclude Include="engine\animation\Skeleton.h" />
     <ClInclude Include="engine\animation\SkinCluster.h" />
@@ -213,7 +215,7 @@
     <ClInclude Include="engine\object\Particle.h" />
     <ClInclude Include="engine\object\GPUParticle.h" />
     <ClInclude Include="engine\dx12\BlendMode.h" />
-    <ClInclude Include="engine\dx12\PipelineManager.h" />
+    <ClInclude Include="engine\dx12\PipelineFactory.h" />
     <ClInclude Include="engine\dx12\ResourceManager.h" />
     <ClInclude Include="engine\dx12\ShaderCompiler.h" />
     <ClInclude Include="engine\object\Sprite.h" />
@@ -227,8 +229,10 @@
     <ClInclude Include="engine\scene\IScene.h" />
     <ClInclude Include="engine\scene\SceneManager.h" />
     <ClInclude Include="engine\object\Transform.h" />
-    <ClInclude Include="engine\renderer\Object3dPipeline.h" />
-    <ClInclude Include="engine\renderer\SpriteCommon.h" />
+    <ClInclude Include="engine\pipeline\Object3dPipeline.h" />
+    <ClInclude Include="engine\pipeline\SpritePipeline.h" />
+    <ClInclude Include="engine\pipeline\ParticlePipeline.h" />
+    <ClInclude Include="engine\pipeline\PostEffectPipeline.h" />
     <ClInclude Include="engine\renderer\ParticleRenderer.h" />
     <ClInclude Include="engine\math\Random.h" />
     <ClInclude Include="engine\math\Geometry.h" />
@@ -238,7 +242,7 @@
     <ClInclude Include="engine\asset\ModelManager.h" />
     <ClInclude Include="engine\scene\ModelCollection.h" />
     <ClInclude Include="engine\renderer\ModelRenderer.h" />
-    <ClInclude Include="engine\renderer\RendererTexture.h" />
+    <ClInclude Include="engine\renderer\RenderTexture.h" />
     <ClCompile Include="engine\scene\SceneFile.cpp" />
     <ClInclude Include="engine\scene\SceneFile.h" />
   </ItemGroup>

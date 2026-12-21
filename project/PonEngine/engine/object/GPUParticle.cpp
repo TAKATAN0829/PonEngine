@@ -60,18 +60,18 @@ GPUParticle::GPUParticle(ParticleRenderer* renderer, const std::string& texture)
 	desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 	desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
 	if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
-		D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&particles_)))) {
+		D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&particles_)))) {
 		throw std::runtime_error("GPU particle allocation failed");
 	}
 
 	desc.Width = sizeof(int32_t);
 	if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
-		D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&freeListIndex_)))) {
+		D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&freeListIndex_)))) {
 		throw std::runtime_error("Particle counter allocation failed");
 	}
 	desc.Width = sizeof(uint32_t) * kCapacity;
 	if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
-		D3D12_RESOURCE_STATE_UNORDERED_ACCESS, nullptr, IID_PPV_ARGS(&freeList_)))) {
+		D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&freeList_)))) {
 		throw std::runtime_error("Particle free list allocation failed");
 	}
 
@@ -110,6 +110,7 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 
 	if (!initialized_ || elapsed_ > 0.f) {
+		// 初回のバッファは COMMON から UAV へ暗黙に昇格する。
 		if (initialized_) { cmd->ResourceBarrier(1, &barrier); }
 		using Pass = ParticleRenderer::Pass;
 		auto dispatch = [&](Pass pass) {
@@ -160,5 +161,5 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 	material_.Bind();
 	srv->SetGraphicsRootDescriptorTable(1, srvIndex_);
 	cmd->SetGraphicsRootConstantBufferView(3, viewBuffer_->GetGPUVirtualAddress());
-	renderer_->GetMesh()->Draw(kCapacity);
+	renderer_->Draw(kCapacity);
 }

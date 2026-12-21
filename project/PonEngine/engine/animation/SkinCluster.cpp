@@ -67,7 +67,7 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 	desc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 	desc.Flags = D3D12_RESOURCE_FLAG_ALLOW_UNORDERED_ACCESS;
 	if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
-		D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER, nullptr, IID_PPV_ARGS(&output_)))) {
+		D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&output_)))) {
 		throw std::runtime_error("Skinning output allocation failed");
 	}
 	outputView_ = { output_->GetGPUVirtualAddress(), static_cast<UINT>(desc.Width), sizeof(Mesh::VertexData) };
@@ -116,7 +116,7 @@ void SkinCluster::Dispatch(ID3D12GraphicsCommandList* commands) {
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Transition.pResource = output_.Get();
 	barrier.Transition.Subresource = D3D12_RESOURCE_BARRIER_ALL_SUBRESOURCES;
-	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
+	barrier.Transition.StateBefore = outputState_;
 	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 	commands->ResourceBarrier(1, &barrier);
 
@@ -126,7 +126,9 @@ void SkinCluster::Dispatch(ID3D12GraphicsCommandList* commands) {
 	commands->SetComputeRootConstantBufferView(4, info_->GetGPUVirtualAddress());
 	// Skinning.CS.hlslの1グループは1024頂点。端数は切り上げる。
 	commands->Dispatch((vertexCount_ + 1023) / 1024, 1, 1);
-	std::swap(barrier.Transition.StateBefore, barrier.Transition.StateAfter);
+	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
+	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
+	outputState_ = barrier.Transition.StateAfter;
 	commands->ResourceBarrier(1, &barrier);
 	dirty_ = false;
 }

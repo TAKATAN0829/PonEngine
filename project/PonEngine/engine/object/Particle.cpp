@@ -161,6 +161,7 @@ void Particle::Update(const Matrix4x4& viewProjectionMatrix, const Matrix4x4& ca
 // 描画処理
 
 void Particle::Draw() {
+	if (numInstance_ == 0) { return; }
 
 	// 確保したResourceの数を超えて描画しない
 	assert(numInstance_ <= kNumMaxInstance);
@@ -187,7 +188,7 @@ void Particle::Draw() {
 	// インスタンス数だけ描画
 	//===========================================//
 
-	renderer_->GetMesh()->Draw(numInstance_);
+	renderer_->Draw(numInstance_);
 }
 
 //=================================================================================================//

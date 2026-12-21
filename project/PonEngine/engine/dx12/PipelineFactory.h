@@ -20,7 +20,7 @@ using Microsoft::WRL::ComPtr;
 #include "ShaderCompiler.h"
 #include "BlendMode.h"
 
-class PipelineManager {
+class PipelineFactory {
 public:
 
 	//===========================================//
