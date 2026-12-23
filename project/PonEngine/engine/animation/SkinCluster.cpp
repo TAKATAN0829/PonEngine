@@ -7,12 +7,27 @@
 #include "MathUtility.h"
 
 //=================================================================================================//
-// 骨ごとのウェイトを頂点ごとに並べ替える
+// 生成時の状態設定
+
+SkinCluster::SkinCluster() {
+	srv_ = nullptr;
+	outputView_ = {};
+	outputState_ = D3D12_RESOURCE_STATE_COMMON;
+	vertexCount_ = 0;
+	isDirty_ = false;
+}
+
+//=================================================================================================//
+// 初期化処理
 
 void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skeleton& skeleton, const Model& source) {
+	//===========================================//
+	// 骨ごとのウェイトを頂点ごとに並べ替える
+	//===========================================//
+
 	const auto& model = source.GetModelData();
 	static_assert(sizeof(Mesh::VertexData) == 36 && sizeof(VertexInfluence) == 32 && sizeof(WellForGPU) == 128);
-	if (model.vertices.empty() || model.vertices.size() > 65535u * 1024u) {
+	if (model.vertices.empty() || model.vertices.size() > kMaxDispatchGroups * kThreadGroupSize) {
 		throw std::runtime_error("Invalid skinning dispatch size");
 	}
 	vertexCount_ = static_cast<UINT>(model.vertices.size());
@@ -20,7 +35,9 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 	std::vector<VertexInfluence> influences(model.vertices.size());
 	for (const auto& [name, data] : model.skinClusterData) {
 		auto it = skeleton.jointMap.find(name);
-		if (it == skeleton.jointMap.end()) { continue; }
+		if (it == skeleton.jointMap.end()) {
+			continue;
+		}
 		inverseBindPoseMatrices_[it->second] = data.inverseBindPoseMatrix;
 		for (const auto& vertex : data.vertexWeights) {
 			auto& dst = influences.at(vertex.vertexIndex);
@@ -37,9 +54,13 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 	}
 	for (auto& influence : influences) {
 		float sum = 0.f;
-		for (float w : influence.weights) { sum += w; }
+		for (float weight : influence.weights) {
+			sum += weight;
+		}
 		if (sum > 0.f) {
-			for (float& w : influence.weights) { w /= sum; }
+			for (float& weight : influence.weights) {
+				weight /= sum;
+			}
 		}
 	}
 
@@ -47,12 +68,16 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 	const UINT bytes = static_cast<UINT>(sizeof(VertexInfluence) * influences.size());
 	influenceResource_ = ResourceManager::CreateBufferResource(device, bytes, "skinInfluences");
 	void* mapped = nullptr;
-	if (FAILED(influenceResource_->Map(0, nullptr, &mapped))) { throw std::runtime_error("Skin influence map failed"); }
+	if (FAILED(influenceResource_->Map(0, nullptr, &mapped))) {
+		throw std::runtime_error("Skin influence map failed");
+	}
 	std::memcpy(mapped, influences.data(), bytes);
 	influenceResource_->Unmap(0, nullptr);
 
 	paletteResource_ = ResourceManager::CreateBufferResource(device, sizeof(WellForGPU) * skeleton.joints.size(), "skinPalette");
-	if (FAILED(paletteResource_->Map(0, nullptr, &mapped))) { throw std::runtime_error("Skin palette map failed"); }
+	if (FAILED(paletteResource_->Map(0, nullptr, &mapped))) {
+		throw std::runtime_error("Skin palette map failed");
+	}
 	palette_ = { static_cast<WellForGPU*>(mapped), skeleton.joints.size() };
 	// GPUが直接書き込める出力バッファを作り、描画時は同じ領域をVBVとして読む。
 	D3D12_HEAP_PROPERTIES heap{};
@@ -73,14 +98,18 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 	outputView_ = { output_->GetGPUVirtualAddress(), static_cast<UINT>(desc.Width), sizeof(Mesh::VertexData) };
 
 	info_ = ResourceManager::CreateBufferResource(device, 256, "skinInfo");
-	if (FAILED(info_->Map(0, nullptr, &mapped))) { throw std::runtime_error("Skin info map failed"); }
+	if (FAILED(info_->Map(0, nullptr, &mapped))) {
+		throw std::runtime_error("Skin info map failed");
+	}
 	std::memcpy(mapped, &vertexCount_, sizeof(vertexCount_));
 	info_->Unmap(0, nullptr);
 
 	srv_ = srv;
-	descriptors_.reserve(4);
-	for (UINT i = 0; i < 4; ++i) {
-		if (srv_->IsFull()) { throw std::runtime_error("Skinning descriptor heap full"); }
+	descriptors_.reserve(kDescriptorCount);
+	for (UINT i = 0; i < kDescriptorCount; ++i) {
+		if (srv_->IsFull()) {
+			throw std::runtime_error("Skinning descriptor heap full");
+		}
 		descriptors_.push_back(srv_->Allocate());
 	}
 	srv_->CreateSRVforStructuredBuffer(descriptors_[0], paletteResource_.Get(), static_cast<UINT>(palette_.size()), sizeof(WellForGPU));
@@ -98,20 +127,30 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 // 基準姿勢から現在の姿勢への変換と法線用の逆転置行列を更新
 
 void SkinCluster::Update(const Skeleton& skeleton) {
-	dirty_ = true;
+	isDirty_ = true;
 	for (size_t i = 0; i < palette_.size(); ++i) {
 		const auto matrix = MathUtility::Multiply(inverseBindPoseMatrices_[i], skeleton.joints[i].skeletonSpaceMatrix);
 		palette_[i] = { matrix, MathUtility::Transpose(MathUtility::Inverse(matrix)) };
 	}
 }
 
+//=================================================================================================//
+// 終了処理
+
 SkinCluster::~SkinCluster() {
-	for (auto index : descriptors_) { srv_->Free(index); }
+	for (uint32_t index : descriptors_) {
+		srv_->Free(index);
+	}
 }
+
+//=================================================================================================//
+// GPUでのスキニング計算
 
 // 同じ姿勢を複数回描画する場合は計算結果を再利用する。
 void SkinCluster::Dispatch(ID3D12GraphicsCommandList* commands) {
-	if (!dirty_) { return; }
+	if (!isDirty_) {
+		return;
+	}
 	D3D12_RESOURCE_BARRIER barrier{};
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Transition.pResource = output_.Get();
@@ -120,15 +159,15 @@ void SkinCluster::Dispatch(ID3D12GraphicsCommandList* commands) {
 	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 	commands->ResourceBarrier(1, &barrier);
 
-	for (UINT i = 0; i < 4; ++i) {
+	for (UINT i = 0; i < kDescriptorCount; ++i) {
 		commands->SetComputeRootDescriptorTable(i, srv_->GetGPUDescriptorHandle(descriptors_[i]));
 	}
 	commands->SetComputeRootConstantBufferView(4, info_->GetGPUVirtualAddress());
 	// Skinning.CS.hlslの1グループは1024頂点。端数は切り上げる。
-	commands->Dispatch((vertexCount_ + 1023) / 1024, 1, 1);
+	commands->Dispatch((vertexCount_ + kThreadGroupSize - 1) / kThreadGroupSize, 1, 1);
 	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER;
 	outputState_ = barrier.Transition.StateAfter;
 	commands->ResourceBarrier(1, &barrier);
-	dirty_ = false;
+	isDirty_ = false;
 }

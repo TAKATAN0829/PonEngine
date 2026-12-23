@@ -7,29 +7,17 @@
 
 #ifdef USE_IMGUI
 #include "imgui/imgui.h"
-
-void Animator::DrawImGui() {
-	if (ImGui::TreeNode("Animator")) {
-		if (animation_.duration > 0.0f) {
-			ImGui::Checkbox("Loop", &loop_);
-			ImGui::SliderFloat("Time (s)", &time_, 0.0f, animation_.duration);
-		} else {
-			ImGui::TextUnformatted("No animation");
-		}
-		ImGui::TreePop();
-	}
-}
 #endif
 
 //=================================================================================================//
 // 再生・停止処理
 
-Animator::Animator() : animation_{}, time_(0.0f), loop_(false) {}
+Animator::Animator() : animation_{}, time_(0.0f), isLooping_(false) {}
 
 void Animator::Play(Animation animation, bool loop) {
 	animation_ = std::move(animation);
 	time_ = 0.0f;
-	loop_ = loop;
+	isLooping_ = loop;
 }
 
 void Animator::Stop() {
@@ -48,7 +36,7 @@ void Animator::Update(float deltaTime) {
 
 	// ループ時は終端を超えた分を次の周回へ持ち越す。単発再生では最終姿勢を保つ。
 	time_ += deltaTime;
-	if (loop_) {
+	if (isLooping_) {
 		time_ = std::fmod(time_, duration);
 	} else {
 		time_ = std::min(time_, duration);
@@ -80,3 +68,20 @@ void Animator::ApplyAnimation(Skeleton& skeleton) const {
 	}
 
 }
+
+#ifdef USE_IMGUI
+//=================================================================================================//
+// パラメーターの描画
+
+void Animator::DrawImGui() {
+	if (ImGui::TreeNode("Animator")) {
+		if (animation_.duration > 0.0f) {
+			ImGui::Checkbox("Loop", &isLooping_);
+			ImGui::SliderFloat("Time (s)", &time_, 0.0f, animation_.duration);
+		} else {
+			ImGui::TextUnformatted("No animation");
+		}
+		ImGui::TreePop();
+	}
+}
+#endif

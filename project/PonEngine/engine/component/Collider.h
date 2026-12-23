@@ -21,10 +21,10 @@ public:
 	const Vector3& GetSize() const { return size_; }
 
 protected:
-	explicit Collider(Shape shape) : shape_(shape) {}
+	explicit Collider(Shape shape);
 
-	static bool IsValid(float value) { return std::isfinite(value) && value > 0.0f; }
-	Vector3 size_ = { 1.0f, 1.0f, 1.0f };
+	static bool IsValid(float value);
+	Vector3 size_;
 
 private:
 	Shape shape_;
@@ -39,18 +39,14 @@ public:
 	void DrawImGui() override;
 #endif
 
-	BoxCollider() : Collider(Shape::Box) {}
+	BoxCollider();
 
 	//===========================================//
 	// 寸法の設定
 	//===========================================//
 
 	// 箱の幅・高さ・奥行き。Joltが使う半幅への変換は物理側で行う。
-	void SetSize(const Vector3& size) {
-		if (IsValid(size.x) && IsValid(size.y) && IsValid(size.z)) {
-			size_ = size;
-		}
-	}
+	void SetSize(const Vector3& size);
 };
 
 //=================================================================================================//
@@ -62,19 +58,13 @@ public:
 	void DrawImGui() override;
 #endif
 
-	SphereCollider() : Collider(Shape::Sphere) {}
+	SphereCollider();
 
 	//===========================================//
 	// 半径の設定・取得
 	//===========================================//
 
-	void SetRadius(float radius) {
-		if (IsValid(radius) && std::isfinite(radius * 2.0f)) {
-			// 箱と同じ寸法データで扱えるように、各軸に直径を保存する。
-			const float diameter = radius * 2.0f;
-			size_ = { diameter, diameter, diameter };
-		}
-	}
+	void SetRadius(float radius);
 
 	float GetRadius() const { return size_.x * 0.5f; }
 };

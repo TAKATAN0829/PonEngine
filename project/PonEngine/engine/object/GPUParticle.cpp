@@ -1,7 +1,8 @@
+#include "GPUParticle.h"
+
 #ifdef USE_IMGUI
 #include "imgui/imgui.h"
 #endif
-#include "GPUParticle.h"
 #include "ParticleRenderer.h"
 #include "DirectXCommon.h"
 #include "ResourceManager.h"
@@ -40,8 +41,39 @@ namespace {
 	}
 }
 
+//=================================================================================================//
+// エミッターの初期値
+
+GPUParticle::EmitterSphere::EmitterSphere() {
+	translate = {};
+	radius = 1.f;
+	count = 10;
+	frequency = 0.5f;
+	frequencyTime = 0.f;
+	emit = 0;
+}
+
+//=================================================================================================//
+// 生成処理
+
 GPUParticle::GPUParticle(ParticleRenderer* renderer, const std::string& texture)
 	: renderer_(renderer) {
+	//===========================================//
+	// 更新状態の初期化
+	//===========================================//
+
+	isEnabled_ = true;
+	srvIndex_ = 0;
+	uavIndex_ = 0;
+	time_ = 0.f;
+	elapsed_ = 0.f;
+	isInitialized_ = false;
+
+	//===========================================//
+	// GPUリソースの生成
+	//===========================================//
+
+
 	renderer_->PrepareGPU();
 	auto dx = renderer_->GetDxCommon();
 	auto device = dx->GetDevice();
@@ -79,7 +111,9 @@ GPUParticle::GPUParticle(ParticleRenderer* renderer, const std::string& texture)
 	}
 
 	// 同じ粒子配列を計算時はUAV、描画時はSRVで参照する。
-	if (srv->IsFull()) { throw std::runtime_error("No particle SRV slot"); }
+	if (srv->IsFull()) {
+		throw std::runtime_error("No particle SRV slot");
+	}
 	srvIndex_ = srv->Allocate();
 	if (srv->IsFull()) {
 		srv->Free(srvIndex_);
@@ -94,14 +128,25 @@ GPUParticle::GPUParticle(ParticleRenderer* renderer, const std::string& texture)
 	device->CreateUnorderedAccessView(particles_.Get(), nullptr, &uav, srv->GetCPUDescriptorHandle(uavIndex_));
 }
 
+//=================================================================================================//
+// 終了処理
+
 GPUParticle::~GPUParticle() {
 	renderer_->GetSrvManager()->Free(srvIndex_);
 	renderer_->GetSrvManager()->Free(uavIndex_);
 }
 
+//=================================================================================================//
+// 更新処理
+
 void GPUParticle::Simulate(float deltaTime) {
-	if (deltaTime > 0.f) { elapsed_ += deltaTime; }
+	if (deltaTime > 0.f) {
+		elapsed_ += deltaTime;
+	}
 }
+
+//=================================================================================================//
+// 描画処理
 
 void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera) {
 	auto cmd = renderer_->GetDxCommon()->GetCommandList();
@@ -112,15 +157,20 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 	barrier.Transition.StateBefore = D3D12_RESOURCE_STATE_NON_PIXEL_SHADER_RESOURCE;
 	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 
-	if (!initialized_ || elapsed_ > 0.f) {
+	if (!isInitialized_ || elapsed_ > 0.f) {
 		// 初回のバッファは COMMON から UAV へ暗黙に昇格する。
-		if (initialized_) { cmd->ResourceBarrier(1, &barrier); }
+		if (isInitialized_) {
+			cmd->ResourceBarrier(1, &barrier);
+		}
 		using Pass = ParticleRenderer::Pass;
 		auto dispatch = [&](Pass pass) {
 			renderer_->BeginGPUCompute(pass);
 			cmd->SetComputeRootDescriptorTable(0, srv->GetGPUDescriptorHandle(uavIndex_));
 			cmd->SetComputeRootConstantBufferView(1, emitterBuffer_->GetGPUVirtualAddress());
-			struct PerFrame { float time, deltaTime; };
+			struct PerFrame {
+				float time;
+				float deltaTime;
+			};
 			PerFrame frame{ time_, elapsed_ };
 			cmd->SetComputeRoot32BitConstants(2, 2, &frame, 0);
 			cmd->SetComputeRootUnorderedAccessView(3, freeListIndex_->GetGPUVirtualAddress());
@@ -132,9 +182,9 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 			wait.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
 			cmd->ResourceBarrier(1, &wait);
 		};
-		if (!initialized_) {
+		if (!isInitialized_) {
 			dispatch(Pass::Initialize);
-			initialized_ = true;
+			isInitialized_ = true;
 		}
 		if (elapsed_ > 0.f) {
 			time_ += elapsed_;
@@ -149,7 +199,9 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 				}
 			}
 			Upload(emitterBuffer_.Get(), emitter_);
-			if (emitter_.emit) { dispatch(Pass::Emit); }
+			if (emitter_.emit) {
+				dispatch(Pass::Emit);
+			}
 			dispatch(Pass::Update);
 			elapsed_ = 0.f;
 		}
@@ -158,7 +210,9 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 	}
 
 	PerView view{ viewProjection, camera };
-	view.billboardMatrix.m[3][0] = view.billboardMatrix.m[3][1] = view.billboardMatrix.m[3][2] = 0.f;
+	view.billboardMatrix.m[3][0] = 0.f;
+	view.billboardMatrix.m[3][1] = 0.f;
+	view.billboardMatrix.m[3][2] = 0.f;
 	Upload(viewBuffer_.Get(), view);
 	renderer_->PreDrawGPU();
 	material_.Bind();
@@ -167,18 +221,21 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 	renderer_->Draw(kCapacity);
 }
 
+//=================================================================================================//
+// パラメーターの描画
+
 void GPUParticle::DrawImGui() {
 #ifdef USE_IMGUI
 	if (ImGui::Begin("Settings")) {
 		ImGui::PushID(this);
 		ImGui::Separator();
-		ImGui::Checkbox("GPU Particles", &enabled_);
+		ImGui::Checkbox("GPU Particles", &isEnabled_);
 		auto& emitter = emitter_;
 		ImGui::DragFloat3("GPU Position", &emitter.translate.x, 0.05f);
 		ImGui::SliderFloat("GPU Radius", &emitter.radius, 0.f, 10.f);
 		ImGui::SliderFloat("GPU Interval (s)", &emitter.frequency, 0.01f, 2.f);
 		int count = static_cast<int>(emitter.count);
-		if (ImGui::SliderInt("GPU Count", &count, 0, 1024, "%d", ImGuiSliderFlags_AlwaysClamp)) {
+		if (ImGui::SliderInt("GPU Count", &count, 0, static_cast<int>(kCapacity), "%d", ImGuiSliderFlags_AlwaysClamp)) {
 			emitter.count = static_cast<uint32_t>(count);
 		}
 		ImGui::PopID();

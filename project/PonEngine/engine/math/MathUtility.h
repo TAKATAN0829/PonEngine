@@ -11,6 +11,13 @@
 
 class MathUtility {
 public:
+	//===========================================//
+	// 定数
+	//===========================================//
+
+	// Quaternionの方向・補間計算
+	static constexpr float kQuaternionTolerance = 1.0e-6f;
+
 
 	// Vector3
 

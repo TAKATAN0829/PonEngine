@@ -29,7 +29,10 @@ Animation LoadAnimationFile(const std::string& directoryPath, const std::string&
 
 	const aiAnimation& source = *scene->mAnimations[0];
 	// 周波数が未指定のファイルは1秒を25ティックとして扱う。
-	const double ticks = source.mTicksPerSecond > 0.0 ? source.mTicksPerSecond : 25.0;
+	double ticks = AnimationConstants::kDefaultTicksPerSecond;
+	if (source.mTicksPerSecond > 0.0) {
+		ticks = source.mTicksPerSecond;
+	}
 	Animation animation{};
 	animation.duration = static_cast<float>(source.mDuration / ticks);
 	if (!std::isfinite(animation.duration) || animation.duration <= 0.0f) {

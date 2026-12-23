@@ -53,38 +53,38 @@ private:
 	// Transform
 	//===========================================//
 
-	Transform transform_{};
+	Transform transform_;
 
 	//===========================================//
 	// ViewMatrix
 	//===========================================//
 
-	Matrix4x4 viewMatrix_{};
+	Matrix4x4 viewMatrix_;
 
 	//===========================================//
 	// ProjectionMatrix
 	//===========================================//
 
-	Matrix4x4 projectionMatrix_{};
+	Matrix4x4 projectionMatrix_;
 
 	//===========================================//
 	// ViewProjectionMatrix
 	//===========================================//
 
-	Matrix4x4 viewProjectionMatrix_{};
+	Matrix4x4 viewProjectionMatrix_;
 
 	//===========================================//
 	// 画面サイズ
 	//===========================================//
 
-	int32_t clientWidth_ = 0;
-	int32_t clientHeight_ = 0;
+	int32_t clientWidth_;
+	int32_t clientHeight_;
 
 	//===========================================//
 	// Projection設定
 	//===========================================//
 
-	float fovY_ = 0.45f;
-	float nearClip_ = 0.1f;
-	float farClip_ = 1000.0f;
+	float fovY_;
+	float nearClip_;
+	float farClip_;
 };

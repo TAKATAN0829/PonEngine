@@ -112,6 +112,9 @@
     <ClCompile Include="engine\animation\Animation.cpp" />
     <ClCompile Include="engine\animation\Skeleton.cpp" />
     <ClCompile Include="engine\animation\SkinCluster.cpp" />
+    <ClCompile Include="engine\component\Collider.cpp" />
+    <ClCompile Include="engine\component\Rigidbody.cpp" />
+    <ClCompile Include="engine\component\Component.cpp" />
     <ClCompile Include="engine\component\Animator.cpp" />
     <ClCompile Include="engine\audio\AudioSystem.cpp">
       <Optimization Condition="'$(Configuration)|$(Platform)'=='Development|x64'">MaxSpeed</Optimization>

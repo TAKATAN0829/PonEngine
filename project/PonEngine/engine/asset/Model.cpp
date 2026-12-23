@@ -137,7 +137,10 @@ Model::ModelData Model::LoadModelFile(const std::string& directoryPath, const st
 			auto& joint = modelData.skinClusterData[bone.mName.C_Str()];
 			for (unsigned row = 0; row < 4; ++row) {
 				for (unsigned col = 0; col < 4; ++col) {
-					float sign = (row == 0) != (col == 0) ? -1.f : 1.f;
+					float sign = 1.f;
+					if ((row == 0) != (col == 0)) {
+						sign = -1.f;
+					}
 					joint.inverseBindPoseMatrix.m[row][col] = sign * bone.mOffsetMatrix[col][row];
 				}
 			}

@@ -49,7 +49,10 @@ void ModelRenderer::Update(const std::vector<ModelInstance>& models, const Matri
 		object.SetUseRootNodeMatrix(model.data.useRootNodeMatrix);
 
 		// 行列の更新
-		const Animator* animator = model.owner ? model.owner->GetComponent<Animator>() : nullptr;
+		const Animator* animator = nullptr;
+		if (model.owner != nullptr) {
+			animator = model.owner->GetComponent<Animator>();
+		}
 		object.Update(viewProjectionMatrix, animator);
 	}
 }

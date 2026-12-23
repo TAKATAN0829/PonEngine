@@ -3,14 +3,14 @@
 #include "Collider.h"
 #include "imgui/imgui.h"
 
-// 編集後も通常の設定と同じ検証を通す。球は半径から直径を計算する。
+
 void Rigidbody::DrawImGui() {
 	if (ImGui::TreeNode("Rigidbody")) {
 		float mass = GetMass();
 		if (ImGui::DragFloat("Mass", &mass, 0.05f)) {
 			SetMass(mass);
 		}
-		ImGui::Checkbox("Gravity", &useGravity_);
+		ImGui::Checkbox("Gravity", &isGravityEnabled_);
 		ImGui::TreePop();
 	}
 }

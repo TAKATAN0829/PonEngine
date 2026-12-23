@@ -31,5 +31,5 @@ public:
 private:
 	Animation animation_;
 	float time_;
-	bool loop_;
+	bool isLooping_;
 };

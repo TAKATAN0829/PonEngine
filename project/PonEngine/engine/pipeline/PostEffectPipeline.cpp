@@ -5,6 +5,70 @@
 #include <cstring>
 #include <stdexcept>
 
+//=================================================================================================//
+// エフェクト設定の初期値
+
+PostEffectSettings::RadialData::RadialData() {
+	center[0] = 0.5f;
+	center[1] = 0.5f;
+	width = 0.01f;
+	samples = 10;
+}
+
+PostEffectSettings::DissolveData::DissolveData() {
+	threshold = 0.5f;
+	edgeWidth = 0.03f;
+	padding[0] = 0.0f;
+	padding[1] = 0.0f;
+	edgeColor[0] = 1.0f;
+	edgeColor[1] = 0.4f;
+	edgeColor[2] = 0.3f;
+}
+
+PostEffectSettings::NoiseData::NoiseData() {
+	time = 1.0f;
+	amount = 1.0f;
+}
+
+PostEffectSettings::PostEffectSettings() {
+	//===========================================//
+	// エフェクトの選択と色
+	//===========================================//
+
+	type = PostEffectType::None;
+	tintColor = { 1.0f, 1.0f, 1.0f };
+
+	//===========================================//
+	// 周辺減光と輪郭
+	//===========================================//
+
+	vignetteScale = 16.0f;
+	vignettePower = 0.8f;
+	luminanceStrength = 6.0f;
+	depthStrength = 1.0f;
+	isEdgesOnly = false;
+	projectionInverse = MathUtility::MakeIdentity4x4();
+
+	//===========================================//
+	// フィルター
+	//===========================================//
+
+	filterRadius = 1;
+	gaussianSigma = 2.0f;
+
+	//===========================================//
+	// ノイズとディゾルブ
+	//===========================================//
+
+	isNoiseAnimated = true;
+	isDissolveAnimated = false;
+	maskIndex = 0;
+	maskSrv = {};
+}
+
+//=================================================================================================//
+// 初期化処理
+
 void PostEffectPipeline::Initialize(ID3D12Device* device, ShaderCompiler* compiler) {
 	// FullScreen.PS.hlsl の t0 にシーンの画像、s0 にサンプラーを割り当てる。
 	D3D12_DESCRIPTOR_RANGE range{ D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0, 0, 0 };
@@ -77,6 +141,9 @@ void PostEffectPipeline::Initialize(ID3D12Device* device, ShaderCompiler* compil
 	}
 }
 
+//=================================================================================================//
+// 描画設定
+
 void PostEffectPipeline::Bind(ID3D12GraphicsCommandList* commands, D3D12_GPU_DESCRIPTOR_HANDLE source, D3D12_GPU_DESCRIPTOR_HANDLE depthSource, const PostEffectSettings& settings) const {
 	commands->SetGraphicsRootSignature(rootSignature_.Get());
 	commands->SetPipelineState(pipelineStates_.at(static_cast<size_t>(settings.type)).Get());
@@ -94,9 +161,9 @@ void PostEffectPipeline::Bind(ID3D12GraphicsCommandList* commands, D3D12_GPU_DES
 		struct OutlineData {
 			Matrix4x4 projectionInverse;
 			float strength;
-			unsigned int edgesOnly;
+			unsigned int isEdgesOnly;
 		};
-		OutlineData data{ settings.projectionInverse, settings.luminanceStrength, settings.edgesOnly };
+		OutlineData data{ settings.projectionInverse, settings.luminanceStrength, settings.isEdgesOnly };
 		if (settings.type == PostEffectType::DepthOutline) {
 			data.strength = settings.depthStrength;
 			commands->SetGraphicsRootDescriptorTable(2, depthSource);

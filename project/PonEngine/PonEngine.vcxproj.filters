@@ -194,6 +194,15 @@
     <ClCompile Include="engine\animation\SkinCluster.cpp">
       <Filter>engine\animation</Filter>
     </ClCompile>
+    <ClCompile Include="engine\component\Collider.cpp">
+      <Filter>engine\component</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\component\Rigidbody.cpp">
+      <Filter>engine\component</Filter>
+    </ClCompile>
+    <ClCompile Include="engine\component\Component.cpp">
+      <Filter>engine\component</Filter>
+    </ClCompile>
     <ClCompile Include="engine\component\Animator.cpp">
       <Filter>engine\component</Filter>
     </ClCompile>

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include <span>
 
@@ -25,6 +26,18 @@ public:
 	void Clear();
 
 private:
+	//===========================================//
+	// 定数
+	//===========================================//
+
+	// 衝突判定のレイヤー
+	static constexpr uint16_t kStatic = 0;
+	static constexpr uint16_t kDynamic = 1;
+
+	// 物理演算の更新時間
+	static constexpr double kStep = 1.0 / 60.0;
+	static constexpr int kMaxSteps = 12;
+
 	struct Impl;
 	// 最初の有効なColliderを登録するときに確保する。
 	std::unique_ptr<Impl> impl_;

@@ -40,11 +40,17 @@ void DrawPostEffectSettings(PostEffectSettings& settings) {
 		if (ImGui::Button("Depth Outline")) {
 			settings.type = PostEffectType::DepthOutline;
 		}
-		if (ImGui::Button("Radial Blur")) settings.type = PostEffectType::RadialBlur;
+		if (ImGui::Button("Radial Blur")) {
+			settings.type = PostEffectType::RadialBlur;
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("Dissolve")) settings.type = PostEffectType::Dissolve;
+		if (ImGui::Button("Dissolve")) {
+			settings.type = PostEffectType::Dissolve;
+		}
 		ImGui::SameLine();
-		if (ImGui::Button("Random")) settings.type = PostEffectType::Random;
+		if (ImGui::Button("Random")) {
+			settings.type = PostEffectType::Random;
+		}
 		if (settings.type == PostEffectType::RadialBlur) {
 			ImGui::SliderFloat2("Center", settings.radial.center, 0, 1);
 			ImGui::SliderFloat("Blur width", &settings.radial.width, 0, 0.05f);
@@ -53,15 +59,17 @@ void DrawPostEffectSettings(PostEffectSettings& settings) {
 			ImGui::RadioButton("noise0 (Cloud)", &settings.maskIndex, 0);
 			ImGui::SameLine();
 			ImGui::RadioButton("noise1 (Checker)", &settings.maskIndex, 1);
-			ImGui::Checkbox("Animate threshold", &settings.animateDissolve);
-			if (ImGui::SliderFloat("Threshold", &settings.dissolve.threshold, 0, 1)) settings.animateDissolve = false;
+			ImGui::Checkbox("Animate threshold", &settings.isDissolveAnimated);
+			if (ImGui::SliderFloat("Threshold", &settings.dissolve.threshold, 0, 1)) {
+				settings.isDissolveAnimated = false;
+			}
 			ImGui::SliderFloat("Edge width", &settings.dissolve.edgeWidth, 0.001f, 0.2f);
 			ImGui::ColorEdit3("Edge color", settings.dissolve.edgeColor);
 		} else if (settings.type == PostEffectType::Random) {
-			ImGui::Checkbox("Animate noise", &settings.animateNoise);
+			ImGui::Checkbox("Animate noise", &settings.isNoiseAnimated);
 			ImGui::SliderFloat("Noise amount", &settings.noise.amount, 0, 1);
 		} else if (settings.type == PostEffectType::LuminanceOutline || settings.type == PostEffectType::DepthOutline) {
-			ImGui::Checkbox("Edges only", &settings.edgesOnly);
+			ImGui::Checkbox("Edges only", &settings.isEdgesOnly);
 			if (settings.type == PostEffectType::DepthOutline) {
 				ImGui::SliderFloat("Strength", &settings.depthStrength, 0.0f, 5.0f);
 			} else {
@@ -147,10 +155,10 @@ void Framework::Update() {
 	engine_.Update();
 	timeManager_.Update();
 	auto& effect = engine_.GetPostEffectSettings();
-	if (effect.type == PostEffectType::Random && effect.animateNoise) {
+	if (effect.type == PostEffectType::Random && effect.isNoiseAnimated) {
 		effect.noise.time += timeManager_.GetDeltaTime();
 	}
-	if (effect.type == PostEffectType::Dissolve && effect.animateDissolve) {
+	if (effect.type == PostEffectType::Dissolve && effect.isDissolveAnimated) {
 		effect.dissolve.threshold = 0.5f + 0.5f * std::sin(static_cast<float>(timeManager_.GetTotalTime()));
 	}
 	if (IsEndRequest()) {

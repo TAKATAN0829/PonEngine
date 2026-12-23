@@ -5,6 +5,10 @@
 
 void DebugCamera::Initialize(int32_t clientWidth, int32_t clientHeight) {
 
+	input_ = nullptr;
+	moveSpeed_ = 0.2f;
+	rotateSpeed_ = 0.01f;
+
 	clientWidth_ = clientWidth;
 	clientHeight_ = clientHeight;
 

@@ -8,6 +8,12 @@ class Transform {
 public:
 
 	//===========================================//
+	// 生成処理
+	//===========================================//
+
+	Transform();
+
+	//===========================================//
 	// 更新処理
 	//===========================================//
 
@@ -33,15 +39,11 @@ public:
 
 public:
 
-	TransformData local_ = {
-		{1.0f, 1.0f, 1.0f},
-		{0.0f, 0.0f, 0.0f},
-		{0.0f, 0.0f, 0.0f}
-	};
+	TransformData local_;
 
 private:
 
-	Matrix4x4 worldMatrix_ = MathUtility::MakeIdentity4x4();
+	Matrix4x4 worldMatrix_;
 
-	Transform* parent_ = nullptr;
+	Transform* parent_;
 };

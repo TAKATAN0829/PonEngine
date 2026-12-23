@@ -1,55 +1,117 @@
 #pragma once
+
+// 自作
+#include "MathUtility.h"
+
+// DirectX
 #include <d3d12.h>
 #include <wrl.h>
+
+// C++
 #include <array>
-#include "MathUtility.h"
+
+using Microsoft::WRL::ComPtr;
 
 class ShaderCompiler;
 
-enum class PostEffectType { None, Grayscale, Vignette, BoxFilter, GaussianFilter, LuminanceOutline, DepthOutline, RadialBlur, Dissolve, Random, Count };
+enum class PostEffectType {
+	None,
+	Grayscale,
+	Vignette,
+	BoxFilter,
+	GaussianFilter,
+	LuminanceOutline,
+	DepthOutline,
+	RadialBlur,
+	Dissolve,
+	Random,
+	Count
+};
 
 struct PostEffectSettings {
-	PostEffectType type = PostEffectType::None;
-	float vignetteScale = 16.0f;
-	float vignettePower = 0.8f;
-	float luminanceStrength = 6.0f;
-	float depthStrength = 1.0f;
-	bool edgesOnly = false;
+	PostEffectSettings();
+
+	//===========================================//
+	// エフェクトの選択と調整値
+	//===========================================//
+
+	PostEffectType type;
+	float vignetteScale;
+	float vignettePower;
+	float luminanceStrength;
+	float depthStrength;
+	bool isEdgesOnly;
+
+	//===========================================//
+	// GPUへ渡すデータ
+	//===========================================//
+
 	// b0 に送る順序は各シェーダーの cbuffer と揃える。
 	struct RadialData {
-		float center[2] = { 0.5f, 0.5f };
-		float width = 0.01f;
-		int samples = 10;
-	} radial;
+		RadialData();
+		float center[2];
+		float width;
+		int samples;
+	};
+	RadialData radial;
+	
 	struct DissolveData {
-		float threshold = 0.5f;
-		float edgeWidth = 0.03f;
-		float padding[2]{};
-		float edgeColor[3] = { 1.0f, 0.4f, 0.3f };
-	} dissolve;
+		DissolveData();
+		float threshold;
+		float edgeWidth;
+		float padding[2];
+		float edgeColor[3];
+	};
+	DissolveData dissolve;
+
 	struct NoiseData {
-		float time = 1.0f;
-		float amount = 1.0f;
-	} noise;
-	bool animateNoise = true;
-	bool animateDissolve = false;
-	int maskIndex = 0;
-	std::array<D3D12_GPU_DESCRIPTOR_HANDLE, 2> maskSrv{};
-	Matrix4x4 projectionInverse = MathUtility::MakeIdentity4x4();
-	int filterRadius = 1;
-	float gaussianSigma = 2.0f;
-	std::array<float, 3> tintColor{ 1.0f, 1.0f, 1.0f };
+		NoiseData();
+		float time;
+		float amount;
+	};
+	NoiseData noise;
+
+	//===========================================//
+	// 時間変化と入力画像
+	//===========================================//
+
+	bool isNoiseAnimated;
+	bool isDissolveAnimated;
+	int maskIndex;
+	std::array<D3D12_GPU_DESCRIPTOR_HANDLE, 2> maskSrv;
+	Matrix4x4 projectionInverse;
+
+	//===========================================//
+	// フィルターと色
+	//===========================================//
+
+	int filterRadius;
+	float gaussianSigma;
+	std::array<float, 3> tintColor;
 };
 
 // 全画面描画のエフェクトを切り替える。
 class PostEffectPipeline {
 public:
+	//===========================================//
+	// 初期化処理
+	//===========================================//
+
 	void Initialize(ID3D12Device* device, ShaderCompiler* compiler);
+
+	//===========================================//
+	// 描画設定
+	//===========================================//
+
 	void Bind(ID3D12GraphicsCommandList* commands, D3D12_GPU_DESCRIPTOR_HANDLE source, D3D12_GPU_DESCRIPTOR_HANDLE depthSource, const PostEffectSettings& settings) const;
 
 private:
-	Microsoft::WRL::ComPtr<ID3D12RootSignature> rootSignature_;
-	std::array<Microsoft::WRL::ComPtr<ID3D12PipelineState>, static_cast<size_t>(PostEffectType::Count)> pipelineStates_;
-	Microsoft::WRL::ComPtr<ID3D12Resource> parameterBuffer_;
-	void* mappedParameters_ = nullptr;
+	//===========================================//
+	// パイプラインと調整用バッファ
+	//===========================================//
+
+	ComPtr<ID3D12RootSignature> rootSignature_;
+	std::array<ComPtr<ID3D12PipelineState>, static_cast<size_t>(PostEffectType::Count)> pipelineStates_;
+	ComPtr<ID3D12Resource> parameterBuffer_;
+	void* mappedParameters_;
 };

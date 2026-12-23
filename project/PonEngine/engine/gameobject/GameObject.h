@@ -18,10 +18,10 @@ public:
 
 	const std::string& GetName() const { return name_; }
 	Transform& GetTransform() { return transform_; }
-	void SetActive(bool active) { active_ = active; }
-	bool IsActive() const { return active_ && !dead_; }
-	void Destroy() { dead_ = true; }
-	bool IsDead() const { return dead_; }
+	void SetActive(bool active) { isActive_ = active; }
+	bool IsActive() const { return isActive_ && !isDead_; }
+	void Destroy() { isDead_ = true; }
+	bool IsDead() const { return isDead_; }
 
 	//===========================================//
 	// コンポーネントの追加・検索・削除
@@ -30,7 +30,7 @@ public:
 	// 同じ型の二重登録を防ぐ。返したポインタは削除後に保持しない。
 	template<class T, class... Args>
 	T* AddComponent(Args&&... args) {
-		if (dead_) {
+		if (isDead_) {
 			return nullptr;
 		}
 		if (T* existing = GetComponent<T>()) {
@@ -49,7 +49,7 @@ public:
 	template<class T>
 	T* GetComponent() const {
 		for (const auto& component : components_) {
-			if (!component->removed_) {
+			if (!component->isRemoved_) {
 				if (auto* result = dynamic_cast<T*>(component.get())) {
 					return result;
 				}
@@ -65,7 +65,7 @@ public:
 	void RemoveComponent() {
 		if (Component* component = GetComponent<T>()) {
 			// 自分のUpdate中でも安全に削除できるよう、解放は更新後に行う。
-			component->removed_ = true;
+			component->isRemoved_ = true;
 		}
 	}
 
@@ -77,12 +77,20 @@ private:
 	void DrawImGui();
 	void RemoveDeletedComponents();
 
+	//===========================================//
+	// オブジェクトの状態
+	//===========================================//
+
 	std::string name_;
 	Transform transform_;
-	bool active_ = true;
-	bool dead_ = false;
+	bool isActive_;
+	bool isDead_;
+
+	//===========================================//
+	// コンポーネント
+	//===========================================//
 
 	std::vector<std::unique_ptr<Component>> components_;
 	// フレーム開始後に追加した機能は次のフレームから動かす。
-	size_t frameCount_ = 0;
+	size_t frameCount_;
 };

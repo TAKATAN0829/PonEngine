@@ -6,6 +6,7 @@
 // シーンごとに所有する。Createで返したポインタは破棄予約の反映まで有効。
 class GameObjectManager {
 public:
+	GameObjectManager();
 	~GameObjectManager();
 
 	//===========================================//
@@ -28,5 +29,5 @@ private:
 	// シーン内のオブジェクトと物理空間
 	std::vector<std::unique_ptr<GameObject>> objects_;
 	PhysicsWorld physics_;
-	bool finalizing_ = false;
+	bool isFinalizing_;
 };

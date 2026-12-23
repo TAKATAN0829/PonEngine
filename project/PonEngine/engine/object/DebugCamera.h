@@ -31,18 +31,18 @@ private:
 	void UpdateMatrix();
 
 private:
-	Input* input_ = nullptr;
+	Input* input_;
 
-	TransformData transform_{};
-	Matrix4x4 cameraMatrix_{};
-	Matrix4x4 viewMatrix_{};
-	Matrix4x4 projectionMatrix_{};
-	Matrix4x4 viewProjectionMatrix_{};
+	TransformData transform_;
+	Matrix4x4 cameraMatrix_;
+	Matrix4x4 viewMatrix_;
+	Matrix4x4 projectionMatrix_;
+	Matrix4x4 viewProjectionMatrix_;
 
-	int32_t clientWidth_ = 0;
-	int32_t clientHeight_ = 0;
+	int32_t clientWidth_;
+	int32_t clientHeight_;
 
-	float moveSpeed_ = 0.2f;
-	float rotateSpeed_ = 0.01f;
+	float moveSpeed_;
+	float rotateSpeed_;
 };
 

@@ -474,7 +474,6 @@ Matrix4x4 MathUtility::MakeRotateMatrix(const Quaternion& quaternion) {
 }
 
 Quaternion MathUtility::DirectionToDirection(const Vector3& from, const Vector3& to) {
-	const float tolerance = 1.0e-6f;
 	if (Length(from) == 0.0f || Length(to) == 0.0f) {
 		return IdentityQuaternion();
 	}
@@ -482,7 +481,7 @@ Quaternion MathUtility::DirectionToDirection(const Vector3& from, const Vector3&
 	Vector3 unitTo = Normalize(to);
 	float dot = std::clamp(Dot(unitFrom, unitTo), -1.0f, 1.0f);
 
-	if (dot <= -1.0f + tolerance) {
+	if (dot <= -1.0f + kQuaternionTolerance) {
 		Vector3 axis;
 		if (std::abs(unitFrom.x) > std::abs(unitFrom.z)) {
 			axis = Normalize(Vector3{ unitFrom.y, -unitFrom.x, 0.0f });
@@ -510,8 +509,7 @@ Quaternion MathUtility::Slerp(const Quaternion& q0, const Quaternion& q1, float 
 
 	float scale0 = 1.0f - t;
 	float scale1 = t;
-	const float tolerance = 1.0e-6f;
-	if (dot < 1.0f - tolerance) {
+	if (dot < 1.0f - kQuaternionTolerance) {
 		float theta = std::acos(dot);
 		float sinTheta = std::sin(theta);
 		scale0 = std::sin((1.0f - t) * theta) / sinTheta;

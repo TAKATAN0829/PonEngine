@@ -5,8 +5,11 @@
 
 void Camera::Initialize (int32_t clientWidth, int32_t clientHeight) {
 
-	clientWidth_ = clientWidth;
+	fovY_ = 0.45f;
+	nearClip_ = 0.1f;
+	farClip_ = 1000.0f;
 
+	clientWidth_ = clientWidth;
 	clientHeight_ = clientHeight;
 
 	transform_.local_ = {
@@ -28,7 +31,6 @@ void Camera::Initialize (int32_t clientWidth, int32_t clientHeight) {
 // 更新処理
 
 void Camera::Update () {
-
 
 	transform_.UpdateMatrix ();
 

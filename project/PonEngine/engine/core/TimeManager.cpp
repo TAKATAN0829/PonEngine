@@ -1,7 +1,8 @@
+#include "TimeManager.h"
+
 #ifdef USE_IMGUI
 #include "imgui/imgui.h"
 #endif
-#include "TimeManager.h"
 
 #include <algorithm>
 #include <cmath>
@@ -27,8 +28,10 @@ void TimeManager::Update(Clock::time_point now) {
 	unscaledDeltaTime_ = elapsedTime.count();
 
 	// デバッグ停止などで長時間経過しても、ゲーム内の移動量を抑える。
-	constexpr float kMaxDeltaTime = 0.1f;
-	deltaTime_ = isPaused_ ? 0.0f : std::min(unscaledDeltaTime_, kMaxDeltaTime) * timeScale_;
+	deltaTime_ = 0.0f;
+	if (!isPaused_) {
+		deltaTime_ = std::min(unscaledDeltaTime_, kMaxDeltaTime) * timeScale_;
+	}
 	totalTime_ += deltaTime_;
 }
 
@@ -40,6 +43,9 @@ void TimeManager::SetTimeScale(float timeScale) {
 		timeScale_ = std::max(0.0f, timeScale);
 	}
 }
+
+//=================================================================================================//
+// 時間設定の描画
 
 void TimeManager::DrawImGui() {
 #ifdef USE_IMGUI

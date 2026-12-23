@@ -7,6 +7,7 @@
 // Colliderだけなら固定物。Rigidbodyを追加すると重力や衝突で動く。
 class Rigidbody final : public Component {
 public:
+	Rigidbody();
 
 	//===========================================//
 	// 質量の設定・取得
@@ -17,11 +18,7 @@ public:
 	void DrawImGui() override;
 #endif
 
-	void SetMass(float mass) {
-		if (std::isfinite(mass) && mass > 0.0f) {
-			mass_ = mass;
-		}
-	}
+	void SetMass(float mass);
 
 	float GetMass() const { return mass_; }
 
@@ -29,11 +26,11 @@ public:
 	// 重力の設定・取得
 	//===========================================//
 
-	void SetUseGravity(bool enabled) { useGravity_ = enabled; }
-	bool GetUseGravity() const { return useGravity_; }
+	void SetUseGravity(bool enabled) { isGravityEnabled_ = enabled; }
+	bool GetUseGravity() const { return isGravityEnabled_; }
 
 private:
 	// 物理ボディの設定
-	float mass_ = 1.0f;
-	bool useGravity_ = true;
+	float mass_;
+	bool isGravityEnabled_;
 };

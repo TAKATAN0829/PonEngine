@@ -22,13 +22,6 @@
 #include <unordered_map>
 
 namespace {
-// 衝突判定のレイヤー
-constexpr JPH::ObjectLayer kStatic = 0;
-constexpr JPH::ObjectLayer kDynamic = 1;
-
-// 物理演算の1ステップで進める秒数
-constexpr double kStep = 1.0 / 60.0;
-
 //=================================================================================================//
 // Joltの初期化・終了処理
 
@@ -121,7 +114,11 @@ struct PhysicsWorld::Impl {
 		// 形状と質量の取得
 
 		const Vector3& size = collider.GetSize();
-		const BodySettings settings{ collider.GetShape(), size.x, size.y, size.z, rigidbody ? rigidbody->GetMass() : 0.0f };
+		float mass = 0.0f;
+		if (rigidbody != nullptr) {
+			mass = rigidbody->GetMass();
+		}
+		const BodySettings settings{ collider.GetShape(), size.x, size.y, size.z, mass };
 
 		//==============//
 		// 位置と回転の取得
@@ -140,7 +137,10 @@ struct PhysicsWorld::Impl {
 		//==============//
 		// ボディの生成・姿勢の反映
 
-		const auto activation = rigidbody ? JPH::EActivation::Activate : JPH::EActivation::DontActivate;
+		auto activation = JPH::EActivation::DontActivate;
+		if (rigidbody != nullptr) {
+			activation = JPH::EActivation::Activate;
+		}
 		if (it == bodies.end()) {
 			JPH::RefConst<JPH::Shape> shape;
 			if (settings.shape == Collider::Shape::Box) {
@@ -150,9 +150,13 @@ struct PhysicsWorld::Impl {
 			}
 
 			// Rigidbodyの有無で運動の種類と衝突レイヤーを揃える。
-			JPH::BodyCreationSettings info(shape, position, rotation,
-				rigidbody ? JPH::EMotionType::Dynamic : JPH::EMotionType::Static,
-				rigidbody ? kDynamic : kStatic);
+			auto motionType = JPH::EMotionType::Static;
+			JPH::ObjectLayer layer = kStatic;
+			if (rigidbody != nullptr) {
+				motionType = JPH::EMotionType::Dynamic;
+				layer = kDynamic;
+			}
+			JPH::BodyCreationSettings info(shape, position, rotation, motionType, layer);
 			if (rigidbody) {
 				info.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
 				info.mMassPropertiesOverride.mMass = settings.mass;
@@ -169,7 +173,10 @@ struct PhysicsWorld::Impl {
 
 		if (rigidbody) {
 			// 重力の切り替え時に休止中のボディも計算対象へ戻す。
-			const float gravity = rigidbody->GetUseGravity() ? 1.0f : 0.0f;
+			float gravity = 0.0f;
+			if (rigidbody->GetUseGravity()) {
+				gravity = 1.0f;
+			}
 			if (api.GetGravityFactor(it->second.id) != gravity) {
 				api.SetGravityFactor(it->second.id, gravity);
 				api.ActivateBody(it->second.id);
@@ -222,7 +229,10 @@ void PhysicsWorld::Update(std::span<const std::unique_ptr<GameObject>> objects, 
 			impl_ = std::make_unique<Impl>();
 		}
 		auto* rigidbody = object->GetComponent<Rigidbody>();
-		impl_->Sync(*object, *collider, rigidbody && rigidbody->IsStarted() ? rigidbody : nullptr);
+		if (rigidbody != nullptr && !rigidbody->IsStarted()) {
+			rigidbody = nullptr;
+		}
+		impl_->Sync(*object, *collider, rigidbody);
 	}
 
 	if (!impl_ || deltaTime <= 0.0f) {
@@ -234,7 +244,7 @@ void PhysicsWorld::Update(std::span<const std::unique_ptr<GameObject>> objects, 
 	//===========================================//
 
 	// 時間倍率を反映済みの秒数を蓄積する。端数を次回へ残し、過負荷時は最大12回に制限する。
-	impl_->remaining += std::min<double>(deltaTime, 12 * kStep);
+	impl_->remaining += std::min<double>(deltaTime, kMaxSteps * kStep);
 	if (impl_->remaining < kStep) {
 		return;
 	}

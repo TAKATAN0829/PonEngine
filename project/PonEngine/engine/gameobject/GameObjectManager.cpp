@@ -3,21 +3,15 @@
 #include "imgui/imgui.h"
 #endif
 
-void GameObjectManager::DrawImGui() {
-#ifdef USE_IMGUI
-	if (ImGui::Begin("Game Objects")) {
-		// 操作中に生成したオブジェクトは次のフレームから表示する。
-		const size_t count = objects_.size();
-		for (size_t i = 0; i < count; ++i) {
-			if (!objects_[i]->IsDead()) {
-				objects_[i]->DrawImGui();
-			}
-		}
-	}
-	ImGui::End();
-#endif
+//=================================================================================================//
+// 生成時の状態設定
+
+GameObjectManager::GameObjectManager() {
+	isFinalizing_ = false;
 }
 
+//=================================================================================================//
+// 終了処理
 
 GameObjectManager::~GameObjectManager() {
 	Finalize();
@@ -27,7 +21,7 @@ GameObjectManager::~GameObjectManager() {
 // 生成・名前検索
 
 GameObject* GameObjectManager::Create(const std::string& name) {
-	if (finalizing_) {
+	if (isFinalizing_) {
 		return nullptr;
 	}
 	objects_.push_back(std::make_unique<GameObject>(name));
@@ -134,12 +128,30 @@ void GameObjectManager::Draw() {
 // 終了処理
 
 void GameObjectManager::Finalize() {
-	finalizing_ = true;
+	isFinalizing_ = true;
 	// GameObjectを解放する前に、物理空間が保持する参照を破棄する。
 	physics_.Clear();
 	while (!objects_.empty()) {
 		auto object = std::move(objects_.back());
 		objects_.pop_back();
 	}
-	finalizing_ = false;
+	isFinalizing_ = false;
+}
+
+//=================================================================================================//
+// パラメーターの描画
+
+void GameObjectManager::DrawImGui() {
+#ifdef USE_IMGUI
+	if (ImGui::Begin("Game Objects")) {
+		// 操作中に生成したオブジェクトは次のフレームから表示する。
+		const size_t count = objects_.size();
+		for (size_t i = 0; i < count; ++i) {
+			if (!objects_[i]->IsDead()) {
+				objects_[i]->DrawImGui();
+			}
+		}
+	}
+	ImGui::End();
+#endif
 }
