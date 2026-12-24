@@ -163,6 +163,10 @@ void GameScene::Update(Input* input, bool isPlaying, const Matrix4x4* viewProjec
 	spotLight_.DrawImGui();
 	sprite_->DrawImGui();
 	
+	//===========================================//
+	// オブジェクトとパーティクルの更新
+	//===========================================//
+
 	gameObjectManager_.Update(deltaTime);
 
 	if (isPlaying) {

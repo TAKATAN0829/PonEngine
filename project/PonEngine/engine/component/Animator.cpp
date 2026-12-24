@@ -54,6 +54,8 @@ void Animator::ApplyAnimation(Skeleton& skeleton) const {
 		if (it == animation_.nodeAnimations.end()) {
 			continue;
 		}
+
+		// 再生時刻に合わせて拡縮・回転・移動を補間
 		auto& pose = joint.transform;
 		const NodeAnimation& node = it->second;
 		if (!node.scale.empty()) {

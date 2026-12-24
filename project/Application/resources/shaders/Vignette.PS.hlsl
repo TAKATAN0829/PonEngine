@@ -11,6 +11,8 @@ cbuffer VignetteData : register(b0)
 float4 main(VertexShaderOutput input) : SV_TARGET0
 {
     float4 color = gTexture.Sample(gSampler, input.texcoord);
+
+    // 画面の端に向かって明るさを調整
     float2 uv = saturate(input.texcoord);
     float2 edge = uv * (1.0f - uv);
     float brightness = saturate(edge.x * edge.y * scale);

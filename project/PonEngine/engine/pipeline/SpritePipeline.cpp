@@ -156,6 +156,7 @@ void SpritePipeline::CreateGraphicsPipeline() {
 	depth.DepthEnable = false;
 	depth.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
 
+	// シェーダーのコンパイルとPSO生成
 	auto vs = shaderCompiler_->CompileShader(L"resources/shaders/Sprite.VS.hlsl", L"vs_6_0");
 	auto ps = shaderCompiler_->CompileShader(L"resources/shaders/Sprite.PS.hlsl", L"ps_6_0");
 	pipelineState_ = factory.CreateGraphicsPipelineState(device, rootSignature_.Get(), layout,

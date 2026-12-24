@@ -109,6 +109,10 @@ void Engine::Initialize() {
 
 	spritePipeline_->Initialize(dxCommon_.get(), srvManager_.get(), shaderCompiler_.get());
 
+	//===========================================//
+	// シーン画像とポストエフェクトの初期化
+	//===========================================//
+
 	sceneTexture_.Initialize(dxCommon_.get(), srvManager_.get(), WinApp::kClientWidth, WinApp::kClientHeight);
 	const char* masks[] = { "resources/noise0.png", "resources/noise1.png" };
 	for (size_t i = 0; i < std::size(masks); ++i) {
@@ -177,10 +181,14 @@ void Engine::CopySceneToBackBuffer() {
 	// シーンの書き込みを終え、同じ画像を t0 から読み取る。
 	sceneTexture_.PostDraw();
 	auto commands = dxCommon_->GetCommandList();
+
+	// 深度読み取りの切り替え
 	const bool useDepth = postEffectSettings_.type == PostEffectType::DepthOutline;
 	if (useDepth) {
 		sceneTexture_.TransitionDepth(true);
 	}
+
+	// 全画面描画
 	postEffectPipeline_.Bind(commands, sceneTexture_.GetGPUHandle(), sceneTexture_.GetDepthGPUHandle(), postEffectSettings_);
 	commands->DrawInstanced(3, 1, 0, 0);
 	if (useDepth) {

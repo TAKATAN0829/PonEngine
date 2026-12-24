@@ -12,6 +12,7 @@ void DebugCamera::Initialize(int32_t clientWidth, int32_t clientHeight) {
 	clientWidth_ = clientWidth;
 	clientHeight_ = clientHeight;
 
+	// カメラの初期姿勢
 	transform_.scale = { 1.f,1.f,1.f };
 	transform_.rotate = { 0.f,0.f,0.f };
 	transform_.translate = { 0.f,0.f,-30.f };
@@ -22,6 +23,7 @@ void DebugCamera::Initialize(int32_t clientWidth, int32_t clientHeight) {
 void DebugCamera::Update(Input* input) {
 	input_ = input;
 
+	// キー入力から移動方向を取得
 	Vector3 move{ 0.0f, 0.0f, 0.0f };
 
 	if (input->IsPressKey(DIK_W)) {
@@ -71,6 +73,7 @@ void DebugCamera::Update(Input* input) {
 	}
 
 #ifdef USE_IMGUI
+	// 位置・回転・操作速度の調整
 	ImGui::Begin("DebugCamera");
 	ImGui::DragFloat3("Translate", &transform_.translate.x, 0.1f);
 	ImGui::DragFloat3("Rotate", &transform_.rotate.x, 0.01f);
@@ -81,6 +84,9 @@ void DebugCamera::Update(Input* input) {
 
 	UpdateMatrix();
 }
+
+//=================================================================================================//
+// ビュー行列と射影行列の更新
 
 void DebugCamera::UpdateMatrix() {
 

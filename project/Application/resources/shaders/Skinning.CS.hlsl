@@ -11,6 +11,7 @@ struct Vertex
     float32_t3 normal;
 };
 
+// 頂点ごとのウェイトとジョイント番号
 struct VertexInfluence
 {
     float32_t4 weight;
@@ -22,6 +23,7 @@ struct SkinningInformation
     uint32_t numVertices;
 };
 
+// スキニングの入力・出力バッファ
 StructuredBuffer<Well> gMatrixPalette : register(t0);
 
 StructuredBuffer<Vertex> gInputVertices : register(t1);
@@ -41,6 +43,7 @@ void main(uint3 DTid : SV_DispatchThreadID)
         return;
     }
 
+    // 変形前の頂点とウェイトの取得
     Vertex input = gInputVertices[vertexIndex];
     VertexInfluence influence = gInfluences[vertexIndex];
 

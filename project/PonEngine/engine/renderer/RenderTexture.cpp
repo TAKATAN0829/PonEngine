@@ -152,13 +152,18 @@ void RenderTexture::Finalize() {
 		return;
 	}
 
+	// カラーと深度のSRV解放
 	srvManager_->Free(srvIndex_);
 	srvManager_->Free(depthIndex_);
 	depthHandle_ = {};
+
+	// 描画リソースの解放
 	texture_.Reset();
 	rtvHeap_.Reset();
 	depthResource_.Reset();
 	dsvHeap_.Reset();
+
+	// 描画状態のリセット
 	rtvHandle_ = {};
 	dsvHandle_ = {};
 	gpuHandle_ = {};

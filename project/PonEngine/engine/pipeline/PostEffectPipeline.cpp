@@ -100,6 +100,8 @@ void PostEffectPipeline::Initialize(ID3D12Device* device, ShaderCompiler* compil
 	samplers[1] = sampler;
 	samplers[1].ShaderRegister = 1;
 	samplers[1].Filter = D3D12_FILTER_MIN_MAG_MIP_POINT;
+
+	// ルートシグネチャの生成
 	desc.NumParameters = 3;
 	desc.pParameters = parameters;
 	desc.NumStaticSamplers = 2;
@@ -115,12 +117,16 @@ void PostEffectPipeline::Initialize(ID3D12Device* device, ShaderCompiler* compil
 	auto depth = factory.CreateDepthStencilState();
 	depth.DepthEnable = false;
 	depth.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ZERO;
+
+	// 共通シェーダーとPSOの生成
 	auto vs = compiler->CompileShader(L"resources/shaders/FullScreen.VS.hlsl", L"vs_6_0");
 	auto createPipeline = [&](PostEffectType type, const wchar_t* path) {
 		auto ps = compiler->CompileShader(path, L"ps_6_0");
 		pipelineStates_[static_cast<size_t>(type)] = factory.CreateGraphicsPipelineState(
 			device, rootSignature_.Get(), layout, blend, raster, depth, vs.Get(), ps.Get());
 	};
+
+	// エフェクトごとの登録
 	createPipeline(PostEffectType::None, L"resources/shaders/FullScreen.PS.hlsl");
 	createPipeline(PostEffectType::Grayscale, L"resources/shaders/Grayscale.PS.hlsl");
 	createPipeline(PostEffectType::Vignette, L"resources/shaders/Vignette.PS.hlsl");
@@ -134,6 +140,7 @@ void PostEffectPipeline::Initialize(ID3D12Device* device, ShaderCompiler* compil
 	createPipeline(PostEffectType::Random, L"resources/shaders/Random.PS.hlsl");
 	createPipeline(PostEffectType::DepthOutline, L"resources/shaders/DepthBasedOutline.PS.hlsl");
 
+	// パラメータ用バッファの確保
 	parameterBuffer_ = ResourceManager::CreateBufferResource(device, D3D12_CONSTANT_BUFFER_DATA_PLACEMENT_ALIGNMENT, "PostEffectParameters");
 	D3D12_RANGE noRead{ 0, 0 };
 	if (FAILED(parameterBuffer_->Map(0, &noRead, &mappedParameters_))) {
@@ -158,6 +165,7 @@ void PostEffectPipeline::Bind(ID3D12GraphicsCommandList* commands, D3D12_GPU_DES
 	} else if (settings.type == PostEffectType::Random) {
 		std::memcpy(mappedParameters_, &settings.noise, sizeof(settings.noise));
 	} else if (settings.type == PostEffectType::LuminanceOutline || settings.type == PostEffectType::DepthOutline) {
+		// 輪郭検出の設定
 		struct OutlineData {
 			Matrix4x4 projectionInverse;
 			float strength;
@@ -175,6 +183,7 @@ void PostEffectPipeline::Bind(ID3D12GraphicsCommandList* commands, D3D12_GPU_DES
 		const float vignette[] = { settings.vignetteScale, settings.vignettePower };
 		std::memcpy(mappedParameters_, vignette, sizeof(vignette));
 	} else if (settings.type == PostEffectType::BoxFilter || settings.type == PostEffectType::GaussianFilter) {
+		// フィルターの半径と標準偏差
 		struct FilterData {
 			int radius;
 			float sigma;
@@ -182,6 +191,8 @@ void PostEffectPipeline::Bind(ID3D12GraphicsCommandList* commands, D3D12_GPU_DES
 		const FilterData filter{ settings.filterRadius, settings.gaussianSigma };
 		std::memcpy(mappedParameters_, &filter, sizeof(filter));
 	}
+
+	// 入力画像と定数バッファのバインド
 	commands->SetGraphicsRootConstantBufferView(1, parameterBuffer_->GetGPUVirtualAddress());
 	commands->SetGraphicsRootDescriptorTable(0, source);
 	commands->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);

@@ -56,6 +56,7 @@ void TimeManager::DrawImGui() {
 			SetPaused(isPaused);
 		}
 
+		// 時間倍率と経過時間
 		float timeScale = GetTimeScale();
 		if (ImGui::SliderFloat("Time Scale", &timeScale, 0.0f, 2.0f, "%.2fx", ImGuiSliderFlags_AlwaysClamp)) {
 			SetTimeScale(timeScale);

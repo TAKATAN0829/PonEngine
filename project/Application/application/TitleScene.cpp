@@ -31,6 +31,8 @@ void TitleScene::Update(Input* input, bool isPlaying,
 		if (!isPlaying) {
 			ImGui::TextUnformatted("Press Play in Playback first.");
 		}
+
+		// 開始ボタン
 		ImGui::BeginDisabled(!isPlaying);
 		if (ImGui::Button("Start")) {
 			sceneManager_->ChangeScene("GAMEPLAY");

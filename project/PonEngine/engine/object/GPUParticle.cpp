@@ -29,6 +29,7 @@ namespace {
 	static_assert(sizeof(ParticleCS) == 60);
 	static_assert(sizeof(GPUParticle::EmitterSphere) == 32);
 
+	// 定数バッファへの転送
 	template<class T>
 	void Upload(ID3D12Resource* buffer, const T& data) {
 		static_assert(sizeof(T) <= 256);
@@ -78,11 +79,14 @@ GPUParticle::GPUParticle(ParticleRenderer* renderer, const std::string& texture)
 	auto dx = renderer_->GetDxCommon();
 	auto device = dx->GetDevice();
 	auto srv = renderer_->GetSrvManager();
+
+	// マテリアルと定数バッファ
 	material_.Initialize(dx, srv);
 	material_.SetTextureIndex(TextureManager::GetInstance()->Load(texture));
 	viewBuffer_ = ResourceManager::CreateBufferResource(device, 256, "particleView");
 	emitterBuffer_ = ResourceManager::CreateBufferResource(device, 256, "particleEmitter");
 
+	// 粒子データ用バッファ
 	D3D12_HEAP_PROPERTIES heap{};
 	heap.Type = D3D12_HEAP_TYPE_DEFAULT;
 	D3D12_RESOURCE_DESC desc{};
@@ -99,6 +103,7 @@ GPUParticle::GPUParticle(ParticleRenderer* renderer, const std::string& texture)
 		throw std::runtime_error("GPU particle allocation failed");
 	}
 
+	// 空き番号の管理バッファ
 	desc.Width = sizeof(int32_t);
 	if (FAILED(device->CreateCommittedResource(&heap, D3D12_HEAP_FLAG_NONE, &desc,
 		D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&freeListIndex_)))) {
@@ -162,11 +167,15 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 		if (isInitialized_) {
 			cmd->ResourceBarrier(1, &barrier);
 		}
+
+		// 計算パスの共通設定
 		using Pass = ParticleRenderer::Pass;
 		auto dispatch = [&](Pass pass) {
 			renderer_->BeginGPUCompute(pass);
 			cmd->SetComputeRootDescriptorTable(0, srv->GetGPUDescriptorHandle(uavIndex_));
 			cmd->SetComputeRootConstantBufferView(1, emitterBuffer_->GetGPUVirtualAddress());
+
+			// 経過時間とフレーム時間
 			struct PerFrame {
 				float time;
 				float deltaTime;
@@ -182,12 +191,16 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 			wait.Type = D3D12_RESOURCE_BARRIER_TYPE_UAV;
 			cmd->ResourceBarrier(1, &wait);
 		};
+
+		// 粒子の初期化
 		if (!isInitialized_) {
 			dispatch(Pass::Initialize);
 			isInitialized_ = true;
 		}
 		if (elapsed_ > 0.f) {
 			time_ += elapsed_;
+
+			// 発生間隔の判定
 			emitter_.frequencyTime += elapsed_;
 			emitter_.emit = 0;
 			if (emitter_.frequencyTime >= emitter_.frequency) {
@@ -198,6 +211,8 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 					emitter_.frequencyTime = 0.f;
 				}
 			}
+
+			// パーティクルの発生と移動
 			Upload(emitterBuffer_.Get(), emitter_);
 			if (emitter_.emit) {
 				dispatch(Pass::Emit);
@@ -205,15 +220,20 @@ void GPUParticle::Draw(const Matrix4x4& viewProjection, const Matrix4x4& camera)
 			dispatch(Pass::Update);
 			elapsed_ = 0.f;
 		}
+
+		// 描画用の読み取り状態へ切り替え
 		std::swap(barrier.Transition.StateBefore, barrier.Transition.StateAfter);
 		cmd->ResourceBarrier(1, &barrier);
 	}
 
+	// ビルボード行列の転送
 	PerView view{ viewProjection, camera };
 	view.billboardMatrix.m[3][0] = 0.f;
 	view.billboardMatrix.m[3][1] = 0.f;
 	view.billboardMatrix.m[3][2] = 0.f;
 	Upload(viewBuffer_.Get(), view);
+
+	// インスタンス描画
 	renderer_->PreDrawGPU();
 	material_.Bind();
 	srv->SetGraphicsRootDescriptorTable(1, srvIndex_);
@@ -230,6 +250,8 @@ void GPUParticle::DrawImGui() {
 		ImGui::PushID(this);
 		ImGui::Separator();
 		ImGui::Checkbox("GPU Particles", &isEnabled_);
+
+		// エミッター設定
 		auto& emitter = emitter_;
 		ImGui::DragFloat3("GPU Position", &emitter.translate.x, 0.05f);
 		ImGui::SliderFloat("GPU Radius", &emitter.radius, 0.f, 10.f);

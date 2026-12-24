@@ -26,10 +26,12 @@ void ParticlePipeline::Initialize(DirectXCommon* dxCommon, ShaderCompiler* shade
 
 	PipelineFactory pipelineFactory;
 
+	// シェーダーのコンパイル
 	ComPtr<IDxcBlob> vertexShaderBlob = shaderCompiler->CompileShader(L"resources/shaders/Particle.VS.hlsl", L"vs_6_0");
 
 	ComPtr<IDxcBlob> pixelShaderBlob = shaderCompiler->CompileShader(L"resources/shaders/Particle.PS.hlsl", L"ps_6_0");
 
+	// ルートシグネチャの設定
 	D3D12_ROOT_SIGNATURE_DESC descriptionRootSignature{};
 
 	descriptionRootSignature.Flags = D3D12_ROOT_SIGNATURE_FLAG_ALLOW_INPUT_ASSEMBLER_INPUT_LAYOUT;
@@ -56,6 +58,10 @@ void ParticlePipeline::Initialize(DirectXCommon* dxCommon, ShaderCompiler* shade
 	descriptorRange[0].RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
 	descriptorRange[0].OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
 
+	//===========================================//
+	// ルートパラメータの設定
+	//===========================================//
+
 	D3D12_ROOT_PARAMETER rootParameters[4]{};
 
 	// Material
@@ -75,12 +81,16 @@ void ParticlePipeline::Initialize(DirectXCommon* dxCommon, ShaderCompiler* shade
 	rootParameters[2].DescriptorTable.pDescriptorRanges = descriptorRange;
 	rootParameters[2].DescriptorTable.NumDescriptorRanges = _countof(descriptorRange);
 
+	// ビュー射影・ビルボード（VS:b0）
 	rootParameters[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV;
 	rootParameters[3].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+
+	// ルートパラメータの登録
 	descriptionRootSignature.pParameters = rootParameters;
 
 	descriptionRootSignature.NumParameters = _countof(rootParameters);
 
+	// サンプラー（PS:s0）
 	D3D12_STATIC_SAMPLER_DESC staticSamplers[1]{};
 
 	staticSamplers[0].Filter = D3D12_FILTER_MIN_MAG_MIP_LINEAR;
@@ -98,6 +108,7 @@ void ParticlePipeline::Initialize(DirectXCommon* dxCommon, ShaderCompiler* shade
 
 	rootSignature_ = pipelineFactory.CreateRootSignature(device, descriptionRootSignature);
 
+	// 頂点入力と描画状態
 	D3D12_INPUT_LAYOUT_DESC inputLayoutDesc = pipelineFactory.CreateInputLayout();
 
 	D3D12_RASTERIZER_DESC rasterizerDesc = pipelineFactory.CreateRasterizerState();
@@ -124,6 +135,9 @@ void ParticlePipeline::Initialize(DirectXCommon* dxCommon, ShaderCompiler* shade
 
 }
 
+//=================================================================================================//
+// パーティクルの描画設定
+
 void ParticlePipeline::Bind(BlendMode blendMode) {
 
 	ID3D12GraphicsCommandList* commandList = dxCommon_->GetCommandList();
@@ -141,6 +155,11 @@ void ParticlePipeline::PrepareGPU() {
 	if (gpuDraw_) { return; }
 	auto device = dxCommon_->GetDevice();
 	PipelineFactory pipeline;
+
+	//===========================================//
+	// 計算用ルートパラメータ
+	//===========================================//
+
 	D3D12_DESCRIPTOR_RANGE range{ D3D12_DESCRIPTOR_RANGE_TYPE_UAV, 1, 0, 0, 0 };
 	D3D12_ROOT_PARAMETER params[5]{};
 	params[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE;
@@ -148,14 +167,20 @@ void ParticlePipeline::PrepareGPU() {
 	params[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_CBV; // EmitterSphere
 	params[2].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS;
 	params[2].Constants = { 1, 0, 2 }; // PerFrame
+
+	// 空き番号の管理バッファ
 	params[3].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
 	params[3].Descriptor.ShaderRegister = 1;
 	params[4].ParameterType = D3D12_ROOT_PARAMETER_TYPE_UAV;
 	params[4].Descriptor.ShaderRegister = 2;
+
+	// 計算用ルートシグネチャの生成
 	D3D12_ROOT_SIGNATURE_DESC desc{};
 	desc.NumParameters = _countof(params);
 	desc.pParameters = params;
 	computeRoot_ = pipeline.CreateRootSignature(device, desc);
+
+	// 初期化・発生・更新のPSO
 	auto create = [&](const wchar_t* path) {
 		auto shader = compiler_->CompileShader(path, L"cs_6_0");
 		return pipeline.CreateComputePipelineState(device, computeRoot_.Get(), shader.Get());
@@ -164,6 +189,7 @@ void ParticlePipeline::PrepareGPU() {
 	emit_ = create(L"resources/shaders/EmitParticle.CS.hlsl");
 	update_ = create(L"resources/shaders/UpdateParticle.CS.hlsl");
 
+	// 描画用PSO
 	auto vs = compiler_->CompileShader(L"resources/shaders/GPUParticle.VS.hlsl", L"vs_6_0");
 	auto ps = compiler_->CompileShader(L"resources/shaders/Particle.PS.hlsl", L"ps_6_0");
 	auto layout = pipeline.CreateInputLayout();
@@ -175,6 +201,9 @@ void ParticlePipeline::PrepareGPU() {
 		blend, raster, depth, vs.Get(), ps.Get());
 }
 
+//=================================================================================================//
+// 計算パスの切り替え
+
 void ParticlePipeline::BindCompute(Pass pass) {
 	auto cmd = dxCommon_->GetCommandList();
 	cmd->SetComputeRootSignature(computeRoot_.Get());
@@ -184,6 +213,9 @@ void ParticlePipeline::BindCompute(Pass pass) {
 	case Pass::Update: cmd->SetPipelineState(update_.Get()); break;
 	}
 }
+
+//=================================================================================================//
+// GPUパーティクルの描画設定
 
 void ParticlePipeline::BindGPU() {
 	auto cmd = dxCommon_->GetCommandList();

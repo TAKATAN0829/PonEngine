@@ -165,6 +165,7 @@ Matrix4x4 Sprite::MakeWorldMatrix () const {
 
 Matrix4x4 Sprite::MakeUVTransform () const {
 
+	// 切り出し範囲の正規化
 	Vector3 scale = {
 		textureSize_.x / textureImageSize_.x,
 		textureSize_.y / textureImageSize_.y,
@@ -175,6 +176,7 @@ Matrix4x4 Sprite::MakeUVTransform () const {
 		textureLeftTop_.y / textureImageSize_.y,
 		0.f };
 
+	// UVの左右・上下反転
 	if (isFlipX_) {
 
 		translate.x += scale.x;
@@ -203,6 +205,9 @@ void Sprite::CreateTransformationMatrixData () {
 
 	transformationMatrixData_->World = MathUtility::MakeIdentity4x4 ();
 }
+
+//=================================================================================================//
+// スプライトの表示設定
 
 void Sprite::DrawImGui() {
 #ifdef USE_IMGUI

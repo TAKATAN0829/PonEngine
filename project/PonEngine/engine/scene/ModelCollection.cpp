@@ -33,11 +33,15 @@ ModelId ModelCollection::AddModel(const std::string& name, const std::string& mo
 	model.data.name = name;
 	model.data.modelFile = modelFile;
 	model.data.textureFile = textureFile;
+
+	// 初期姿勢
 	model.data.transform = {
 		{1.0f, 1.0f, 1.0f},
 		{0.0f, 0.0f, 0.0f},
 		{0.0f, 0.0f, 0.0f}
 	};
+
+	// マテリアルの初期設定
 	model.data.color = {1.0f, 1.0f, 1.0f, 1.0f};
 	model.data.enableLighting = true;
 	model.data.shininess = 40.0f;

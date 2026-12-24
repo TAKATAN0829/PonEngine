@@ -133,6 +133,7 @@ void Particle::Update(const Matrix4x4& viewProjectionMatrix, const Matrix4x4& ca
 		billboardMatrix.m[3][2] = 0.f;
 	}
 
+	// 描画対象の集計
 	numInstance_ = 0;
 
 	for (std::list<ParticleData>::iterator particleIterator = particles_.begin(); particleIterator != particles_.end();) {
@@ -145,6 +146,7 @@ void Particle::Update(const Matrix4x4& viewProjectionMatrix, const Matrix4x4& ca
 
 			Matrix4x4 worldMatrix = MathUtility::Multiply(MathUtility::Multiply(scaleMatrix, billboardMatrix), translateMatrix);
 
+			// 行列と色の書き込み
 			instancingData_[numInstance_].WVP = MathUtility::Multiply(worldMatrix, viewProjectionMatrix);
 
 			instancingData_[numInstance_].World = worldMatrix;
@@ -267,6 +269,9 @@ std::list<Particle::ParticleData> Particle::Emit() {
 
 	return particles;
 }
+
+//=================================================================================================//
+// CPUパーティクルの設定
 
 void Particle::DrawImGui() {
 #ifdef USE_IMGUI

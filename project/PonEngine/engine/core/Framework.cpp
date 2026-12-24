@@ -5,8 +5,15 @@
 #include "imgui/imgui.h"
 
 namespace {
+
+//=================================================================================================//
+// ポストエフェクトの設定画面
+
 void DrawPostEffectSettings(PostEffectSettings& settings) {
 	if (ImGui::Begin("Post Effect")) {
+		//==============//
+		// 通常表示と色調
+
 		if (ImGui::Button("Normal")) {
 			settings.type = PostEffectType::None;
 		}
@@ -23,6 +30,10 @@ void DrawPostEffectSettings(PostEffectSettings& settings) {
 		if (ImGui::ColorEdit3("Tint", settings.tintColor.data())) {
 			settings.type = PostEffectType::Grayscale;
 		}
+
+		//==============//
+		// 周辺減光と平滑化
+
 		if (ImGui::Button("Vignette")) {
 			settings.type = PostEffectType::Vignette;
 		}
@@ -33,6 +44,10 @@ void DrawPostEffectSettings(PostEffectSettings& settings) {
 		if (ImGui::Button("Gaussian Filter")) {
 			settings.type = PostEffectType::GaussianFilter;
 		}
+
+		//==============//
+		// 輪郭検出
+
 		if (ImGui::Button("Luminance Outline")) {
 			settings.type = PostEffectType::LuminanceOutline;
 		}
@@ -40,6 +55,10 @@ void DrawPostEffectSettings(PostEffectSettings& settings) {
 		if (ImGui::Button("Depth Outline")) {
 			settings.type = PostEffectType::DepthOutline;
 		}
+
+		//==============//
+		// 放射ぼかし・ディゾルブ・ノイズ
+
 		if (ImGui::Button("Radial Blur")) {
 			settings.type = PostEffectType::RadialBlur;
 		}
@@ -51,14 +70,22 @@ void DrawPostEffectSettings(PostEffectSettings& settings) {
 		if (ImGui::Button("Random")) {
 			settings.type = PostEffectType::Random;
 		}
+
+		//=======================================//
+		// エフェクト別の調整
+		//=======================================//
+
 		if (settings.type == PostEffectType::RadialBlur) {
 			ImGui::SliderFloat2("Center", settings.radial.center, 0, 1);
 			ImGui::SliderFloat("Blur width", &settings.radial.width, 0, 0.05f);
 			ImGui::SliderInt("Samples", &settings.radial.samples, 1, 32);
 		} else if (settings.type == PostEffectType::Dissolve) {
+			// マスク画像の選択
 			ImGui::RadioButton("noise0 (Cloud)", &settings.maskIndex, 0);
 			ImGui::SameLine();
 			ImGui::RadioButton("noise1 (Checker)", &settings.maskIndex, 1);
+
+			// しきい値と境界色の設定
 			ImGui::Checkbox("Animate threshold", &settings.isDissolveAnimated);
 			if (ImGui::SliderFloat("Threshold", &settings.dissolve.threshold, 0, 1)) {
 				settings.isDissolveAnimated = false;
@@ -69,6 +96,7 @@ void DrawPostEffectSettings(PostEffectSettings& settings) {
 			ImGui::Checkbox("Animate noise", &settings.isNoiseAnimated);
 			ImGui::SliderFloat("Noise amount", &settings.noise.amount, 0, 1);
 		} else if (settings.type == PostEffectType::LuminanceOutline || settings.type == PostEffectType::DepthOutline) {
+			// 輪郭の表示方法と強さ
 			ImGui::Checkbox("Edges only", &settings.isEdgesOnly);
 			if (settings.type == PostEffectType::DepthOutline) {
 				ImGui::SliderFloat("Strength", &settings.depthStrength, 0.0f, 5.0f);
@@ -83,6 +111,8 @@ void DrawPostEffectSettings(PostEffectSettings& settings) {
 			if (settings.type == PostEffectType::GaussianFilter) {
 				ImGui::SliderFloat("Sigma", &settings.gaussianSigma, 0.1f, 5.0f);
 			}
+
+			// フィルターの参照範囲
 			ImGui::RadioButton("3x3", &settings.filterRadius, 1);
 			ImGui::SameLine();
 			ImGui::RadioButton("5x5", &settings.filterRadius, 2);

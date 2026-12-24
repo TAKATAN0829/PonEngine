@@ -12,12 +12,14 @@ void Camera::Initialize (int32_t clientWidth, int32_t clientHeight) {
 	clientWidth_ = clientWidth;
 	clientHeight_ = clientHeight;
 
+	// カメラの初期姿勢
 	transform_.local_ = {
 		{1.0f,1.0f,1.0f},
 		{0.0f,0.0f,0.0f},
 		{0.0f,0.0f,-30.0f}
 	};
 
+	// 透視投影行列の生成
 	projectionMatrix_ = MathUtility::MakePerspectiveFovMatrix (
 		fovY_,
 		float (clientWidth_) / float (clientHeight_),

@@ -21,11 +21,15 @@ bool IntersectsBox(const AABB& box, const Vector3& origin, const Vector3& diff, 
 			}
 			continue;
 		}
+
+		// 各軸の進入時刻と退出時刻
 		float first = (minimum[axis] - starts[axis]) / directions[axis];
 		float last = (maximum[axis] - starts[axis]) / directions[axis];
 		if (first > last) {
 			std::swap(first, last);
 		}
+
+		// 全軸の共通区間
 		nearTime = std::max(nearTime, first);
 		farTime = std::min(farTime, last);
 		if (nearTime > farTime) {
@@ -189,6 +193,8 @@ bool MathUtility::IsCollision(const Triangle& triangle, const Segment& segment) 
 			}
 			continue;
 		}
+
+		// 辺との交点で区間を更新
 		float t = -side / change;
 		if (change > 0.0f) {
 			nearTime = std::max(nearTime, t);
@@ -201,6 +207,9 @@ bool MathUtility::IsCollision(const Triangle& triangle, const Segment& segment) 
 	}
 	return true;
 }
+
+//=================================================================================================//
+// AABBの衝突判定
 
 bool MathUtility::IsCollision(const AABB& aabb1, const AABB& aabb2) {
 	if ((aabb1.min.x <= aabb2.max.x && aabb1.max.x >= aabb2.min.x) &&
@@ -239,10 +248,14 @@ bool MathUtility::IsCollision(const AABB& aabb, const Line& line) {
 	return IntersectsBox(aabb, line.origin, line.diff, -std::numeric_limits<float>::infinity(), std::numeric_limits<float>::infinity());
 }
 
+//=================================================================================================//
+// OBBの座標変換
+
 Matrix4x4 MathUtility::MakeOBBWorldMatrix(const OBB& obb) {
 
 	Matrix4x4 result = MakeIdentity4x4();
 
+	// OBBの基底軸
 	result.m[0][0] = obb.orientations[0].x;
 	result.m[0][1] = obb.orientations[0].y;
 	result.m[0][2] = obb.orientations[0].z;
@@ -255,12 +268,16 @@ Matrix4x4 MathUtility::MakeOBBWorldMatrix(const OBB& obb) {
 	result.m[2][1] = obb.orientations[2].y;
 	result.m[2][2] = obb.orientations[2].z;
 
+	// 中心座標
 	result.m[3][0] = obb.center.x;
 	result.m[3][1] = obb.center.y;
 	result.m[3][2] = obb.center.z;
 
 	return result;
 }
+
+//=================================================================================================//
+// OBBのローカル空間での衝突判定
 
 bool MathUtility::IsCollision(const OBB& obb, const Sphere& sphere) {
 
@@ -334,7 +351,14 @@ bool MathUtility::IsCollision(const Line& line, const OBB& obb) {
 	return IsCollision(localAABB, localLine);
 }
 
+//=================================================================================================//
+// OBB同士の衝突判定
+
 bool MathUtility::IsCollision(const OBB& obb1, const OBB& obb2) {
+
+	//===========================================//
+	// 分離軸の候補
+	//===========================================//
 
 	Vector3 axes[15];
 
@@ -346,6 +370,7 @@ bool MathUtility::IsCollision(const OBB& obb1, const OBB& obb2) {
 	axes[4] = obb2.orientations[1];
 	axes[5] = obb2.orientations[2];
 
+	// 辺の外積から9軸を追加
 	int index = 6;
 
 	for (int i = 0; i < 3; i++) {
@@ -353,6 +378,10 @@ bool MathUtility::IsCollision(const OBB& obb1, const OBB& obb2) {
 			axes[index++] = Cross(obb1.orientations[i], obb2.orientations[j]);
 		}
 	}
+
+	//===========================================//
+	// 各軸への投影
+	//===========================================//
 
 	for (int i = 0; i < 15; i++) {
 
@@ -364,6 +393,7 @@ bool MathUtility::IsCollision(const OBB& obb1, const OBB& obb2) {
 
 		float distance = std::abs(Dot(Subtract(obb2.center, obb1.center), axis));
 
+		// 両方のOBBの投影半径
 		float radius1 = 0.0f;
 
 		radius1 += std::abs(Dot(Multiply(obb1.size.x, obb1.orientations[0]), axis));
@@ -376,6 +406,7 @@ bool MathUtility::IsCollision(const OBB& obb1, const OBB& obb2) {
 		radius2 += std::abs(Dot(Multiply(obb2.size.y, obb2.orientations[1]), axis));
 		radius2 += std::abs(Dot(Multiply(obb2.size.z, obb2.orientations[2]), axis));
 
+		// 投影区間の分離判定
 		if (distance > radius1 + radius2) {
 			return false;
 		}
@@ -451,6 +482,8 @@ Matrix4x4 MathUtility::MakeRotateMatrix(const Quaternion& quaternion) {
 	const Quaternion unit = Normalize(quaternion);
 
 	Matrix4x4 result;
+
+	// 四元数の各成分の二乗
 	float quaternionWSq = unit.w * unit.w;
 	float quaternionXSq = unit.x * unit.x;
 	float quaternionYSq = unit.y * unit.y;
@@ -463,6 +496,7 @@ Matrix4x4 MathUtility::MakeRotateMatrix(const Quaternion& quaternion) {
 	float quaternionXZ = unit.x * unit.z;
 	float quaternionYZ = unit.y * unit.z;
 
+	// 回転行列の組み立て
 	result = { {
 		{(quaternionWSq + quaternionXSq - quaternionYSq - quaternionZSq),(2 * (quaternionXY + quaternionWZ)),(2 * (quaternionXZ - quaternionWY)),0 },
 		{(2 * (quaternionXY - quaternionWZ)),(quaternionWSq - quaternionXSq + quaternionYSq - quaternionZSq),(2 * (quaternionYZ + quaternionWX)),0},
@@ -481,6 +515,7 @@ Quaternion MathUtility::DirectionToDirection(const Vector3& from, const Vector3&
 	Vector3 unitTo = Normalize(to);
 	float dot = std::clamp(Dot(unitFrom, unitTo), -1.0f, 1.0f);
 
+	// 逆向きの場合の回転軸
 	if (dot <= -1.0f + kQuaternionTolerance) {
 		Vector3 axis;
 		if (std::abs(unitFrom.x) > std::abs(unitFrom.z)) {
@@ -500,6 +535,8 @@ Quaternion MathUtility::Slerp(const Quaternion& q0, const Quaternion& q1, float 
 	Quaternion start = Normalize(q0);
 	Quaternion end = Normalize(q1);
 	float dot = start.x * end.x + start.y * end.y + start.z * end.z + start.w * end.w;
+
+	// 最短経路に合わせて符号を調整
 	if (dot < 0.0f) {
 		start = { -start.x, -start.y, -start.z, -start.w };
 		dot = -dot;
@@ -507,6 +544,7 @@ Quaternion MathUtility::Slerp(const Quaternion& q0, const Quaternion& q1, float 
 
 	dot = std::clamp(dot, 0.0f, 1.0f);
 
+	// 補間係数の計算
 	float scale0 = 1.0f - t;
 	float scale1 = t;
 	if (dot < 1.0f - kQuaternionTolerance) {

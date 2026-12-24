@@ -269,6 +269,7 @@ PipelineFactory::CreateGraphicsPipelineState (
 
 	graphicsPipelineStateDesc.InputLayout = inputLayoutDesc;
 
+	// 頂点シェーダーとピクセルシェーダー
 	graphicsPipelineStateDesc.VS = {
 		vertexShaderBlob->GetBufferPointer (),
 		vertexShaderBlob->GetBufferSize ()
@@ -279,12 +280,14 @@ PipelineFactory::CreateGraphicsPipelineState (
 		pixelShaderBlob->GetBufferSize ()
 	};
 
+	// ブレンド・ラスタライズ・深度の設定
 	graphicsPipelineStateDesc.BlendState = blendDesc;
 
 	graphicsPipelineStateDesc.RasterizerState = rasterizerDesc;
 
 	graphicsPipelineStateDesc.DepthStencilState = depthStencilDesc;
 
+	// 描画先とプリミティブ形式
 	graphicsPipelineStateDesc.NumRenderTargets = 1;
 
 	graphicsPipelineStateDesc.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM_SRGB;

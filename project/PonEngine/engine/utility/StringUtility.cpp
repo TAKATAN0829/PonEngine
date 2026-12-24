@@ -14,6 +14,7 @@ namespace StringUtility {
 			return std::wstring ();
 		}
 
+		// 変換後の文字数を取得
 		auto sizeNeeded = MultiByteToWideChar (
 			CP_UTF8,
 			0,
@@ -26,6 +27,7 @@ namespace StringUtility {
 			return std::wstring ();
 		}
 
+		// UTF-16への変換
 		std::wstring result (sizeNeeded, 0);
 
 		MultiByteToWideChar (
@@ -49,6 +51,7 @@ namespace StringUtility {
 			return std::string ();
 		}
 
+		// 変換後のバイト数を取得
 		auto sizeNeeded = WideCharToMultiByte (
 			CP_UTF8,
 			0,
@@ -63,6 +66,7 @@ namespace StringUtility {
 			return std::string ();
 		}
 
+		// UTF-8への変換
 		std::string result (sizeNeeded, 0);
 
 		WideCharToMultiByte (

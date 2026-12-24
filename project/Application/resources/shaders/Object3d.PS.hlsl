@@ -102,6 +102,7 @@ PixelShaderOutput main(VertexShaderOutput input)
         float distance = length(gPointLight.position - input.worldPosition);
         float factor = pow(saturate(-distance / gPointLight.radius + 1.0f), gPointLight.decay);
 
+        // 拡散反射と鏡面反射の係数
         float NdotLPoint = dot(normal, -pointLightDirection);
         float cosPoint = pow(NdotLPoint * 0.5f + 0.5f, 2.0f);
         float32_t3 halfVectorPoint = normalize(-pointLightDirection + toEye);
@@ -122,6 +123,7 @@ PixelShaderOutput main(VertexShaderOutput input)
         float cosAngle = dot(spotLightDirectionOnSurface, gSpotLight.direction);
         float32_t falloffFactor = saturate((cosAngle - gSpotLight.cosAngle) / (gSpotLight.cosFalloffStart - gSpotLight.cosAngle));
 
+        // 拡散反射と鏡面反射の係数
         float NdotLSpot = dot(normal, -spotLightDirectionOnSurface);
         float cosSpot = pow(NdotLSpot * 0.5f + 0.5f, 2.0f);
         float32_t3 halfVectorSpot = normalize(-spotLightDirectionOnSurface + toEye);

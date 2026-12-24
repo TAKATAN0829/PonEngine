@@ -4,6 +4,9 @@
 #include "imgui/imgui.h"
 
 
+//=================================================================================================//
+// 質量と重力の設定
+
 void Rigidbody::DrawImGui() {
 	if (ImGui::TreeNode("Rigidbody")) {
 		float mass = GetMass();
@@ -15,6 +18,9 @@ void Rigidbody::DrawImGui() {
 	}
 }
 
+//=================================================================================================//
+// 箱の寸法設定
+
 void BoxCollider::DrawImGui() {
 	if (ImGui::TreeNode("BoxCollider")) {
 		Vector3 size = GetSize();
@@ -24,6 +30,9 @@ void BoxCollider::DrawImGui() {
 		ImGui::TreePop();
 	}
 }
+
+//=================================================================================================//
+// 球の半径設定
 
 void SphereCollider::DrawImGui() {
 	if (ImGui::TreeNode("SphereCollider")) {

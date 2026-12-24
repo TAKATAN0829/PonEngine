@@ -78,6 +78,7 @@ void ReadNumbers(std::istream& file, const std::string& heading, float* values, 
 		}
 	}
 
+	// 末尾の余分な値を検査
 	numbers >> std::ws;
 	if (!numbers.eof()) {
 		error = heading + "に余分な値があるよ";
@@ -107,6 +108,7 @@ void SceneFile::Save(const std::string& fileName, const std::string& sceneName, 
 		}
 	}
 
+	// 保存先を開く
 	std::ofstream file(fileName);
 	file.imbue(std::locale::classic());
 	if (!file.is_open()) {
@@ -164,6 +166,8 @@ void SceneFile::Load(const std::string& fileName, const std::string& sceneName, 
 	if (!error.empty()) {
 		return;
 	}
+
+	// モデル数の検証
 	size_t modelCount = 0;
 	std::istringstream countLine(value);
 	if (!(countLine >> modelCount) || modelCount > 100000) {
@@ -221,6 +225,7 @@ void SceneFile::Load(const std::string& fileName, const std::string& sceneName, 
 		}
 		loadedIds.push_back(model.id);
 
+		// モデル名とファイルパス
 		ReadValue(file, "モデル名", model.name, error);
 		ReadValue(file, "モデルファイル", model.modelFile, error);
 		ReadValue(file, "テクスチャファイル", model.textureFile, error);
@@ -259,6 +264,7 @@ void SceneFile::Load(const std::string& fileName, const std::string& sceneName, 
 		}
 		model.color = {numbers[0], numbers[1], numbers[2], numbers[3]};
 
+		// ライティングの有効判定
 		ReadValue(file, "ライティング", value, error);
 		if (!error.empty()) {
 			return;
@@ -272,6 +278,7 @@ void SceneFile::Load(const std::string& fileName, const std::string& sceneName, 
 			return;
 		}
 
+		// 光沢値の検証
 		ReadValue(file, "光沢", value, error);
 		if (!error.empty()) {
 			return;
@@ -288,6 +295,7 @@ void SceneFile::Load(const std::string& fileName, const std::string& sceneName, 
 			return;
 		}
 
+		// ルートノード変換の有効判定
 		ReadValue(file, "ルートノード変換", value, error);
 		if (!error.empty()) {
 			return;

@@ -94,6 +94,7 @@ auto Sample(const std::vector<Key>& keys, float time, Interpolate interpolate) {
 	const auto next = std::upper_bound(keys.begin(), keys.end(), time,
 		[](float t, const Key& key) { return t < key.time; });
 
+	// 先頭・末尾のキーの範囲判定
 	if (next == keys.begin()) {
 		return keys.front().value;
 	}
@@ -101,6 +102,7 @@ auto Sample(const std::vector<Key>& keys, float time, Interpolate interpolate) {
 		return keys.back().value;
 	}
 
+	// 前後のキーから補間値を計算
 	const auto& previous = *(next - 1);
 	const float t = (time - previous.time) / (next->time - previous.time);
 	return interpolate(previous.value, next->value, t);

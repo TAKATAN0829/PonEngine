@@ -118,6 +118,7 @@ SoundData AudioSystem::SoundLoadFile(const char* filename) {
 		return {};
 	}
 
+	// 音声ストリームとPCM形式の指定
 	result = pcmType->SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
 	assert(SUCCEEDED(result));
 	if (FAILED(result)) {
@@ -130,12 +131,14 @@ SoundData AudioSystem::SoundLoadFile(const char* filename) {
 		return {};
 	}
 
+	// 読み込み形式の適用
 	result = reader->SetCurrentMediaType(MF_SOURCE_READER_FIRST_AUDIO_STREAM, nullptr, pcmType.Get());
 	assert(SUCCEEDED(result));
 	if (FAILED(result)) {
 		return {};
 	}
 
+	// 変換後のメディア形式を取得
 	ComPtr<IMFMediaType> outputType;
 	result = reader->GetCurrentMediaType(MF_SOURCE_READER_FIRST_AUDIO_STREAM, &outputType);
 	assert(SUCCEEDED(result));
@@ -143,6 +146,7 @@ SoundData AudioSystem::SoundLoadFile(const char* filename) {
 		return {};
 	}
 
+	// WAVEFORMATEXへの変換
 	WAVEFORMATEX* waveFormat = nullptr;
 	result = MFCreateWaveFormatExFromMFMediaType(outputType.Get(), &waveFormat, nullptr);
 	assert(SUCCEEDED(result));
@@ -175,6 +179,7 @@ SoundData AudioSystem::SoundLoadFile(const char* filename) {
 			return {};
 		}
 
+		// サンプルを連続したバッファに変換
 		if (sample != nullptr) {
 			ComPtr<IMFMediaBuffer> mediaBuffer;
 			result = sample->ConvertToContiguousBuffer(&mediaBuffer);

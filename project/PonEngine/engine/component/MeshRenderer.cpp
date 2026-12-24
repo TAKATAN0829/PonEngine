@@ -11,6 +11,8 @@ void MeshRenderer::DrawImGui() {
 	if (!model || model->owner != gameObject_) {
 		return;
 	}
+
+	// モデルの描画設定
 	if (ImGui::TreeNode("MeshRenderer")) {
 		auto& data = model->data;
 		ImGui::TextUnformatted(data.modelFile.c_str());

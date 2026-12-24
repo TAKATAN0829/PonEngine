@@ -92,6 +92,8 @@ void GameObject::DrawImGui() {
 	ImGui::PushID(this);
 	if (ImGui::TreeNode("object", "%s", name_.c_str())) {
 		ImGui::Checkbox("Active", &isActive_);
+
+		// ローカル座標の編集
 		if (ImGui::TreeNodeEx("Transform", ImGuiTreeNodeFlags_DefaultOpen)) {
 			auto& local = transform_.local_;
 			ImGui::DragFloat3("Position", &local.translate.x, 0.01f);
@@ -100,6 +102,7 @@ void GameObject::DrawImGui() {
 			ImGui::TreePop();
 		}
 
+		// コンポーネントごとの設定表示
 		const size_t count = components_.size();
 		for (size_t i = 0; i < count && !isDead_; ++i) {
 			Component* component = components_[i].get();

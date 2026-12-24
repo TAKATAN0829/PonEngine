@@ -79,6 +79,7 @@ bool WinApp::ProcessMessage() {
 		DispatchMessage(&msg);
 	}
 
+	// 終了メッセージの判定
 	if (msg.message == WM_QUIT) {
 		return true;
 	}
@@ -105,6 +106,7 @@ LRESULT CALLBACK WinApp::WindowProc(
 	LPARAM lParam) {
 
 #ifdef USE_IMGUI
+	// ImGuiの入力処理
 	if (ImGui_ImplWin32_WndProcHandler(
 		hwnd,
 		msg,

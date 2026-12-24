@@ -18,6 +18,7 @@ void Mesh::Initialize(DirectXCommon* dxCommon, MeshType meshType) {
 
 	dxCommon_ = dxCommon;
 
+	// 形状ごとのメッシュ生成
 	switch (meshType) {
 	case MeshType::kSphere:
 
@@ -409,6 +410,7 @@ void Mesh::CreateSphere() {
 
 			float lon = lonIndex * kLonEvery;
 
+			// 球面上の頂点位置
 			vertexData_[index].position.x = std::cos(lat) * std::cos(lon);
 
 			vertexData_[index].position.y = std::sin(lat);
@@ -417,11 +419,13 @@ void Mesh::CreateSphere() {
 
 			vertexData_[index].position.w = 1.0f;
 
+			// 緯度・経度に対応するUV
 			vertexData_[index].texcoord = {
 				float(lonIndex) / float(kSphereDivide),
 				1.0f - float(latIndex) / float(kSphereDivide)
 			};
 
+			// 球の中心から外向きの法線
 			vertexData_[index].normal.x = vertexData_[index].position.x;
 
 			vertexData_[index].normal.y = vertexData_[index].position.y;

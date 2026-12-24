@@ -15,6 +15,7 @@ struct VertexShaderInput
     float32_t3 normal : NORMAL0;
 };
 
+// インスタンスごとの座標変換と色の設定
 VertexShaderOutput main(VertexShaderInput input, uint32_t instanceId : SV_InstanceID)
 {
     VertexShaderOutput output;

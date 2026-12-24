@@ -15,6 +15,7 @@ struct EmitterSphere
 };
 ConstantBuffer<EmitterSphere> gEmitter : register(b0);
 
+// パーティクル発生用の乱数生成
 struct RandomGenerator
 {
     uint seed;
@@ -38,6 +39,8 @@ struct RandomGenerator
 void main()
 {
     if (gEmitter.emit == 0) { return; }
+
+    // 経過時間からシードを設定
     RandomGenerator random;
     random.seed = asuint(gPerFrame.time) | 1u;
     for (uint i = 0; i < gEmitter.count; ++i)
@@ -51,11 +54,15 @@ void main()
             break;
         }
         uint particleIndex = gFreeList[top];
+
+        // 球面上の方向を計算
         float3 r = random.Generate3d();
         float y = 2 * r.x - 1;
         float angle = 6.2831853f * r.y;
         float radius = sqrt(saturate(1 - y * y));
         float3 direction = float3(radius * cos(angle), y, radius * sin(angle));
+
+        // 発生位置・速度・寿命・色の設定
         Particle p = (Particle)0;
         p.translate = gEmitter.translate + direction * (gEmitter.radius * pow(r.z, 1.0f / 3.0f));
         p.scale = (0.10f + 0.18f * random.Generate1d()).xxx;

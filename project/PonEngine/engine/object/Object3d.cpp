@@ -149,6 +149,7 @@ void Object3d::Update (const Matrix4x4& viewProjectionMatrix, const Animator* an
 		worldMatrix = MathUtility::Multiply(root.skeletonSpaceMatrix, worldMatrix);
 	}
 
+	// 座標変換行列の転送
 	Matrix4x4 worldViewProjectionMatrix = MathUtility::Multiply (worldMatrix, viewProjectionMatrix);
 
 	wvpData_->WVP = worldViewProjectionMatrix;
@@ -165,7 +166,7 @@ void Object3d::Update (const Matrix4x4& viewProjectionMatrix, const Animator* an
 void Object3d::Draw () {
 
 	//===========================================//
-	// BlendMode設定
+	// スキニング結果の取得
 	//===========================================//
 
 	const D3D12_VERTEX_BUFFER_VIEW* vertices = nullptr;
@@ -174,6 +175,8 @@ void Object3d::Draw () {
 		skinCluster_->Dispatch(object3dPipeline_->GetDxCommon()->GetCommandList());
 		vertices = &skinCluster_->GetOutputView();
 	}
+
+	// BlendMode設定
 	object3dPipeline_->SetBlendMode(blendMode_);
 
 	ID3D12GraphicsCommandList* commandList = object3dPipeline_->GetDxCommon ()->GetCommandList ();

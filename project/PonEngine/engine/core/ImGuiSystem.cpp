@@ -62,6 +62,7 @@ void ImGuiSystem::Initialize([[maybe_unused]] WinApp* winApp, [[maybe_unused]] D
 	initInfo.UserData = srvManager;
 	initInfo.SrvDescriptorHeap = srvManager->GetDescriptorHeap();
 
+	// ImGui用SRVの割り当て
 	initInfo.SrvDescriptorAllocFn = [](ImGui_ImplDX12_InitInfo* info, D3D12_CPU_DESCRIPTOR_HANDLE* outCpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE* outGpuHandle) {
 
 			SrvManager* srvManager = static_cast<SrvManager*>(info->UserData);
@@ -72,6 +73,7 @@ void ImGuiSystem::Initialize([[maybe_unused]] WinApp* winApp, [[maybe_unused]] D
 			*outGpuHandle = srvManager->GetGPUDescriptorHandle(index);
 		};
 
+	// 使用済みSRVの解放
 	initInfo.SrvDescriptorFreeFn = [](ImGui_ImplDX12_InitInfo* info, D3D12_CPU_DESCRIPTOR_HANDLE cpuHandle, D3D12_GPU_DESCRIPTOR_HANDLE) {
 
 			SrvManager* srvManager = static_cast<SrvManager*>(info->UserData);
@@ -79,6 +81,7 @@ void ImGuiSystem::Initialize([[maybe_unused]] WinApp* winApp, [[maybe_unused]] D
 			srvManager->Free(srvManager->GetIndex(cpuHandle));
 		};
 
+	// DirectX12バックエンドの起動
 	ImGui_ImplDX12_Init(&initInfo);
 
 	isInitialized_ = true;

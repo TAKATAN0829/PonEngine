@@ -157,10 +157,14 @@ struct PhysicsWorld::Impl {
 				layer = kDynamic;
 			}
 			JPH::BodyCreationSettings info(shape, position, rotation, motionType, layer);
+
+			// 質量の設定
 			if (rigidbody) {
 				info.mOverrideMassProperties = JPH::EOverrideMassProperties::CalculateInertia;
 				info.mMassPropertiesOverride.mMass = settings.mass;
 			}
+
+			// 物理ボディの登録
 			const auto id = api.CreateAndAddBody(info, activation);
 			if (id.IsInvalid()) {
 				throw std::runtime_error("Jolt body capacity exceeded");

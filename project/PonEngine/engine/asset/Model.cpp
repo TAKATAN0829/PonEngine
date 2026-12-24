@@ -144,6 +144,8 @@ Model::ModelData Model::LoadModelFile(const std::string& directoryPath, const st
 					joint.inverseBindPoseMatrix.m[row][col] = sign * bone.mOffsetMatrix[col][row];
 				}
 			}
+
+			// 頂点番号とウェイトの登録
 			for (uint32_t w = 0; w < bone.mNumWeights; ++w) {
 				const auto& weight = bone.mWeights[w];
 				if (weight.mVertexId < mesh->mNumVertices && weight.mWeight > 0.f) {

@@ -17,6 +17,7 @@ struct VertexShaderInput
     int4 index : INDEX0;
 };
 
+// ジョイントの変換行列
 struct Well
 {
     float4x4 skeletonSpaceMatrix;
@@ -41,6 +42,7 @@ Skinned Skinning(VertexShaderInput input)
         return result;
     }
 
+    // 各ジョイントの変形結果をウェイトで加算
     [unroll]
     for (int i = 0; i < 4; ++i)
     {
@@ -48,6 +50,8 @@ Skinned Skinning(VertexShaderInput input)
         result.position += mul(input.position, joint.skeletonSpaceMatrix) * input.weight[i];
         result.normal += mul(input.normal, (float3x3) joint.skeletonSpaceInverseTransposeMatrix) * input.weight[i];
     }
+
+    // 変形後の位置と法線の補正
     result.position.w = 1.0f;
     if (dot(result.normal, result.normal) > 1e-12)
     {
@@ -60,6 +64,7 @@ Skinned Skinning(VertexShaderInput input)
     return result;
 }
 
+// 変形後の頂点をクリップ座標へ変換
 VertexShaderOutput main(VertexShaderInput input)
 {
     VertexShaderOutput output;

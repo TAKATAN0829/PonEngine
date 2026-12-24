@@ -75,6 +75,7 @@ public:
 		return result;
 	}
 
+	// 座標と方向の変換
 	static inline Vector3 Transform(const Vector3& vector, const Matrix4x4& matrix) {
 		Vector3 result{};
 
@@ -158,6 +159,7 @@ public:
 	}
 
 	static inline Matrix4x4 Inverse(const Matrix4x4& m) {
+		// 行列式の計算
 		float a =
 			m.m[0][0] * m.m[1][1] * m.m[2][2] * m.m[3][3]
 			- m.m[0][0] * m.m[1][1] * m.m[2][3] * m.m[3][2]
@@ -184,6 +186,7 @@ public:
 			- m.m[0][3] * m.m[1][2] * m.m[2][0] * m.m[3][1]
 			+ m.m[0][3] * m.m[1][2] * m.m[2][1] * m.m[3][0];
 
+		// 余因子から逆行列を計算
 		Matrix4x4 result{};
 
 		result.m[0][0] = (+m.m[1][1] * m.m[2][2] * m.m[3][3] - m.m[1][1] * m.m[2][3] * m.m[3][2] - m.m[1][2] * m.m[2][1] * m.m[3][3] + m.m[1][2] * m.m[2][3] * m.m[3][1] + m.m[1][3] * m.m[2][1] * m.m[3][2] - m.m[1][3] * m.m[2][2] * m.m[3][1]) / a;
@@ -221,6 +224,7 @@ public:
 		return result;
 	}
 
+	// 単位行列
 	static inline Matrix4x4 MakeIdentity4x4() {
 		Matrix4x4 result{};
 
@@ -252,6 +256,7 @@ public:
 		return result;
 	}
 
+	// 各軸の回転行列
 	static inline Matrix4x4 MakeRotateXMatrix(float radian) {
 		Matrix4x4 result = MakeIdentity4x4();
 
@@ -294,6 +299,7 @@ public:
 
 		Matrix4x4 translateMatrix = MakeTranslateMatrix(translate);
 
+		// 拡縮・回転・平行移動の合成
 		Matrix4x4 rotateMatrix = Multiply(Multiply(rotateXMatrix, rotateYMatrix), rotateZMatrix);
 		Matrix4x4 srMatrix = Multiply(scaleMatrix, rotateMatrix);
 		Matrix4x4 srtMatrix = Multiply(srMatrix, translateMatrix);
@@ -307,6 +313,7 @@ public:
 		return Multiply(sr, MakeTranslateMatrix(translate));
 	}
 
+	// 透視投影
 	static inline Matrix4x4 MakePerspectiveFovMatrix(
 		float fovY,
 		float aspectRatio,
@@ -325,6 +332,7 @@ public:
 		return result;
 	}
 
+	// 正射影
 	static inline Matrix4x4 MakeOrthographicMatrix(
 		float left,
 		float top,
@@ -345,6 +353,7 @@ public:
 		return result;
 	}
 
+	// ビューポート変換
 	static inline Matrix4x4 MakeViewportMatrix(
 		float left,
 		float top,

@@ -33,6 +33,8 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 	vertexCount_ = static_cast<UINT>(model.vertices.size());
 	inverseBindPoseMatrices_.assign(skeleton.joints.size(), MathUtility::MakeIdentity4x4());
 	std::vector<VertexInfluence> influences(model.vertices.size());
+
+	// ジョイント名と逆バインド行列の対応付け
 	for (const auto& [name, data] : model.skinClusterData) {
 		auto it = skeleton.jointMap.find(name);
 		if (it == skeleton.jointMap.end()) {
@@ -52,6 +54,8 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 			}
 		}
 	}
+
+	// ウェイトの正規化
 	for (auto& influence : influences) {
 		float sum = 0.f;
 		for (float weight : influence.weights) {
@@ -74,6 +78,7 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 	std::memcpy(mapped, influences.data(), bytes);
 	influenceResource_->Unmap(0, nullptr);
 
+	// 行列パレットの確保
 	paletteResource_ = ResourceManager::CreateBufferResource(device, sizeof(WellForGPU) * skeleton.joints.size(), "skinPalette");
 	if (FAILED(paletteResource_->Map(0, nullptr, &mapped))) {
 		throw std::runtime_error("Skin palette map failed");
@@ -97,6 +102,7 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 	}
 	outputView_ = { output_->GetGPUVirtualAddress(), static_cast<UINT>(desc.Width), sizeof(Mesh::VertexData) };
 
+	// 頂点数の定数バッファ
 	info_ = ResourceManager::CreateBufferResource(device, 256, "skinInfo");
 	if (FAILED(info_->Map(0, nullptr, &mapped))) {
 		throw std::runtime_error("Skin info map failed");
@@ -104,6 +110,7 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 	std::memcpy(mapped, &vertexCount_, sizeof(vertexCount_));
 	info_->Unmap(0, nullptr);
 
+	// ディスクリプタの確保
 	srv_ = srv;
 	descriptors_.reserve(kDescriptorCount);
 	for (UINT i = 0; i < kDescriptorCount; ++i) {
@@ -112,9 +119,13 @@ void SkinCluster::Initialize(ID3D12Device* device, SrvManager* srv, const Skelet
 		}
 		descriptors_.push_back(srv_->Allocate());
 	}
+
+	// 入力バッファのSRV
 	srv_->CreateSRVforStructuredBuffer(descriptors_[0], paletteResource_.Get(), static_cast<UINT>(palette_.size()), sizeof(WellForGPU));
 	srv_->CreateSRVforStructuredBuffer(descriptors_[1], source.GetVertexResource(), vertexCount_, sizeof(Mesh::VertexData));
 	srv_->CreateSRVforStructuredBuffer(descriptors_[2], influenceResource_.Get(), vertexCount_, sizeof(VertexInfluence));
+
+	// 変形後の頂点を書き込むUAV
 	D3D12_UNORDERED_ACCESS_VIEW_DESC uav{};
 	uav.ViewDimension = D3D12_UAV_DIMENSION_BUFFER;
 	uav.Buffer.NumElements = vertexCount_;
@@ -151,6 +162,8 @@ void SkinCluster::Dispatch(ID3D12GraphicsCommandList* commands) {
 	if (!isDirty_) {
 		return;
 	}
+
+	// 出力バッファをUAVに切り替え
 	D3D12_RESOURCE_BARRIER barrier{};
 	barrier.Type = D3D12_RESOURCE_BARRIER_TYPE_TRANSITION;
 	barrier.Transition.pResource = output_.Get();
@@ -159,6 +172,7 @@ void SkinCluster::Dispatch(ID3D12GraphicsCommandList* commands) {
 	barrier.Transition.StateAfter = D3D12_RESOURCE_STATE_UNORDERED_ACCESS;
 	commands->ResourceBarrier(1, &barrier);
 
+	// 計算用バッファのバインド
 	for (UINT i = 0; i < kDescriptorCount; ++i) {
 		commands->SetComputeRootDescriptorTable(i, srv_->GetGPUDescriptorHandle(descriptors_[i]));
 	}
